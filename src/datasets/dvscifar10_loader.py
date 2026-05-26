@@ -17,6 +17,11 @@ from datasets.rate import time_major_collate
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
 
 
+def _dvscifar10_postprocess(frames: np.ndarray) -> torch.Tensor:
+    # ToFrame -> [T, 2, 128, 128]; binarize counts per polarity
+    return torch.from_numpy(frames).to(torch.float32).clamp_(0, 1)
+
+
 def _seed_worker(worker_id: int) -> None:
     """
     Seed each DataLoader worker process deterministically.
@@ -68,17 +73,11 @@ def DVSCifar10Loader(
 
     sensor_size = CIFAR10DVS.sensor_size  # (128, 128, 2)
 
-    def to_torch_and_postprocess(frames: np.ndarray) -> torch.Tensor:
-        # ToFrame -> [T, 2, 128, 128] (counts per polarity)
-        x = torch.from_numpy(frames).to(torch.float32)
-        x = x.clamp_(0, 1)  # binarize activity per polarity (optional)
-        return x
-
     transform = tonic_transforms.Compose(
         [
             tonic_transforms.Denoise(filter_time=10000),
             tonic_transforms.ToFrame(sensor_size=sensor_size, n_time_bins=T),
-            to_torch_and_postprocess,
+            _dvscifar10_postprocess,
         ]
     )
 

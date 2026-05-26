@@ -54,6 +54,11 @@ class _SHDFixed(SHD):
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
 
 
+def _shd_postprocess(frames: np.ndarray) -> torch.Tensor:
+    # ToFrame -> [T, 1, 700, 1]; squeeze singleton dims to [T, 700]
+    return torch.from_numpy(frames).to(torch.float32).clamp_(0, 1).squeeze(1).squeeze(-1)
+
+
 def _seed_worker(worker_id: int) -> None:
     """
     Seed each DataLoader worker process deterministically.
@@ -107,16 +112,10 @@ def SHDLoader(
 
     sensor_size = SHD.sensor_size  # (700, 1, 1)
 
-    def to_torch_and_postprocess(frames: np.ndarray) -> torch.Tensor:
-        # ToFrame -> [T, 1, 700, 1] for SHD. Squeeze singleton dims to [T, 700].
-        x = torch.from_numpy(frames).to(torch.float32)
-        x = x.clamp_(0, 1).squeeze(1).squeeze(-1)
-        return x
-
     transform = tonic_transforms.Compose(
         [
             tonic_transforms.ToFrame(sensor_size=sensor_size, n_time_bins=T),
-            to_torch_and_postprocess,
+            _shd_postprocess,
         ]
     )
 

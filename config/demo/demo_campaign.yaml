@@ -1,0 +1,35 @@
+# NeuroTrain demo — fp32 baseline campaign.
+#
+# Runs BPTT and OTTT (full precision) on fc_snn × MNIST + N-MNIST.
+# Results serve as the reference point before introducing quantization.
+#
+# Usage:
+#   python run_exp_campaign.py --benchmarking config/demo/demo_campaign.yaml \
+#                              --name demo_fp32
+
+trainers:
+  - bptt
+  - ottt
+
+models:
+  - fc_snn
+
+datasets:
+  - MNIST
+  - NMNIST
+
+runtime:
+  epochs: 5
+  device: mps
+  seed: 42
+  neurobench: false
+
+opt: true
+
+optuna:
+  n_trials: 3
+  direction: maximize
+  sampler: tpe
+  pruner: null
+  timeout: null
+  storage: null

@@ -79,9 +79,16 @@ def _train_and_evaluate(spec: ExperimentSpec, out: Path, log: logging.Logger, tr
 
     # ── Device ─────────────────────────────────────────────────────────────
     device_str = spec.runtime.get("device", "cuda")
-    device = torch.device(
-        device_str if (device_str == "cpu" or torch.cuda.is_available()) else "cpu"
-    )
+    def _device_available(d: str) -> bool:
+        if d == "cpu":
+            return True
+        if d == "cuda":
+            return torch.cuda.is_available()
+        if d == "mps":
+            return torch.backends.mps.is_available()
+        return False
+
+    device = torch.device(device_str if _device_available(device_str) else "cpu")
     log.info("Using device: %s", device)
 
     # ── Dataset ────────────────────────────────────────────────────────────
@@ -97,6 +104,7 @@ def _train_and_evaluate(spec: ExperimentSpec, out: Path, log: logging.Logger, tr
     log.info("Loading dataset: %s (T=%d, batch=%d)", dataset_name, T, batch_size)
     ds_cfg["seed"] = seed
     ds_cfg.setdefault("pin_memory", False)
+
     train_loader, test_loader = LOADER_REGISTRY[dataset_name](
         batch_size=batch_size,
         **{k: v for k, v in _strip_metadata(ds_cfg).items() if v is not None}

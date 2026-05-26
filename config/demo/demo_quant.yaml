@@ -1,0 +1,36 @@
+# NeuroTrain demo — 4-bit weight quantization campaign.
+#
+# Runs BPTTQuant and OTTTQuant (4-bit fake quantization) on fc_snn × MNIST + N-MNIST.
+# weight_quant_bits=4 flows automatically from config/default/trainers/bptt_quant.yaml
+# and config/default/trainers/ottt_quant.yaml — no override needed here.
+#
+# Usage:
+#   python run_exp_campaign.py --benchmarking config/demo/demo_quant.yaml \
+#                              --name demo_quant
+
+trainers:
+  - bptt_quant
+  - ottt_quant
+
+models:
+  - fc_snn
+
+datasets:
+  - MNIST
+  - NMNIST
+
+runtime:
+  epochs: 5
+  device: cuda
+  seed: 42
+  neurobench: false
+
+opt: true
+
+optuna:
+  n_trials: 3
+  direction: maximize
+  sampler: tpe
+  pruner: null
+  timeout: null
+  storage: null

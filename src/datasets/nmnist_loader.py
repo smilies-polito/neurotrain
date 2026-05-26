@@ -17,6 +17,11 @@ from datasets.rate import time_major_collate
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
 
 
+def _nmnist_postprocess(frames: np.ndarray) -> torch.Tensor:
+    # ToFrame -> [T, 2, 34, 34]; binarize counts per polarity
+    return torch.from_numpy(frames).to(torch.float32).clamp_(0, 1)
+
+
 def _seed_worker(worker_id: int) -> None:
     """
     Seed each DataLoader worker process deterministically.
@@ -55,17 +60,11 @@ def NMNISTLoader(
 
     sensor_size = NMNIST.sensor_size  # (34, 34, 2)
 
-    def to_torch_and_postprocess(frames: np.ndarray) -> torch.Tensor:
-        # ToFrame -> [T, 2, 34, 34] (counts per polarity)
-        x = torch.from_numpy(frames).to(torch.float32)  # [T,2,H,W]
-        x = x.clamp_(0, 1)  # binarize activity per polarity (optional)
-        return x
-
     transform = tonic_transforms.Compose(
         [
             tonic_transforms.Denoise(filter_time=10000),
             tonic_transforms.ToFrame(sensor_size=sensor_size, n_time_bins=T),
-            to_torch_and_postprocess,
+            _nmnist_postprocess,
         ]
     )
 
