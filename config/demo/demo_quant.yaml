@@ -17,10 +17,10 @@ models:
 
 datasets:
   - MNIST
-  - NMNIST
 
 runtime:
   epochs: 5
+  batch_size: 256
   device: cuda
   seed: 42
   neurobench: false

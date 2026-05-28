@@ -16,11 +16,11 @@ models:
 
 datasets:
   - MNIST
-  - NMNIST
 
 runtime:
   epochs: 5
-  device: mps
+  batch_size: 256
+  device: cpu
   seed: 42
   neurobench: false
 
