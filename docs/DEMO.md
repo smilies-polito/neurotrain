@@ -98,7 +98,7 @@ demo slot.
 ```bash
 python3 run_exp_campaign.py \
     --benchmarking config/demo/demo_campaign.yaml \
-    --name demo_fp32
+    --name demo
 ```
 
 The terminal output looks like:
