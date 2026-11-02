@@ -28,7 +28,7 @@ T = 5
 # (not read back from the trainers). None = stochastic (ETLP updates on random teaching events).
 EXPECTED_PER_BATCH = {
     "bptt": 1, "stsf": 1, "esd_rtrl": 1, "osttp": 1,
-    "ostl": T, "ottt": T, "eprop": T, "tp": T, "ell": T, "decolle": T,
+    "ostl": T, "ottt": T, "eprop": 1, "tp": T, "ell": T, "decolle": T,
     "etlp": None,
 }
 PER_STEP = {k for k, v in EXPECTED_PER_BATCH.items() if v != 1}
@@ -116,9 +116,9 @@ def test_update_schedule_report(synthetic_dataset, tmp_path):
             network=_network_for("bptt"), lr=1e-3, batch_size=4, update_schedule="step"
         )
     )
-    ctor_eprop = _error_of(
-        lambda: TRAINER_REGISTRY["eprop"](
-            network=_network_for("eprop"), lr=1e-3, batch_size=4, update_schedule="batch"
+    ctor_stsf = _error_of(
+        lambda: TRAINER_REGISTRY["stsf"](
+            network=_network_for("stsf"), lr=1e-3, batch_size=4, update_schedule="step"
         )
     )
     cfg_bptt = check_spec(_spec("mnist", {"name": "bptt", "update_schedule": "step"}))
@@ -166,7 +166,7 @@ def test_update_schedule_report(synthetic_dataset, tmp_path):
                 f"update_schedule={saved.get('update_schedule')}",
                 f"schedule: nonsense -> config error for {sum(nonsense.values())}/{len(nonsense)} trainers",
                 f"bptt + step -> {ctor_bptt}",
-                f"eprop + batch -> {ctor_eprop}",
+                f"stsf + step -> {ctor_stsf}",
                 f"config check bptt + step -> {cfg_bptt[0] if cfg_bptt else None}",
             ]
             + [
@@ -191,9 +191,9 @@ def test_update_schedule_report(synthetic_dataset, tmp_path):
                 ctor_bptt is not None
                 and "BPTT" in ctor_bptt
                 and "step" in ctor_bptt
-                and ctor_eprop is not None
-                and "Eprop" in ctor_eprop
-                and "batch" in ctor_eprop
+                and ctor_stsf is not None
+                and "STSF" in ctor_stsf
+                and "step" in ctor_stsf
                 and len(cfg_bptt) == 1
                 and "bptt" in cfg_bptt[0]
                 and "step" in cfg_bptt[0]

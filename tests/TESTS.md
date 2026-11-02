@@ -119,3 +119,11 @@ Expected:
 - `PASS one batch through each trainer: steps as written down from the algorithms`
 - `PASS OSTL deferred / OTTT without online updates: schedule batch, 1 step per batch, step refused`
 - `PASS default schedule: batch trainers report batch, per-step trainers report step`
+
+### test_report_per_batch_default.py  (`make test-per-batch-default`)
+FW8b. Every trainer left on the default schedule takes one optimizer step per batch (`update_schedule: batch`); `update_schedule: step` keeps the old per-time-step rule where the trainer has one. Under `batch` the gradient estimate is accumulated over the whole sequence (eligibilities still computed forward in time) and one step follows. One row per trainer, run through `experiment._train_and_evaluate` on the synthetic loader (2 epochs of N=3 batches, T=5) and read back from `metrics.json`: default, `batch` and (per-step trainers) `step` on the same seed. STSF, ES-D-RTRL and OSTTP already step once per batch and only have their count confirmed. Trainers covered so far: eprop.
+Expected (one set of lines per trainer, `<t>` = trainer name):
+- `PASS <t>: default schedule, 2 epochs of N batches: update count = 2N`
+- `PASS <t>: schedule step: update count > 2N` (per-step trainers)
+- `PASS <t>: batch vs step on the same seed: both complete, weights change` (per-step trainers)
+- `PASS <t>: already one step per batch: explicit batch gives the same count` (STSF, ES-D-RTRL, OSTTP)
