@@ -33,7 +33,7 @@ TRACKED_PACKAGES = ("snntorch", "tonic")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Fields added by EV2a; an older metrics.json lacks them and loads with them empty (None).
-RUN_FIELDS = ("seed", "git_hash")
+RUN_FIELDS = ("seed", "git_hash", "update_count", "update_schedule")  # last two: FW8a
 EPOCH_FIELDS = ("train_time_s", "eval_time_s", "train_peak_memory_mb", "eval_peak_memory_mb")
 
 

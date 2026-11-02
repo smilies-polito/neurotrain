@@ -173,12 +173,15 @@ class ELLTrainer(BaseTrainer):
             of every modeling choice in the article. :contentReference[oaicite:2]{index=2}
     """
 
+    SCHEDULES = ("step",)
+
     def __init__(
         self,
         network: nn.Module,
         lr: float = 5e-4,
         batch_size: int = 100,
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
     ):
         """
             Args:
@@ -203,6 +206,7 @@ class ELLTrainer(BaseTrainer):
                 the exact optimization decomposition is an implementation choice.
         """
         super().__init__()
+        self._init_schedule(update_schedule)
 
         if getattr(network, "out_integrator", False):
             raise ValueError(
@@ -450,6 +454,7 @@ class ELLTrainer(BaseTrainer):
                 self.optimizers[idx].zero_grad()
                 losses[idx].backward(retain_graph=(idx > 0))
                 self.optimizers[idx].step()
+            self._count_update()  # one count per time step, however many layer optimizers stepped
 
             # ── Readout: accumulate OUTPUT LAYER spikes ──
             # Sec. III-B: "the neuron that generates the highest spike count"

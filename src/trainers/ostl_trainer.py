@@ -38,12 +38,18 @@ class OSTLTrainer(BaseTrainer):
                 Only affects recurrent (RLeaky) layers; FF layers are unchanged.
     """
 
+    @property
+    def SCHEDULES(self) -> tuple[str, ...]:
+        # The schedule is set by the `deferred` flag: steps per time step or one per batch.
+        return ("step",) if not self.deferred else ("batch",)
+
     def __init__(
         self,
         network: nn.Module,
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         grad_clip: float = 0.0,
         use_optimizer: bool = False,
         optimizer: Optional[torch.optim.Optimizer] = None,
@@ -65,6 +71,7 @@ class OSTLTrainer(BaseTrainer):
         self.grad_clip = float(grad_clip)
         self.use_optimizer = bool(use_optimizer)
         self.deferred = bool(deferred)
+        self._init_schedule(update_schedule)
         self.feedback_alignment = bool(feedback_alignment)
         self.ostl_complete = bool(ostl_complete)
 
@@ -482,6 +489,8 @@ class OSTLTrainer(BaseTrainer):
             if not self.deferred and self.use_optimizer and self.optimizer is not None:
                 self.optimizer.step()
                 self.optimizer.zero_grad(set_to_none=True)
+            if not self.deferred:
+                self._count_update()
 
             # Advance stored state to t for use at t+1
             for l in range(self.num_layers):
@@ -511,6 +520,7 @@ class OSTLTrainer(BaseTrainer):
             if self.use_optimizer and self.optimizer is not None:
                 self.optimizer.step()
                 self.optimizer.zero_grad(set_to_none=True)
+            self._count_update()
 
         loss = total_loss / float(T)
         pred = output_sum.argmax(dim=1, keepdim=True)

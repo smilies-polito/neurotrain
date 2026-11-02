@@ -108,3 +108,14 @@ Expected:
 - `PASS run fields: seed, elapsed_s, git_hash present`
 - `PASS run without .git: git_hash = unknown, run completes`
 - `PASS old metrics.json without the new fields: loads, new fields empty`
+
+### test_report_update_schedule.py  (`make test-update-schedule`)
+FW8a. Every trainer takes `update_schedule` (`batch` or `step`) through the shared contract and counts its optimizer steps in `update_count` (one count = one weight update of the whole network, per time step or per batch); the training loop writes `update_count` and `update_schedule` into `metrics.json`. Unknown values fail at config-check time; a schedule a trainer cannot do fails with its name and the schedule, at config check where the trainer's class says so and at construction otherwise (OSTL, OTTT: the schedule follows their `deferred` / `online_updates` flag). Left unset, the setting means `batch` when the trainer can do it, else the trainer's one schedule (a warning is logged) until ticket 04 gives the per-step trainers `batch`. Runs BPTT for 2 epochs on the synthetic loader, then one batch (T=5) through every registered trainer; expected step counts are written down from the algorithms.
+Expected:
+- `PASS BPTT, 2 epochs of N batches: update count = 2N, schedule batch`
+- `PASS every trainer in the registry, schedule: nonsense: config error`
+- `PASS trainer asked for a schedule it can't do: clear error naming trainer and schedule`
+- `PASS count in metrics.json: equals the trainer's count`
+- `PASS one batch through each trainer: steps as written down from the algorithms`
+- `PASS OSTL deferred / OTTT without online updates: schedule batch, 1 step per batch, step refused`
+- `PASS default schedule: batch trainers report batch, per-step trainers report step`

@@ -108,12 +108,15 @@ class TPTrainer(BaseTrainer):
                                   Used to infer the S projection matrix size.
     """
 
+    SCHEDULES = ("step",)
+
     def __init__(
         self,
         network: nn.Module,
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         alpha: float = 0.98,
         beta: float = 0.98,
         vth: float = 1.0,
@@ -124,6 +127,7 @@ class TPTrainer(BaseTrainer):
         input_shape: Optional[Tuple] = None,
     ):
         super().__init__()
+        self._init_schedule(update_schedule)
 
         if batch_size < 2:
             raise ValueError(
@@ -788,6 +792,7 @@ class TPTrainer(BaseTrainer):
             if self.optimizer:
                 self.optimizer.step()
                 self.optimizer.zero_grad()
+            self._count_update()
 
         # ==================================================================
         # End of time loop — compute final loss/pred for logging

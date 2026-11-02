@@ -22,6 +22,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from trainers.base_trainer import BaseTrainer
+
 try:
     import snntorch as snn
 except ImportError:
@@ -128,7 +130,7 @@ class _LayerInfo:
 # DECOLLETrainer — main class
 # ═══════════════════════════════════════════════════════════════════════════
 
-class DECOLLETrainer(nn.Module):
+class DECOLLETrainer(BaseTrainer):
     """
     Unified DECOLLE trainer for FCSNN / ConvSNN / RSNN.
 
@@ -153,12 +155,15 @@ class DECOLLETrainer(nn.Module):
     Whether R is present depends on the neuron module's own configuration.
     """
 
+    SCHEDULES = ("step",)
+
     def __init__(
         self,
         network: nn.Module,
         lr: float = 1e-4,
         batch_size: int = 64,
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         g_scale: float = 0.5,
         burn_in: int = 0,
         surrogate: str = "sigmoid",
@@ -171,6 +176,7 @@ class DECOLLETrainer(nn.Module):
         lr_scale_per_layer: bool = False,
     ):
         super().__init__()
+        self._init_schedule(update_schedule)
 
         self.network = network
         self.lr = lr
@@ -758,6 +764,9 @@ class DECOLLETrainer(nn.Module):
                     self._update_linear(
                         rec_weight, mod_flat, self.P_rec[k], layer_lr, B,
                     )
+
+            if do_update:
+                self._count_update()  # one count per time step, all layers
 
         loss = total_loss / max(n_loss, 1)
         pred = local_accum.argmax(dim=1, keepdim=True)
