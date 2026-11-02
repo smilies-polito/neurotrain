@@ -39,3 +39,10 @@ Expected:
 - `PASS snntorch and tonic in requirements / pyproject / container: one exact version each, the same in all three files`
 - `PASS installed versions match the pins`
 - `PASS a saved run config contains the snntorch and tonic versions`
+### test_report_trial_cleanup.py  (`make test-trial-cleanup`)
+FW11. Runs the training-and-evaluation function of `experiment.py` on a minimal FC network with the synthetic loader (CPU): normal, pruned after epoch 1, raising, then three trials in a row. Checks snntorch `SpikingNeuron.instances` is empty after each and that the original exception still propagates.
+Expected:
+- `PASS neuron list length before -> after, normal trial: after = 0`
+- `PASS same, trial pruned after epoch 1: after = 0, TrialPruned still reaches Optuna`
+- `PASS same, trial that raises: after = 0, the original exception still propagates`
+- `PASS three trials in a row: list length never grows between trials`

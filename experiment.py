@@ -28,6 +28,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from snntorch import SpikingNeuron
 
 # ── Path setup ─────────────────────────────────────────────────────────────
 _SRC = Path(__file__).resolve().parent / "src"
@@ -56,7 +57,34 @@ def _strip_metadata(cfg: dict) -> dict:
     return {k: v for k, v in cfg.items() if k not in _CONFIG_METADATA_KEYS}
 
 
+def _cleanup_trial() -> None:
+    """Drop everything a finished (or crashed) trial left behind.
+
+    snntorch appends every neuron to the class-level list ``SpikingNeuron.instances`` and
+    never clears it, so without this every neuron of every trial stays alive with its state
+    tensors. Order matters: clear the list first, then gc.collect() (resolves Python
+    reference cycles, e.g. trainer <-> network, so their tensors are finalised), then
+    empty_cache() (returns the freed CUDA memory to the allocator).
+    """
+    SpikingNeuron.instances.clear()
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
 def _train_and_evaluate(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=None) -> dict:
+    """Single entry point for every trial and inline experiment.
+
+    Runs the cleanup step at the start and in a ``finally``, so the neuron list is empty
+    when this returns, whether the run finished, was pruned (TrialPruned) or raised.
+    """
+    _cleanup_trial()
+    try:
+        return _run_training(spec, out, log, trial)
+    finally:
+        _cleanup_trial()
+
+
+def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=None) -> dict:
     """
     Core training loop: build dataset/model/trainer, train for spec.runtime
     epochs, optionally run NeuroBench, and return a metrics dict.
@@ -190,15 +218,9 @@ def _train_and_evaluate(spec: ExperimentSpec, out: Path, log: logging.Logger, tr
             log.warning("NeuroBench evaluation failed: %s", e)
             nb_results = {"error": str(e)}
 
-    # Free GPU memory so successive Optuna trials don't accumulate allocations.
-    # gc.collect() must run before empty_cache(): it resolves Python reference cycles
-    # (e.g. trainer ↔ network via hooks/synapse_layers) so their GPU tensors are
-    # finalised first; empty_cache() then returns all freed CUDA memory to the allocator.
+    # Drop the heavy objects; _train_and_evaluate's cleanup step runs right after we return.
     del trainer, train_loader, test_loader, network
-    gc.collect()
-    torch.cuda.empty_cache()
 
-    # Re-raise after cleanup so GPU memory is freed before Optuna marks the trial
     if _pruned_exc is not None:
         raise _pruned_exc
 
@@ -265,9 +287,6 @@ def main(spec_path: str, output_dir: str) -> None:
         save_experiment_config(trial_dir, trial_spec)
         save_experiment_metrics(trial_dir, metrics)
 
-        # Free GPU memory before the next trial (gc before empty_cache — same reason as above)
-        gc.collect()
-        torch.cuda.empty_cache()
         return float(metrics["test_accuracy"])
 
     seed = int(spec.runtime.get("seed", 42))
