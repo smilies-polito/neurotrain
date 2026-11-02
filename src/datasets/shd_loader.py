@@ -9,10 +9,11 @@ import torch
 from torch.utils.data import DataLoader
 
 import h5py
-from tonic import transforms as tonic_transforms, DiskCachedDataset
+from tonic import transforms as tonic_transforms
 from tonic.datasets import SHD
 from tonic.io import make_structured_array
 
+from datasets.event_cache import cache_location, with_cache
 from datasets.rate import time_major_collate
 
 
@@ -124,10 +125,16 @@ def SHDLoader(
     test_ds = _SHDFixed(save_to=str(Path(data_root) / "SHD"), train=False, transform=transform)
 
     # Wrap with disk cache to avoid re-processing raw events on every access.
-    if use_cache:
-        cache_path = Path(data_root) / "SHD" / "cache"
-        train_ds = DiskCachedDataset(train_ds, cache_path=str(cache_path / f"train_T{T}"))
-        test_ds = DiskCachedDataset(test_ds, cache_path=str(cache_path / f"test_T{T}"))
+    # The cache folder is named from every preprocessing setting (see datasets/event_cache.py).
+    dataset_dir = Path(data_root) / "SHD"
+    settings = dict(
+        T=T,
+        binning="n_time_bins",
+        resolution=(sensor_size[1], sensor_size[0]),
+        denoise=None,
+    )
+    train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
+    test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
 
     g = None
     worker_init_fn = None

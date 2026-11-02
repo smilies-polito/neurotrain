@@ -9,8 +9,9 @@ import torch
 from torch.utils.data import DataLoader
 
 from tonic.datasets import DVSGesture
-from tonic import transforms as tonic_transforms, DiskCachedDataset
+from tonic import transforms as tonic_transforms
 
+from datasets.event_cache import cache_location, with_cache
 from datasets.rate import time_major_collate
 
 
@@ -92,11 +93,16 @@ def DVSGestureLoader(
     # Wrap with disk cache to avoid re-processing raw events on every access.
     # On first pass each sample is transformed and saved; subsequent reads load
     # the cached tensor directly, which is much faster than replaying the events.
-    if use_cache:
-        cache_path = Path(data_root) / "DVSGesture" / "cache"
-        cache_path = Path(cache_path)
-        train_ds = DiskCachedDataset(train_ds, cache_path=str(cache_path / f"train_T{T}"))
-        test_ds = DiskCachedDataset(test_ds, cache_path=str(cache_path / f"test_T{T}"))
+    # The cache folder is named from every preprocessing setting (see datasets/event_cache.py).
+    dataset_dir = Path(data_root) / "DVSGesture"
+    settings = dict(
+        T=T,
+        binning="n_time_bins",
+        resolution=(sensor_size[1], sensor_size[0]),
+        denoise=10000,
+    )
+    train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
+    test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
 
     g = None
     worker_init_fn = None
