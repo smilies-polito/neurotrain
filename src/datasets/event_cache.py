@@ -12,7 +12,7 @@ from tonic import DiskCachedDataset
 
 # Bump whenever the framing code changes (denoise, downsample, framing, post-processing): old cache
 # folders then stop matching and are rebuilt. Folders from older versions are left on disk.
-PREPROCESSING_VERSION = 1
+PREPROCESSING_VERSION = 2
 
 
 def _fmt(value) -> str:
