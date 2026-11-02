@@ -37,4 +37,18 @@ LOADER_REGISTRY: dict[str, callable] = {
     "mackeyglass":     MackeyGlassLoader,
 }
 
-__all__ = ["LOADER_REGISTRY"]
+# Class count of each classification dataset; the figure derives its chance level (1/classes) from it.
+NUM_CLASSES: dict[str, int] = {
+    "mnist":          10,
+    "cifar10":        10,
+    "fashionmnist":   10,
+    "svhn":           10,
+    "dvsgesture":     11,
+    "nmnist":         10,
+    "shd":            20,
+    "dvscifar10":     10,
+    "speechcommands": 12,
+    "wisdm":          6,
+}
+
+__all__ = ["LOADER_REGISTRY", "NUM_CLASSES"]

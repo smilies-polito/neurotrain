@@ -129,7 +129,7 @@ python3 run_exp_campaign.py --benchmarking config/benchmarking/my_trainer.yaml -
 python3 run_exp_campaign.py --benchmarking config/paper_benchmarking.yaml --name full_bench
 
 # Generate tables and heatmap from the campaign output
-python3 src/generate_results.py experiments/my_bench/
+python3 src/results_figure.py experiments/my_bench/
 ```
 
 ---
@@ -222,7 +222,7 @@ neurotrain/
 │   │   ├── neurobench_eval.py     # NeuroBench integration
 │   │   ├── optuna_helpers.py      # Tunable block resolution
 │   │   └── results.py             # Output writing (summary.csv, summary.json)
-│   └── generate_results.py        # Generate Markdown tables + heatmap from summary.csv
+│   └── results_figure.py          # Fig. 4 heatmap + tables from run folders' metrics.json
 │
 ├── docs/
 │   ├── HOW_TO_BENCHMARK_YOUR_TRAINER.md

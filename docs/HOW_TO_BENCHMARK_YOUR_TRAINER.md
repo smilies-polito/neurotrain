@@ -328,14 +328,10 @@ The parallel coordinate view is particularly useful for identifying which hyperp
 
 ### Generating results tables and heatmap
 
-Once your campaign has run, use `src/generate_results.py` to produce per-dataset Markdown accuracy tables and a heatmap PNG from `summary.csv`:
+Once your campaign has run, use `src/results_figure.py` to build the Fig. 4 heatmap and per-dataset Markdown tables from the run folders' `metrics.json` alone (mean ± std and seed count per cell; cells near chance level are flagged):
 
 ```bash
-# Tables + heatmap
-python3 src/generate_results.py experiments/my_trainer_bench/
-
-# Also include NeuroBench metrics table
-python3 src/generate_results.py experiments/my_trainer_bench/ --neurobench
+python3 src/results_figure.py experiments/my_trainer_bench/
 ```
 
 ## Contributing

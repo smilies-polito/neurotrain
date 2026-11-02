@@ -85,6 +85,15 @@ Expected:
 - `PASS all default YAMLs build together (N specs)`
 - `PASS archived configs are not part of the sweep`
 
+### test_report_figure.py  (`make test-figure`)
+EV1. `src/results_figure.py` builds Fig. 4 and the tables from hand-made run folders (`metrics.json` only, no training). A cell is trainer x model x dataset: mean ± std and seed count n; flagged when mean accuracy is within 5 points (`CHANCE_MARGIN`, stated in the legend) of 1/classes, class count from `datasets.NUM_CLASSES`. Two runs with the same seed in a cell raise `DuplicateSeedError`.
+Expected:
+- `PASS 3 cells, one at chance: heatmap built, the chance cell flagged`
+- `PASS cell with 3 seeds: mean ± std and n=3 shown`
+- `PASS two runs, same seed, same cell: error naming both folders`
+- `PASS record without the new EV2 fields: loads`
+- `PASS no README or summary file present: still works`
+
 ### test_report_log_optuna.py  (`make test-log-optuna`)
 EV2b. Runs two experiments in a row through the campaign runner's inline path (root logging already configured, as the runner does), then a 3-trial Optuna run through `experiment.main`, on a minimal FC network with the synthetic loader (CPU). Checks each run's own `log.txt`, that no log handler leaks between runs, and that the Optuna settings and best params are saved with the run.
 Expected:

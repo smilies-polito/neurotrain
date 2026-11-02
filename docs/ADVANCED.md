@@ -193,7 +193,7 @@ experiments/<campaign>/
 ### Generating tables and heatmaps
 
 ```bash
-python3 src/generate_results.py experiments/my_bench/
+python3 src/results_figure.py experiments/my_bench/
 ```
 
 This produces a Markdown results table and an accuracy heatmap from `summary.csv`.
@@ -237,8 +237,8 @@ The dashboard is served at `http://localhost:8080`. Using an absolute path avoid
 | [tonic](https://github.com/neuromorphs/tonic) | ≥ 1.0 | Event-based dataset loading (N-MNIST, DVSGesture, SHD, DVS-CIFAR10) |
 | [neurobench](https://github.com/NeuroBench/neurobench) | latest | Neuromorphic benchmarking metrics and datasets |
 | [optuna](https://optuna.org) | ≥ 3.0 | Built-in hyperparameter optimisation |
-| `pandas` | ≥ 2.0 | Results table generation (`src/generate_results.py`) |
-| `matplotlib` | ≥ 3.7 | Heatmap generation (`src/generate_results.py`) |
+| `pandas` | ≥ 2.0 | Results table generation (`src/results_figure.py`) |
+| `matplotlib` | ≥ 3.7 | Heatmap generation (`src/results_figure.py`) |
 | `pyyaml` | ≥ 6.0 | Config parsing |
 
 ```bash

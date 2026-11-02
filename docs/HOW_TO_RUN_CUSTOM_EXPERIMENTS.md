@@ -517,10 +517,7 @@ experiments/my_campaign/
 ### Generate tables and heatmap
 
 ```bash
-python3 src/generate_results.py experiments/my_campaign/
-
-# With NeuroBench metrics
-python3 src/generate_results.py experiments/my_campaign/ --neurobench
+python3 src/results_figure.py experiments/my_campaign/
 ```
 
 ### Visualise HPO trials
