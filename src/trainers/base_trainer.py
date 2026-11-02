@@ -8,6 +8,11 @@ class BaseTrainer(ABC, nn.Module):
     """
     Abstract Base Class for all trainers.
     Ensures that all trainers implement the required methods.
+
+    Shared constructor contract: every trainer is built by the framework with the keyword
+    arguments ``network``, ``lr`` and ``batch_size`` plus its own config keys, and declares
+    them explicitly (a trainer that does not use ``batch_size`` still accepts it). The
+    config-key check (campaign.config_check) relies on this: no trainer takes ``**kwargs``.
     """
 
     @abstractmethod

@@ -2,6 +2,7 @@
 
 Run with ``make test-pinned-versions``. CPU only, no download.
 """
+
 import importlib.metadata as md
 import re
 import tomllib
@@ -9,16 +10,19 @@ from pathlib import Path
 
 import yaml
 
+from campaign.results import TRACKED_PACKAGES
 from show import seed, show
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGES = ("snntorch", "tonic")
+PACKAGES = TRACKED_PACKAGES
 
 
 def _pin(lines, package):
     """Return the version of an exact pin ``package==X`` found in ``lines``, else None."""
     for line in lines:
-        m = re.match(rf"\s*{package}\s*==\s*([\w.]+)\s*(#.*)?$", line.split("#")[0].strip() + " ")
+        m = re.match(
+            rf"\s*{package}\s*==\s*([\w.]+)\s*(#.*)?$", line.split("#")[0].strip() + " "
+        )
         if m:
             return m.group(1)
     return None
@@ -26,11 +30,15 @@ def _pin(lines, package):
 
 def _pins():
     requirements = (ROOT / "requirements.txt").read_text().splitlines()
-    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["dependencies"]
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"][
+        "dependencies"
+    ]
     container = [
-        l.split("pip3 install", 1)[1].replace("--no-cache-dir", "").strip()
-        for l in (ROOT / "src" / "snn-training-benchmarking.def").read_text().splitlines()
-        if "pip3 install" in l
+        line.split("pip3 install", 1)[1].replace("--no-cache-dir", "").strip()
+        for line in (ROOT / "src" / "snn-training-benchmarking.def")
+        .read_text()
+        .splitlines()
+        if "pip3 install" in line
     ]
     return {
         "requirements.txt": {p: _pin(requirements, p) for p in PACKAGES},
@@ -48,37 +56,37 @@ def test_pinned_versions_report(tmp_campaign, tmp_path):
     pins = _pins()
     installed = {p: md.version(p) for p in PACKAGES}
 
-    spec = tmp_campaign(
-        """
+    spec = tmp_campaign("""
         pinned:
           trainer: {name: bptt}
           model: {name: fc_snn}
           dataset: {name: MNIST, T: 4}
           runtime: {epochs: 1, device: cpu, seed: 0}
-        """
-    )[0]
+        """)[0]
     save_experiment_config(tmp_path, spec)
     saved = yaml.safe_load((tmp_path / "config.yaml").read_text())["pinned"]
-    saved_flat = str(saved)
 
-    one_exact = {
-        p: {f: pins[f][p] for f in pins} for p in PACKAGES
-    }
+    one_exact = {p: {f: pins[f][p] for f in pins} for p in PACKAGES}
     agree = all(
         None not in v.values() and len(set(v.values())) == 1 for v in one_exact.values()
     )
     matches = all(installed[p] == one_exact[p]["requirements.txt"] for p in PACKAGES)
     recorded = all(
-        installed[p] in (saved.get("runtime", {}).get(f"{p}_version"),) for p in PACKAGES
+        installed[p] in (saved.get("runtime", {}).get(f"{p}_version"),)
+        for p in PACKAGES
     )
 
     show(
         "pinned versions",
         asked,
         {
-            "in": [f"{f:<17}" + "  ".join(f"{p}=={pins[f][p]}" for p in PACKAGES) for f in pins],
+            "in": [
+                f"{f:<17}" + "  ".join(f"{p}=={pins[f][p]}" for p in PACKAGES)
+                for f in pins
+            ],
             "out": [
-                "installed        " + "  ".join(f"{p}=={installed[p]}" for p in PACKAGES),
+                "installed        "
+                + "  ".join(f"{p}=={installed[p]}" for p in PACKAGES),
                 "saved config     " + ("runtime: " + str(saved.get("runtime"))),
             ],
         },

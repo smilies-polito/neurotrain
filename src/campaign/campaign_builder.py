@@ -18,16 +18,16 @@ from pathlib import Path
 import yaml
 
 from campaign.compatibility import filter_combinations, skipped_combinations
+from campaign.config_check import check_spec, check_top_level, raise_if_any
 from campaign.config_loader import (
     list_defaults,
     load_default,
     load_yaml,
     merge,
     normalize_optuna_attrs,
-    resolve_user_model,
     resolve_model_for_trainer_and_dataset,
+    resolve_user_model,
 )
-from campaign.config_check import check_spec, check_top_level, raise_if_any
 from campaign.experiment_spec import ExperimentSpec
 
 log = logging.getLogger(__name__)

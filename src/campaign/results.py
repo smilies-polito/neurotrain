@@ -24,6 +24,9 @@ import yaml
 
 from campaign.experiment_spec import ExperimentSpec
 
+# Library versions recorded with every run (FW12).
+TRACKED_PACKAGES = ("snntorch", "tonic")
+
 
 def experiment_dir(campaign_dir: Path, exp_name: str) -> Path:
     """Return (and create) the output directory for one experiment."""
@@ -38,7 +41,7 @@ def save_experiment_config(exp_dir: Path, spec: ExperimentSpec) -> None:
     # Record the library versions this run used (FW12), next to the other runtime settings.
     cfg["runtime"] = {
         **cfg["runtime"],
-        **{f"{p}_version": importlib_metadata.version(p) for p in ("snntorch", "tonic")},
+        **{f"{p}_version": importlib_metadata.version(p) for p in TRACKED_PACKAGES},
     }
     with open(exp_dir / "config.yaml", "w") as f:
         yaml.dump({spec.name: cfg}, f, default_flow_style=False, sort_keys=False)

@@ -131,7 +131,10 @@ def resolve_user_model(user_cfg: dict, trainer_name: str, dataset_name: str) -> 
     configs; those for another dataset or trainer are dropped.
     """
     names = {"default", *list_defaults("datasets"), *list_defaults("trainers")}
-    is_section = lambda k, v: k.lower() in names and isinstance(v, dict)  # noqa: E731
+
+    def is_section(k, v):
+        return k.lower() in names and isinstance(v, dict)
+
     lowered = {k.lower(): v for k, v in user_cfg.items() if is_section(k, v)}
     result = {k: v for k, v in user_cfg.items() if not is_section(k, v)}
     for key in ("default", dataset_name.lower(), trainer_name.lower()):

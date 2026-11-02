@@ -7,6 +7,7 @@ Fixtures
 Suite bar: one line per finished test, ``n/total · ~N s left``. Time left comes from each test's
 duration in the previous run (pytest cache); the first run shows a count only.
 """
+
 import sys
 import time
 from pathlib import Path
@@ -50,6 +51,7 @@ def fake_trial():
 
 # ── suite-wide bar ───────────────────────────────────────────────────────────
 
+
 class _SuiteBar:
     def __init__(self, items, previous):
         self.previous = previous
@@ -69,7 +71,13 @@ class _SuiteBar:
     def line(self) -> str:
         width = 26
         filled = int(width * self.done / max(1, self.total))
-        bar = "[green]" + "━" * filled + "[/green][dim]" + "━" * (width - filled) + "[/dim]"
+        bar = (
+            "[green]"
+            + "━" * filled
+            + "[/green][dim]"
+            + "━" * (width - filled)
+            + "[/dim]"
+        )
         text = f"tests {bar} {self.done}/{self.total}"
         known = [self.previous[n] for n in self.todo if n in self.previous]
         if self.previous and (known or not self.todo):

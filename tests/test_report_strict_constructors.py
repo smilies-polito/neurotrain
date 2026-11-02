@@ -3,6 +3,7 @@ argument it doesn't have, instead of dropping it. CPU only, a few seconds.
 
 Run with ``make test-strict-constructors``.
 """
+
 import inspect
 
 import pytest
@@ -17,7 +18,9 @@ _NET_ARGS = {
     "fc_snn": dict(in_shape=(20,), num_classes=4, hidden_sizes=[8]),
     "r_snn": dict(in_shape=(20,), num_classes=4, hidden_sizes=[8]),
     "conv_snn": dict(in_shape=(1, 8, 8), num_classes=4),
-    "vgg9": dict(in_channels=1, num_classes=4, input_shape=(1, 8, 8), head_type="global_linear"),
+    "vgg9": dict(
+        in_channels=1, num_classes=4, input_shape=(1, 8, 8), head_type="global_linear"
+    ),
 }
 
 
@@ -49,7 +52,10 @@ def _raises_type_error_naming_bad_key(build) -> bool:
 
 
 def _takes_var_keyword(obj) -> bool:
-    return any(p.kind is inspect.Parameter.VAR_KEYWORD for p in inspect.signature(obj).parameters.values())
+    return any(
+        p.kind is inspect.Parameter.VAR_KEYWORD
+        for p in inspect.signature(obj).parameters.values()
+    )
 
 
 def test_trainers_reject_unknown_key():
@@ -82,7 +88,11 @@ def test_no_registered_callable_takes_var_keyword():
     trainers, networks, loaders = _registries()
     offenders = [
         f"{kind}:{name}"
-        for kind, reg in (("trainer", trainers), ("network", networks), ("loader", loaders))
+        for kind, reg in (
+            ("trainer", trainers),
+            ("network", networks),
+            ("loader", loaders),
+        )
         for name, obj in reg.items()
         if _takes_var_keyword(obj)
     ]
@@ -95,7 +105,9 @@ def test_report_strict_constructors():
     trainer_rows, trainer_ok = [], {}
     for name, cls in track(trainers.items(), label="trainers", total=len(trainers)):
         net = _network_for(name)
-        bad_ok = _raises_type_error_naming_bad_key(lambda: cls(network=net, lr=1e-3, batch_size=4, **{BAD: 1}))
+        bad_ok = _raises_type_error_naming_bad_key(
+            lambda: cls(network=net, lr=1e-3, batch_size=4, **{BAD: 1})
+        )
         try:
             cls(network=net, lr=1e-3, batch_size=4)
             builds = True
@@ -103,17 +115,27 @@ def test_report_strict_constructors():
             builds = False
             trainer_rows.append(f"{name:10s} build FAILED: {type(e).__name__}: {e}")
         trainer_ok[name] = (bad_ok, builds)
-        trainer_rows.append(f"{name:10s} extra key -> {'TypeError' if bad_ok else 'NOT REJECTED'}   "
-                            f"network/lr/batch_size only -> {'builds' if builds else 'FAILS'}")
+        trainer_rows.append(
+            f"{name:10s} extra key -> {'TypeError' if bad_ok else 'NOT REJECTED'}   "
+            f"network/lr/batch_size only -> {'builds' if builds else 'FAILS'}"
+        )
 
     net_rows, net_ok = [], {}
     for name, make in networks.items():
-        net_ok[name] = _raises_type_error_naming_bad_key(lambda: make(**_NET_ARGS[name], **{BAD: 1}))
-        net_rows.append(f"{name:10s} extra key -> {'TypeError' if net_ok[name] else 'NOT REJECTED'}")
+        net_ok[name] = _raises_type_error_naming_bad_key(
+            lambda: make(**_NET_ARGS[name], **{BAD: 1})
+        )
+        net_rows.append(
+            f"{name:10s} extra key -> {'TypeError' if net_ok[name] else 'NOT REJECTED'}"
+        )
 
     swallowers = [
         f"{kind}:{name}"
-        for kind, reg in (("trainer", trainers), ("network", networks), ("loader", loaders))
+        for kind, reg in (
+            ("trainer", trainers),
+            ("network", networks),
+            ("loader", loaders),
+        )
         for name, obj in reg.items()
         if _takes_var_keyword(obj)
     ]
@@ -123,15 +145,26 @@ def test_report_strict_constructors():
         "strict constructors",
         f"make test-strict-constructors\nbuild every registered trainer and network with an extra key '{BAD}'",
         {
-            "in": [f"trainers  {', '.join(trainers)}", f"networks  {', '.join(networks)}",
-                   f"loaders   {len(loaders)} registered"],
+            "in": [
+                f"trainers  {', '.join(trainers)}",
+                f"networks  {', '.join(networks)}",
+                f"loaders   {len(loaders)} registered",
+            ],
             "through": trainer_rows + net_rows,
-            "numbers": [f"callables checked {n_callables} · with **kwargs {len(swallowers)}"],
+            "numbers": [
+                f"callables checked {n_callables} · with **kwargs {len(swallowers)}"
+            ],
         },
         {
-            f"each trainer, built with an extra key '{BAD}': TypeError naming the key": all(b for b, _ in trainer_ok.values()),
-            "each network (incl. vgg9), built with an extra key: TypeError naming the key": all(net_ok.values()),
+            f"each trainer, built with an extra key '{BAD}': TypeError naming the key": all(
+                b for b, _ in trainer_ok.values()
+            ),
+            "each network (incl. vgg9), built with an extra key: TypeError naming the key": all(
+                net_ok.values()
+            ),
             "signatures of every registered trainer, network, loader: none accepts **kwargs": not swallowers,
-            "each trainer, built with network / lr / batch_size only: builds": all(o for _, o in trainer_ok.values()),
+            "each trainer, built with network / lr / batch_size only: builds": all(
+                o for _, o in trainer_ok.values()
+            ),
         },
     )

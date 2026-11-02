@@ -20,6 +20,14 @@ from campaign.experiment_spec import (
     ExperimentSpec,
 )
 
+# Arguments the framework passes itself, so a user value would clash (batch_size, network) or be
+# silently overwritten (seed). ``lr`` and ``pin_memory`` are NOT here: the framework only supplies a
+# default, and the shipped trainer/dataset YAMLs set them.
+FRAMEWORK_SUPPLIED = {
+    "trainer": {"network", "batch_size"},
+    "dataset": {"batch_size", "seed"},
+}
+
 
 class DeveloperError(RuntimeError):
     """A registered component cannot be checked (not a user config error)."""
@@ -69,7 +77,11 @@ def _problem(exp: str, block: str, key: str, accepted) -> str:
 
 def check_top_level(exp_name: str, exp_cfg: dict) -> list[str]:
     """Problems with the keys of one raw custom experiment (the top level)."""
-    return [_problem(exp_name, "top level", k, EXPERIMENT_KEYS) for k in exp_cfg if k not in EXPERIMENT_KEYS]
+    return [
+        _problem(exp_name, "top level", k, EXPERIMENT_KEYS)
+        for k in exp_cfg
+        if k not in EXPERIMENT_KEYS
+    ]
 
 
 def check_spec(spec: ExperimentSpec) -> list[str]:
@@ -85,13 +97,28 @@ def check_spec(spec: ExperimentSpec) -> list[str]:
         component = registry.get(cfg.get("name"))
         if component is None:
             continue  # unknown component names are reported when the experiment runs
-        allowed = accepted_keys(component, f"{cfg['name']} ({block})") | METADATA_KEYS
-        problems += [_problem(spec.name, block, k, allowed) for k in cfg if k not in allowed]
-    problems += [_problem(spec.name, "runtime", k, RUNTIME_KEYS) for k in spec.runtime if k not in RUNTIME_KEYS]
-    problems += [_problem(spec.name, "optuna", k, OPTUNA_KEYS) for k in spec.optuna if k not in OPTUNA_KEYS]
+        allowed = accepted_keys(
+            component, f"{cfg['name']} ({block})"
+        ) - FRAMEWORK_SUPPLIED.get(block, set())
+        allowed |= METADATA_KEYS
+        problems += [
+            _problem(spec.name, block, k, allowed) for k in cfg if k not in allowed
+        ]
+    problems += [
+        _problem(spec.name, "runtime", k, RUNTIME_KEYS)
+        for k in spec.runtime
+        if k not in RUNTIME_KEYS
+    ]
+    problems += [
+        _problem(spec.name, "optuna", k, OPTUNA_KEYS)
+        for k in spec.optuna
+        if k not in OPTUNA_KEYS
+    ]
     return problems
 
 
 def raise_if_any(problems: list[str]) -> None:
     if problems:
-        raise ConfigError(f"{len(problems)} bad config key(s):\n  - " + "\n  - ".join(problems))
+        raise ConfigError(
+            f"{len(problems)} bad config key(s):\n  - " + "\n  - ".join(problems)
+        )

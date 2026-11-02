@@ -1,4 +1,5 @@
 """Shared test helpers: YAML-to-campaign, a tiny synthetic loader, and a fake Optuna trial."""
+
 import textwrap
 from pathlib import Path
 
@@ -31,8 +32,10 @@ def synthetic_loader(n_batches: int = 3, n_features: int = 20, n_classes: int = 
 
         def make():
             return [
-                ((torch.rand(T, batch_size, n_features, generator=g) < 0.3).float(),
-                 torch.randint(0, n_classes, (batch_size,), generator=g))
+                (
+                    (torch.rand(T, batch_size, n_features, generator=g) < 0.3).float(),
+                    torch.randint(0, n_classes, (batch_size,), generator=g),
+                )
                 for _ in range(n_batches)
             ]
 

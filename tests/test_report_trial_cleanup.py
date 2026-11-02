@@ -6,6 +6,7 @@ Seam: the single training-and-evaluation function of ``experiment.py`` (``_train
 run on a minimal FC network with the synthetic loader, normally, pruned after epoch 1, and
 with a trial that raises.
 """
+
 import logging
 import sys
 from pathlib import Path
@@ -28,16 +29,28 @@ def _spec(dataset: str, epochs: int = 2):
         name="cleanup_demo",
         opt=False,
         trainer={"name": "bptt", "lr": 1e-3},
-        model={"name": "fc_snn", "in_shape": (20,), "num_classes": 4, "hidden_sizes": [8]},
+        model={
+            "name": "fc_snn",
+            "in_shape": (20,),
+            "num_classes": 4,
+            "hidden_sizes": [8],
+        },
         dataset={"name": dataset, "T": 5},
-        runtime={"epochs": epochs, "device": "cpu", "seed": 0, "batch_size": 4, "neurobench": False},
+        runtime={
+            "epochs": epochs,
+            "device": "cpu",
+            "seed": 0,
+            "batch_size": 4,
+            "neurobench": False,
+        },
     )
 
 
 def test_trial_cleanup_report(synthetic_dataset, fake_trial, tmp_path):
     """Every way a trial can end (done, pruned, raised) leaves ``SpikingNeuron.instances`` empty,
     the original exception still reaches the caller, and the list never grows from trial to trial.
-    Why it matters: the list keeps every neuron (and its state tensors) alive for the whole study."""
+    Why it matters: the list keeps every neuron (and its state tensors) alive for the whole study.
+    """
     import experiment
 
     seed(0)
@@ -49,7 +62,9 @@ def test_trial_cleanup_report(synthetic_dataset, fake_trial, tmp_path):
         before = len(SpikingNeuron.instances)
         err = None
         try:
-            experiment._train_and_evaluate(_spec(synthetic_dataset), tmp_path, log, trial=trial)
+            experiment._train_and_evaluate(
+                _spec(synthetic_dataset), tmp_path, log, trial=trial
+            )
         except BaseException as e:  # noqa: BLE001 - the test inspects what propagates
             err = e
         return before, len(SpikingNeuron.instances), err
@@ -81,13 +96,17 @@ def test_trial_cleanup_report(synthetic_dataset, fake_trial, tmp_path):
             + [f"three trials in a row, list length after each: {lengths}"],
         },
         {
-            "neuron list length before -> after, normal trial: after = 0": n[2] is None and n[1] == 0,
+            "neuron list length before -> after, normal trial: after = 0": n[2] is None
+            and n[1] == 0,
             "same, trial pruned after epoch 1: after = 0, TrialPruned still reaches Optuna": (
                 p[1] == 0 and isinstance(p[2], TrialPruned)
             ),
             "same, trial that raises: after = 0, the original exception still propagates": (
-                r[1] == 0 and isinstance(r[2], RuntimeError) and "asked to raise" in str(r[2])
+                r[1] == 0
+                and isinstance(r[2], RuntimeError)
+                and "asked to raise" in str(r[2])
             ),
-            "three trials in a row: list length never grows between trials": lengths == [0, 0, 0],
+            "three trials in a row: list length never grows between trials": lengths
+            == [0, 0, 0],
         },
     )

@@ -2,9 +2,9 @@
 
 Run with ``make test-scaffold``.
 """
+
 import time
 
-import pytest
 from rich.console import Console
 
 from progress import track
@@ -42,15 +42,13 @@ def test_scaffold_report(synthetic_dataset, fake_trial, tmp_campaign):
         raised = True
 
     # YAML -> campaign
-    specs = tmp_campaign(
-        """
+    specs = tmp_campaign("""
         scaffold_demo:
           trainer: {name: bptt}
           model: {name: fc_snn, hidden_sizes: [8]}
           dataset: {name: MNIST, T: 4}
           runtime: {epochs: 1, device: cpu, seed: 0}
-        """
-    )
+        """)
 
     # progress bar over 20 dummy steps
     console = Console(record=True, width=70)
@@ -58,7 +56,7 @@ def test_scaffold_report(synthetic_dataset, fake_trial, tmp_campaign):
     for _ in track(range(20), label="dummy", console=console):
         time.sleep(0.02)
         steps += 1
-    bar_lines = [l for l in console.export_text().splitlines() if l.strip()]
+    bar_lines = [ln for ln in console.export_text().splitlines() if ln.strip()]
 
     show(
         "scaffold",
@@ -74,9 +72,13 @@ def test_scaffold_report(synthetic_dataset, fake_trial, tmp_campaign):
         {
             "asked panel shows the command that was run": "make test-scaffold" in asked,
             "synthetic loader, one batch: shape [time, batch, features], CPU, no download": (
-                x.ndim == 3 and x.shape[0] == 6 and x.shape[1] == 4 and x.device.type == "cpu"
+                x.ndim == 3
+                and x.shape[0] == 6
+                and x.shape[1] == 4
+                and x.device.type == "cpu"
             ),
-            "fake trial, prune mode: raises TrialPruned when asked": pruned and not not_yet,
+            "fake trial, prune mode: raises TrialPruned when asked": pruned
+            and not not_yet,
             "fake trial, raise mode: raises when asked": raised,
             "campaign built from a temp YAML": len(specs) == 1,
             "progress bar over 20 dummy steps: reaches 20/20 and shows a time-left number": (
