@@ -27,6 +27,7 @@ from campaign.config_loader import (
     resolve_user_model,
     resolve_model_for_trainer_and_dataset,
 )
+from campaign.config_check import check_spec, check_top_level, raise_if_any
 from campaign.experiment_spec import ExperimentSpec
 
 log = logging.getLogger(__name__)
@@ -101,6 +102,7 @@ def from_benchmarking(yaml_path: str | Path) -> list[ExperimentSpec]:
         )
         specs.append(spec)
 
+    raise_if_any([p for s in specs for p in check_spec(s)])
     log.info("Built %d experiment specs from benchmarking config.", len(specs))
     return specs
 
@@ -137,11 +139,14 @@ def from_custom(yaml_path: str | Path) -> list[ExperimentSpec]:
     """
     raw = load_yaml(Path(yaml_path))
     specs = []
+    problems: list[str] = []
 
     for key, exp_cfg in raw.items():
         if not isinstance(exp_cfg, dict):
             log.warning("Skipping non-dict entry '%s' in custom config.", key)
             continue
+
+        problems += check_top_level(str(exp_cfg.get("name") or key), exp_cfg)
 
         trainer_cfg = exp_cfg.get("trainer") or {}
         model_cfg   = exp_cfg.get("model")   or {}
@@ -171,7 +176,9 @@ def from_custom(yaml_path: str | Path) -> list[ExperimentSpec]:
             optuna=exp_cfg.get("optuna") or {},
         )
         specs.append(spec)
+        problems += check_spec(spec)
 
+    raise_if_any(problems)
     log.info("Built %d experiment specs from custom config.", len(specs))
     return specs
 
