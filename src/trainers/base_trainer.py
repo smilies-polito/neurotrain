@@ -19,8 +19,10 @@ class BaseTrainer(ABC, nn.Module):
     Update schedule (FW8): every trainer also takes ``update_schedule`` (``None``, ``"batch"`` or
     ``"step"``) and counts its optimizer steps in ``update_count`` (cumulative over the run, never
     reset by ``reset()``). ``SCHEDULES`` lists the schedules the trainer can do. Asking for one it
-    cannot do raises a ``ValueError`` naming trainer and schedule; ``None`` means the default:
-    ``batch`` when the trainer can do it, otherwise its only schedule (logged as a warning).
+    cannot do raises a ``ValueError`` naming trainer and schedule; ``None`` means ``batch``, so
+    a trainer must list ``batch`` in ``SCHEDULES``. Under ``batch`` the gradient estimate is
+    accumulated over the whole sequence (eligibilities still computed forward in time) and one
+    step follows; ``step`` is the rule's own per-time-step update, where it has one.
     One count = one weight update of the whole network (per time step or per batch), however
     many layers or optimizers it touches.
     """
@@ -43,12 +45,7 @@ class BaseTrainer(ABC, nn.Module):
                 f"(it can do: {', '.join(can)}). Refusing to fall back silently."
             )
         if update_schedule is None:
-            update_schedule = "batch" if "batch" in can else can[0]
-            if update_schedule != "batch":
-                logging.getLogger(__name__).warning(
-                    "%s updates once per %s today, not once per batch (FW8); recorded as such.",
-                    name, update_schedule,
-                )
+            update_schedule = "batch"  # D11: one optimizer step per batch unless asked otherwise
         self.update_schedule = update_schedule
         self.update_count = 0
 

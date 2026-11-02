@@ -53,7 +53,7 @@ class ETLPTrainer(BaseTrainer):
         grad_clip:            If > 0, clamp each gradient entry to ±grad_clip.
     """
 
-    SCHEDULES = ("step",)
+    SCHEDULES = ("batch", "step")
 
     def __init__(
         self,
@@ -263,6 +263,7 @@ class ETLPTrainer(BaseTrainer):
         # -----------------------------------------------------------------------
         # TIME LOOP — Algorithm 1 of Quintana et al. (2024)
         # -----------------------------------------------------------------------
+        pending: dict = {}  # param -> gradient of the teaching events not yet applied
         for t in range(T):
             spk_rec, mem_rec = self.network(data[t])
             spk_sum.add_(spk_rec[-1])
@@ -334,12 +335,7 @@ class ETLPTrainer(BaseTrainer):
                 if self.grad_clip > 0.0:
                     g = g.clamp(-self.grad_clip, self.grad_clip)
 
-                if self.use_optimizer and self.optimizer is not None:
-                    layer.weight.grad = (
-                        g if layer.weight.grad is None else layer.weight.grad.add_(g)
-                    )
-                else:
-                    layer.weight.add_(-self.lr * g)
+                self._emit(layer.weight, g, pending)
 
                 # Recurrent weight update — mirrors the input weight update above.
                 if e_trace_rec_l is not None and self.rec_weights[l] is not None:
@@ -350,20 +346,38 @@ class ETLPTrainer(BaseTrainer):
                         g_rec = g_rec + self.weight_l2 * self.rec_weights[l]
                     if self.grad_clip > 0.0:
                         g_rec = g_rec.clamp(-self.grad_clip, self.grad_clip)
-                    if self.use_optimizer and self.optimizer is not None:
-                        rw = self.rec_weights[l]
-                        rw.grad = g_rec if rw.grad is None else rw.grad.add_(g_rec)
-                    else:
-                        self.rec_weights[l].add_(-self.lr * g_rec)
+                    self._emit(self.rec_weights[l], g_rec, pending)
 
-            if self.use_optimizer and self.optimizer is not None:
-                self.optimizer.step()
-                self.optimizer.zero_grad(set_to_none=True)
-            self._count_update()  # only teaching events reach this point (see `continue` above)
+            if self.update_schedule == "step":
+                self._apply_pending(pending)  # only teaching events reach this point (see `continue` above)
+                pending = {}
+
+        # batch: the sampled teaching events contributed to `pending`; one step follows
+        # (nothing to apply when no event was sampled).
+        if self.update_schedule == "batch" and pending:
+            self._apply_pending(pending)
 
         loss = total_loss / float(T)
         pred = spk_sum.argmax(dim=1, keepdim=True)
         return loss.detach(), pred
+
+    @staticmethod
+    def _emit(param: torch.Tensor, g: torch.Tensor, pending: dict) -> None:
+        """Add one teaching event's gradient for ``param`` to the pending sum."""
+        pending[param] = g if param not in pending else pending[param] + g
+
+    def _apply_pending(self, pending: dict) -> None:
+        """One weight update of the whole network from the pending gradients (one count)."""
+        with torch.no_grad():
+            if self.use_optimizer and self.optimizer is not None:
+                for param, g in pending.items():
+                    param.grad = g if param.grad is None else param.grad.add_(g)
+                self.optimizer.step()
+                self.optimizer.zero_grad(set_to_none=True)
+            else:
+                for param, g in pending.items():
+                    param.add_(-self.lr * g)
+        self._count_update()
 
     def reset(self) -> None:
         """Reset network state."""

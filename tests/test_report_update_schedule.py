@@ -25,13 +25,12 @@ EPOCHS = 2
 T = 5
 
 # Optimizer steps expected from ONE batch of T time steps, written down from the algorithms
-# (not read back from the trainers). None = stochastic (ETLP updates on random teaching events).
+# (not read back from the trainers). Since FW8b every trainer left on default steps once per batch.
 EXPECTED_PER_BATCH = {
     "bptt": 1, "stsf": 1, "esd_rtrl": 1, "osttp": 1,
     "ostl": 1, "ottt": 1, "eprop": 1, "tp": 1, "ell": 1, "decolle": 1,
-    "etlp": None,
+    "etlp": 1,
 }
-PER_STEP = {k for k, v in EXPECTED_PER_BATCH.items() if v != 1}
 
 
 def _spec(dataset: str, trainer: dict | None = None, name: str = "sched_demo"):
@@ -150,11 +149,9 @@ def test_update_schedule_report(synthetic_dataset, tmp_path):
     def count_ok(name):
         want = EXPECTED_PER_BATCH[name]
         got = table[name][1]
-        return (1 <= got <= T) if want is None else got == want
+        return got == want
 
-    default_ok = all(
-        table[n][0] == ("step" if n in PER_STEP else "batch") for n in TRAINER_REGISTRY
-    )
+    default_ok = all(table[n][0] == "batch" for n in TRAINER_REGISTRY)
 
     show(
         "update schedule",
@@ -207,6 +204,6 @@ def test_update_schedule_report(synthetic_dataset, tmp_path):
             "OSTL deferred / OTTT without online updates: schedule batch, 1 step per batch, step refused": all(
                 v == ("batch", 1, True) for v in flag.values()
             ),
-            "default schedule: batch trainers report batch, per-step trainers report step": default_ok,
+            "default schedule: every trainer reports batch": default_ok,
         },
     )
