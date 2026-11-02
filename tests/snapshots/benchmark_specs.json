@@ -11932,7 +11932,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12033,7 +12032,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12132,7 +12130,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12230,7 +12227,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12328,7 +12324,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12426,7 +12421,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12523,7 +12517,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12620,7 +12613,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12717,7 +12709,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12817,7 +12808,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12916,7 +12906,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13014,7 +13003,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13112,7 +13100,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13210,7 +13197,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13307,7 +13293,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13404,7 +13389,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13494,7 +13478,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13588,7 +13571,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13681,7 +13663,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13773,7 +13754,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13865,7 +13845,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13957,7 +13936,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -14047,7 +14025,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
