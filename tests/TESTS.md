@@ -144,6 +144,17 @@ Expected:
 - `PASS old T-only location present on disk: not read (new folder built, planted frames not served)`
 - `PASS cache on vs cache off, same sample: identical frames (first build and re-read), all four loaders`
 
+### test_report_event_counts.py  (`make test-event-counts`)
+DS2a (D3, D4). DVSGesture, DVS-CIFAR10 and NMNIST frames hold raw event counts per pixel and polarity, no clipping, built by one shared helper (`datasets.event_frames`: denoise, then frame). T frames per sample by default; `binning: time_window` + `time_window` (microseconds) in the dataset YAML gives fixed-duration bins. Both settings are part of the cache location; `PREPROCESSING_VERSION` is now 2. Synthetic event streams, CPU, no download; the three loaders run with their tonic class replaced by a tiny synthetic one. The total check is against tonic's own `Denoise`.
+Expected:
+- `PASS three events at one pixel in one bin -> that cell holds 3`
+- `PASS total of a frame stack equals the number of events kept after denoise`
+- `PASS default binning: T frames per sample, as today`
+- `PASS fixed-delta option: bins of the configured duration`
+- `PASS unknown binning value fails with a clear error`
+- `PASS counts vs fixed delta: different cache locations`
+- `PASS loaders (DVSGesture, DVS-CIFAR10, NMNIST): counts above 1 reach the batch`
+
 ### test_report_fmnist_rate.py  (`make test-fmnist-rate`)
 DS1. F-MNIST rate coding runs on the raw pixel values in [0, 1], like MNIST: no Normalize before the rate encoder (report M7). Seam: `FashionMNISTLoader` and `MNISTLoader` with the torchvision dataset replaced by 11 synthetic constant grey images (values 0, 0.1, ..., 1.0), T = 2000. Direct coding keeps Normalize.
 Expected:
