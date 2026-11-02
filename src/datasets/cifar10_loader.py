@@ -14,7 +14,7 @@ from torchvision.transforms import (
 )
 from torch.utils.data import DataLoader
 
-from datasets.rate import Rate, DirectCoding, time_major_collate
+from datasets.rate import Rate, DirectCoding, FixedRateDataset, time_major_collate
 
 
 # Default on-disk location for the dataset (relative to the repo layout).
@@ -115,7 +115,8 @@ def CIFAR10Loader(
         # Transform pipeline:
         #  1) ToTensor: converts PIL image -> torch.Tensor in [0,1], shape [C,H,W]
         #  2) Rate(T):  converts static image -> spike train, shape [T,C,H,W]
-        train_transform = test_transform = Compose([ToTensor(), Rate(T)])
+        train_transform = Compose([ToTensor(), Rate(T)])
+        test_transform = ToTensor()  # rate-coded afterwards by FixedRateDataset (DS6)
 
     # If a seed is provided, use it to make:
     #  - train shuffle order deterministic (via generator)
@@ -140,8 +141,12 @@ def CIFAR10Loader(
     )
 
     # Test loader: no shuffle
+    test_set = CIFAR10(str(data_root), train=False, download=download,
+        transform=test_transform)
+    if not direct_coding:
+        test_set = FixedRateDataset(test_set, T)
     testloader = DataLoader(
-        CIFAR10(str(data_root), train=False, download=download, transform=test_transform),
+        test_set,
         batch_size=batch_size,
         shuffle=False,
         num_workers=num_workers,

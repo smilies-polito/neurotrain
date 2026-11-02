@@ -10,7 +10,7 @@ from torchvision.datasets import SVHN
 from torchvision.transforms import Compose, Normalize, RandomCrop, ToTensor
 from torch.utils.data import DataLoader
 
-from datasets.rate import Rate, DirectCoding, time_major_collate
+from datasets.rate import Rate, DirectCoding, FixedRateDataset, time_major_collate
 
 
 # Default on-disk location for the dataset (relative to the repo layout).
@@ -80,7 +80,8 @@ def SVHNLoader(
             DirectCoding(T),
         ])
     else:
-        train_transform = test_transform = Compose([ToTensor(), Rate(T)])
+        train_transform = Compose([ToTensor(), Rate(T)])
+        test_transform = ToTensor()  # rate-coded afterwards by FixedRateDataset (DS6)
 
     g = None
     worker_init_fn = None
@@ -100,8 +101,12 @@ def SVHNLoader(
         collate_fn=time_major_collate,
     )
 
+    test_set = SVHN(str(data_root), split="test", download=download,
+        transform=test_transform)
+    if not direct_coding:
+        test_set = FixedRateDataset(test_set, T)
     testloader = DataLoader(
-        SVHN(str(data_root), split="test", download=download, transform=test_transform),
+        test_set,
         batch_size=batch_size,
         shuffle=False,
         num_workers=num_workers,
