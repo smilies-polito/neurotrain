@@ -136,6 +136,14 @@ Expected:
 - `PASS DECOLLE, TP, ETLP: update count on step > update count on batch (= 2N)`
 - `PASS STSF step: unsupported row (refused, names STSF and step), batch = 2N updates`
 
+### test_report_cache_key.py  (`make test-cache-key`)
+DS5 (D10, D11). The disk cache of the four event datasets (DVSGesture, DVS-CIFAR10, NMNIST, SHD) is named by `datasets.event_cache.cache_location` from split, T, binning, resolution, denoise and `PREPROCESSING_VERSION` (bumped whenever the framing code changes). DVS-CIFAR10 caches the whole dataset before splitting (split `all`). Each real loader is run with its tonic class replaced by a tiny synthetic one (events made from the sample index, CPU, no download), reading frames through the test DataLoader. For each loader, an old T-only cache (`train_T4` / `test_T4` / `T4`) is planted on disk with all-ones frames before the run.
+Expected:
+- `PASS same settings twice: same cache location`
+- `PASS each setting changed in turn (split, T, binning, resolution, denoise, version): a different location each time`
+- `PASS old T-only location present on disk: not read (new folder built, planted frames not served)`
+- `PASS cache on vs cache off, same sample: identical frames (first build and re-read), all four loaders`
+
 ### test_report_fmnist_rate.py  (`make test-fmnist-rate`)
 DS1. F-MNIST rate coding runs on the raw pixel values in [0, 1], like MNIST: no Normalize before the rate encoder (report M7). Seam: `FashionMNISTLoader` and `MNISTLoader` with the torchvision dataset replaced by 11 synthetic constant grey images (values 0, 0.1, ..., 1.0), T = 2000. Direct coding keeps Normalize.
 Expected:

@@ -8,9 +8,10 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from tonic import transforms as tonic_transforms, DiskCachedDataset
+from tonic import transforms as tonic_transforms
 from tonic.datasets import NMNIST
 
+from datasets.event_cache import cache_location, with_cache
 from datasets.rate import time_major_collate
 
 
@@ -73,10 +74,16 @@ def NMNISTLoader(
     test_ds = NMNIST(save_to=str(Path(data_root) / "NMNIST"), train=False, transform=transform)
 
     # Wrap with disk cache to avoid re-processing raw events on every access.
-    if use_cache:
-        cache_path = Path(data_root) / "NMNIST" / "cache"
-        train_ds = DiskCachedDataset(train_ds, cache_path=str(cache_path / f"train_T{T}"))
-        test_ds = DiskCachedDataset(test_ds, cache_path=str(cache_path / f"test_T{T}"))
+    # The cache folder is named from every preprocessing setting (see datasets/event_cache.py).
+    dataset_dir = Path(data_root) / "NMNIST"
+    settings = dict(
+        T=T,
+        binning="n_time_bins",
+        resolution=(sensor_size[1], sensor_size[0]),
+        denoise=10000,
+    )
+    train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
+    test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
 
     g = None
     worker_init_fn = None

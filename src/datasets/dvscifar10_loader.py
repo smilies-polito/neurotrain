@@ -9,8 +9,9 @@ import torch
 from torch.utils.data import DataLoader, random_split
 
 from tonic.datasets import CIFAR10DVS
-from tonic import transforms as tonic_transforms, DiskCachedDataset
+from tonic import transforms as tonic_transforms
 
+from datasets.event_cache import cache_location, with_cache
 from datasets.rate import time_major_collate
 
 
@@ -91,9 +92,18 @@ def DVSCifar10Loader(
     )
 
     # Wrap with disk cache before splitting so both subsets share the same cache.
-    if use_cache:
-        cache_path = Path(data_root) / "DVSCIFAR10" / "cache" / f"T{T}"
-        full_ds = DiskCachedDataset(full_ds, cache_path=str(cache_path))
+    full_ds = with_cache(
+        full_ds,
+        cache_location(
+            Path(data_root) / "DVSCIFAR10",
+            "all",
+            T=T,
+            binning="n_time_bins",
+            resolution=(sensor_size[1], sensor_size[0]),
+            denoise=10000,
+        ),
+        use_cache,
+    )
 
     # Deterministic train/test split.
     n_total = len(full_ds)
