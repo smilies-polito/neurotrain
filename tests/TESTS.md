@@ -163,3 +163,12 @@ Expected:
 - `PASS one recording missing on disk: fails, naming the recording`
 - `PASS one recording on disk but not listed: fails, naming the recording`
 - `PASS config with train_fraction: fails as an unknown key`
+
+### test_report_test_encoding.py  (`make test-test-encoding`)
+DS6. The rate-coded test set has one fixed encoding: sample i is Bernoulli-coded with its own generator seeded `TEST_ENCODING_SEED + i` (`datasets.rate.FixedRateDataset`), independent of the run seed, the global RNG, the epoch and the workers (report D5). Train encoding and order still follow the run seed. Seam: `FashionMNISTLoader` (MNIST, CIFAR-10, SVHN share the helper) with the torchvision dataset replaced by 8 synthetic mid-grey images, T = 50.
+Expected:
+- `PASS same test sample, two epochs: identical spike tensor`
+- `PASS same test sample, after two different amounts of global RNG use: identical`
+- `PASS same test sample, run seeds 42 and 43: identical`
+- `PASS train sample, run seeds 42 and 43: different`
+- `PASS with and without worker processes: identical`
