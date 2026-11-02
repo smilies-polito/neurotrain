@@ -5,7 +5,7 @@ results_figure.py: rebuild Fig. 4 (and the accuracy tables) from run records alo
 Reads every run folder found under <runs_dir> (a folder that holds a ``metrics.json``) and uses
 nothing but that file: no README, no summary.csv. A cell is trainer x model x dataset; it shows
 mean +- std over its seeds and the seed count n. A cell whose mean accuracy is within
-CHANCE_MARGIN of 1/classes is flagged. Two runs with the same seed in one cell is an error.
+CHANCE_MARGIN of 1/classes is flagged. Two runs with the same seed in one cell is an error; runs without a seed (old records) are kept.
 
 Usage:
     python src/results_figure.py <runs_dir> [--output DIR] [--format png|svg]
@@ -15,6 +15,7 @@ Writes ``fig4_heatmap.<fmt>`` and ``fig4_tables.md`` in the output directory (de
 
 import argparse
 import json
+import logging
 import math
 import statistics
 import sys
@@ -28,6 +29,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
+
+log = logging.getLogger(__name__)
 
 # A cell is "at chance" when mean accuracy <= 1/classes + CHANCE_MARGIN (absolute, 5 points).
 CHANCE_MARGIN = 0.05
@@ -68,11 +71,15 @@ class Cell:
     model: str
     dataset: str
     runs: list = field(default_factory=list)
-    chance: float = 0.0
+    chance: float | None = 0.0  # None: class count unknown, no chance flag
 
     @property
     def accs(self) -> list[float]:
         return [r.accuracy for r in self.runs]
+
+    @property
+    def seeds_unknown(self) -> bool:
+        return any(r.seed is None for r in self.runs)
 
     @property
     def n(self) -> int:
@@ -88,7 +95,12 @@ class Cell:
 
     @property
     def at_chance(self) -> bool:
+        if self.chance is None:
+            return False
         return self.mean <= self.chance + CHANCE_MARGIN
+
+
+SEEDS_NOTE = "n* = includes old runs without a recorded seed (seeds unknown), all kept and averaged"
 
 
 def legend() -> str:
@@ -130,30 +142,48 @@ def load_runs(root: Path) -> list[Run]:
 
 
 def build_cells(runs: list[Run]) -> list[Cell]:
-    """Group runs by trainer x model x dataset; two equal seeds in a cell raise."""
+    """Group runs by trainer x model x dataset; two equal non-None seeds in a cell raise.
+
+    Old records have no seed (None): they are all kept and averaged, with a warning.
+    A dataset without a class count (e.g. regression) gets no chance flag, with a warning.
+    """
     from datasets import NUM_CLASSES
 
     cells: dict[tuple, Cell] = {}
+    warned: set[str] = set()
     for r in runs:
-        if r.dataset not in NUM_CLASSES:
-            raise KeyError(f"no class count for dataset '{r.dataset}' (folder {r.folder})")
         key = (r.trainer, r.model, r.dataset)
-        cell = cells.setdefault(
-            key, Cell(*key, chance=1.0 / NUM_CLASSES[r.dataset])
-        )
+        if key not in cells:
+            if r.dataset in NUM_CLASSES:
+                chance = 1.0 / NUM_CLASSES[r.dataset]
+            else:
+                chance = None
+                if r.dataset not in warned:
+                    warned.add(r.dataset)
+                    log.warning("no class count for dataset '%s': chance flag skipped", r.dataset)
+            cells[key] = Cell(*key, chance=chance)
+        cell = cells[key]
         for other in cell.runs:
-            if other.seed == r.seed:
+            if r.seed is not None and other.seed == r.seed:
                 raise DuplicateSeedError(
                     f"cell {key}: seed {r.seed} appears twice, in {other.folder} and {r.folder}"
                 )
         cell.runs.append(r)
-    return sorted(cells.values(), key=lambda c: (c.dataset, c.trainer, c.model))
+    result = sorted(cells.values(), key=lambda c: (c.dataset, c.trainer, c.model))
+    unknown = [c for c in result if c.seeds_unknown]
+    if unknown:
+        log.warning(
+            "%d cell(s) hold runs without a recorded seed (old records), seeds unknown; "
+            "all kept and averaged (marked n* in the outputs)", len(unknown),
+        )
+    return result
 
 
 def _text(cell: Cell) -> str:
+    star = "*" if cell.seeds_unknown else ""
     if cell.std is None:
-        return f"{cell.mean * 100:.1f}% (n=1)"
-    return f"{cell.mean * 100:.1f}% ± {cell.std * 100:.1f} (n={cell.n})"
+        return f"{cell.mean * 100:.1f}% (n=1{star})"
+    return f"{cell.mean * 100:.1f}% ± {cell.std * 100:.1f} (n={cell.n}{star})"
 
 
 def make_tables(cells: list[Cell]) -> str:
@@ -174,6 +204,8 @@ def make_tables(cells: list[Cell]) -> str:
             lines.append(row)
         lines.append("")
     lines.append(f"*{legend()}*")
+    if any(c.seeds_unknown for c in cells):
+        lines += ["", f"*{SEEDS_NOTE}*"]
     return "\n".join(lines) + "\n"
 
 
@@ -224,7 +256,8 @@ def render(cells: list[Cell], path: Path) -> None:
     for ax in flat[len(datasets):]:
         ax.set_visible(False)
     fig.suptitle("NeuroTrain: test accuracy per trainer × model × dataset", fontsize=17, fontweight="bold", y=0.99)
-    fig.text(0.5, 0.005, legend(), ha="center", fontsize=11)
+    note = legend() + (f"\n{SEEDS_NOTE}" if any(c.seeds_unknown for c in cells) else "")
+    fig.text(0.5, 0.005, note, ha="center", fontsize=11)
     plt.tight_layout(rect=[0.0, 0.03, 1.0, 0.93])
     if im is not None:
         cb = fig.colorbar(im, ax=list(flat), orientation="horizontal", fraction=0.02, pad=0.08, aspect=50)

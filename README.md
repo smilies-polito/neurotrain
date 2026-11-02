@@ -128,7 +128,7 @@ python3 run_exp_campaign.py --benchmarking config/benchmarking/my_trainer.yaml -
 # Option B — rerun the full matrix including your trainer
 python3 run_exp_campaign.py --benchmarking config/paper_benchmarking.yaml --name full_bench
 
-# Generate tables and heatmap from the campaign output
+# Tables + heatmap, built from each run's metrics.json (not summary.csv)
 python3 src/results_figure.py experiments/my_bench/
 ```
 

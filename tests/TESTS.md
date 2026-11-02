@@ -32,7 +32,7 @@ Expected:
 - `PASS progress bar over 20 dummy steps: reaches 20/20 and shows a time-left number`
 
 ### test_report_config_precedence.py  (`make test-config-precedence`)
-Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve exactly as in `tests/snapshots/benchmark_specs.json`, saved before the change.
+Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve as in `tests/snapshots/benchmark_specs.json`, saved before the change and unchanged except that FW8b dropped the `deferred` (OSTL) and `online_updates` (OTTT) keys from it: those defaults were removed from the trainer YAMLs because the per-batch default is now set by `update_schedule`, so the resolved specs no longer contain them.
 Expected:
 - `PASS VGG9 + OTTT, user model.default.scale_after_lif = 3.0: final 3.0 (trainer section says 2.74)`
 - `PASS same value written flat: final 3.0`
