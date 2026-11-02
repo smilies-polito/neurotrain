@@ -39,6 +39,7 @@ if str(_SRC) not in sys.path:
 from campaign.experiment_spec import ExperimentSpec
 from campaign.results import (
     experiment_dir,
+    git_hash,
     save_experiment_config,
     save_experiment_metrics,
 )
@@ -177,13 +178,18 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
 
     for epoch in range(1, epochs + 1):
         train_metrics = train_one_epoch(trainer, train_loader, device, progress=progress)
-        test_acc      = evaluate(network, test_loader, device, progress=progress)
+        eval_metrics  = evaluate(network, test_loader, device, progress=progress)
+        test_acc      = eval_metrics["accuracy"]
 
         epoch_metrics.append({
             "epoch":          epoch,
             "train_loss":     train_metrics["loss"],
             "train_accuracy": train_metrics["accuracy"],
             "test_accuracy":  test_acc,
+            "train_time_s":   train_metrics["time_s"],
+            "eval_time_s":    eval_metrics["time_s"],
+            "train_peak_memory_mb": train_metrics["peak_memory_mb"],
+            "eval_peak_memory_mb":  eval_metrics["peak_memory_mb"],
         })
         log.info(
             "Epoch %d/%d — loss: %.4f  train_acc: %.4f  test_acc: %.4f",
@@ -234,6 +240,8 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         "test_accuracy":  final_test_acc,
         "train_loss":     epoch_metrics[-1]["train_loss"] if epoch_metrics else 0.0,
         "elapsed_s":      elapsed,
+        "seed":           seed,
+        "git_hash":       git_hash(),
         "epochs":         epochs,
         "epoch_metrics":  epoch_metrics,
         "neurobench":     nb_results,
