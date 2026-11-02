@@ -84,6 +84,59 @@ def check_top_level(exp_name: str, exp_cfg: dict) -> list[str]:
     ]
 
 
+def _unknown_name(exp: str, block: str, name, registry) -> str:
+    registered = sorted(registry)
+    msg = (
+        f"experiment '{exp}', {block}: unknown name '{name}'. "
+        f"Registered names: {', '.join(registered)}."
+    )
+    close = difflib.get_close_matches(str(name), registered, n=3)
+    return msg + (f" (closest: {', '.join(f'`{c}`' for c in close)})" if close else "")
+
+
+def _value(v):
+    """A tunable ``{value: x, ...}`` entry stands for ``x``."""
+    return v.get("value") if isinstance(v, dict) and "value" in v else v
+
+
+def check_names(exp: str, trainer, model, dataset) -> list[str]:
+    """Unknown trainer/network/loader names (checked before defaults are loaded)."""
+    trainers, networks, loaders = _registries()
+    out = []
+    for block, name, reg in (
+        ("trainer", trainer, trainers),
+        ("model", model, networks),
+        ("dataset", dataset, loaders),
+    ):
+        if name not in reg and str(name).lower() not in reg:
+            out.append(_unknown_name(exp, block, name, reg))
+    return out
+
+
+def _check_tp_head(spec: ExperimentSpec) -> list[str]:
+    """TP on VGG9 needs the leaky-integrator head (out_integrator=True) sized for the TP pooling.
+
+    A ``global_linear`` head, or a ``leaky_integrator`` head without ``use_tp_pool`` (the head is
+    sized for the TP pooling, so the feature map does not fit), builds but cannot run: N9.
+    """
+    if spec.trainer.get("name") != "tp" or spec.model.get("name") != "vgg9":
+        return []
+    head = _value(spec.model.get("head_type"))
+    pool = _value(spec.model.get("use_tp_pool", False))
+    if head != "leaky_integrator":
+        need = "head_type: leaky_integrator (TP needs out_integrator=True)"
+        why = f"head_type is '{head}'"
+    elif not pool:
+        need = "use_tp_pool: true (the leaky_integrator head is sized for the TP pooling)"
+        why = "use_tp_pool is false"
+    else:
+        return []
+    return [
+        f"experiment '{spec.name}', model: key 'head_type'/'use_tp_pool': {why}, but trainer tp "
+        f"on vgg9 requires {need}. TP with this head is N9: it builds but is not runnable."
+    ]
+
+
 def check_spec(spec: ExperimentSpec) -> list[str]:
     """Problems with the keys of one resolved spec. Empty when the spec is fine."""
     trainers, networks, loaders = _registries()
@@ -96,7 +149,8 @@ def check_spec(spec: ExperimentSpec) -> list[str]:
     for block, cfg, registry in blocks:
         component = registry.get(cfg.get("name"))
         if component is None:
-            continue  # unknown component names are reported when the experiment runs
+            problems.append(_unknown_name(spec.name, block, cfg.get("name"), registry))
+            continue
         allowed = accepted_keys(
             component, f"{cfg['name']} ({block})"
         ) - FRAMEWORK_SUPPLIED.get(block, set())
@@ -104,6 +158,7 @@ def check_spec(spec: ExperimentSpec) -> list[str]:
         problems += [
             _problem(spec.name, block, k, allowed) for k in cfg if k not in allowed
         ]
+    problems += _check_tp_head(spec)
     problems += [
         _problem(spec.name, "runtime", k, RUNTIME_KEYS)
         for k in spec.runtime

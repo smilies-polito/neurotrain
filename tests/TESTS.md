@@ -102,6 +102,9 @@ Expected:
 - `STSF + loss_type, plain and tunable`: ConfigError
 - `epochs at the top level`: ConfigError naming the top level
 - `three bad keys in two experiments`: one error listing all three
+- `TP + vgg9 with global_linear head`: ConfigError naming experiment, `head_type`, value, required `leaky_integrator`, "N9"; with `leaky_integrator` it builds
+- `archived tp_vgg9v1_* configs`: ConfigError (N9; their v1 overrides leave `use_tp_pool` false)
+- `unknown trainer / network / loader name`: ConfigError naming experiment, block, bad name, closest registered names
 - `PASS every shipped config builds (N files checked)`
 - `PASS all default YAMLs build together (N specs)`
 - `PASS archived configs are not part of the sweep`

@@ -184,6 +184,60 @@ def test_benchmarking_mode_goes_through_the_check(tmp_campaign):
         )
 
 
+def test_tp_with_global_linear_vgg9_head_is_rejected(tmp_campaign):
+    """TP needs the leaky-integrator head (out_integrator=True); global_linear is N9, not runnable."""
+    msg = _error(
+        tmp_campaign,
+        _exp(
+            name="tp_gl",
+            trainer="tp",
+            model="vgg9",
+            dataset="CIFAR10",
+            model_extra="        head_type: global_linear",
+        ),
+    )
+    assert "tp_gl" in msg and "model" in msg and "head_type" in msg
+    assert "global_linear" in msg and "leaky_integrator" in msg and "N9" in msg
+
+
+def test_tp_with_leaky_integrator_vgg9_head_builds(tmp_campaign):
+    tmp_campaign(
+        _exp(
+            trainer="tp",
+            model="vgg9",
+            dataset="CIFAR10",
+            model_extra="        head_type: leaky_integrator",
+        )
+    )
+
+
+def test_archived_tp_vgg9v1_configs_trip_the_guard():
+    """Their v1 overrides resolve to a global_linear head, so they no longer build."""
+    from campaign.campaign_builder import from_custom
+    from campaign.experiment_spec import ConfigError
+
+    files = sorted((CONFIG / "archive").rglob("tp_vgg9v1_*.yaml"))
+    assert files
+    for f in files:
+        with pytest.raises(ConfigError, match="N9"):
+            from_custom(f)
+
+
+@pytest.mark.parametrize(
+    "kwargs,block,bad",
+    [
+        (dict(trainer="bpttt"), "trainer", "bpttt"),
+        (dict(model="fc_snnn"), "model", "fc_snnn"),
+        (dict(dataset="MNISTT"), "dataset", "MNISTT"),
+    ],
+)
+def test_unknown_component_name_is_an_error(tmp_campaign, kwargs, block, bad):
+    """A misspelt trainer/network/loader name used to be skipped silently until run time."""
+    msg = _error(tmp_campaign, _exp(name="my_exp", **kwargs))
+    assert "my_exp" in msg and block in msg and bad in msg
+    assert "did you mean" in msg or "Registered" in msg
+
+
 def test_component_with_kwargs_is_a_developer_error():
     """A component whose signature takes `**kwargs` can't be checked: raise, never skip."""
     from campaign.config_check import DeveloperError, accepted_keys

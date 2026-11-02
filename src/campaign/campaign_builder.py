@@ -18,7 +18,12 @@ from pathlib import Path
 import yaml
 
 from campaign.compatibility import filter_combinations, skipped_combinations
-from campaign.config_check import check_spec, check_top_level, raise_if_any
+from campaign.config_check import (
+    check_names,
+    check_spec,
+    check_top_level,
+    raise_if_any,
+)
 from campaign.config_loader import (
     list_defaults,
     load_default,
@@ -162,6 +167,13 @@ def from_custom(yaml_path: str | Path) -> list[ExperimentSpec]:
                 f"Experiment '{key}' is missing trainer/model/dataset name. "
                 "Each component config must include a 'name' field."
             )
+
+        name_problems = check_names(
+            str(exp_cfg.get("name") or key), trainer_name, model_name, dataset_name
+        )
+        if name_problems:  # no defaults to load for an unknown component
+            problems += name_problems
+            continue
 
         spec = _build_spec(
             trainer_name=trainer_name,
