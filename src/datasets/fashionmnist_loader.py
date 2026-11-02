@@ -10,7 +10,7 @@ from torch.utils.data import DataLoader
 from torchvision.datasets import FashionMNIST
 from torchvision.transforms import Compose, Normalize, RandomCrop, ToTensor
 
-from datasets.rate import Rate, DirectCoding, time_major_collate
+from datasets.rate import Rate, DirectCoding, FixedRateDataset, time_major_collate
 
 
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
@@ -86,7 +86,8 @@ def FashionMNISTLoader(
         ])
     else:
         # Raw pixels in [0, 1], as MNIST: Rate treats each value as a spike probability.
-        train_transform = test_transform = Compose([ToTensor(), Rate(T)])
+        train_transform = Compose([ToTensor(), Rate(T)])
+        test_transform = ToTensor()  # rate-coded afterwards by FixedRateDataset (DS6)
 
     g = None
     worker_init_fn = None
@@ -106,8 +107,12 @@ def FashionMNISTLoader(
         collate_fn=time_major_collate,
     )
 
+    test_set = FashionMNIST(str(data_root), train=False, download=download,
+        transform=test_transform)
+    if not direct_coding:
+        test_set = FixedRateDataset(test_set, T)
     testloader = DataLoader(
-        FashionMNIST(str(data_root), train=False, download=download, transform=test_transform),
+        test_set,
         batch_size=batch_size,
         shuffle=False,
         num_workers=num_workers,
