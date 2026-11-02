@@ -19,6 +19,7 @@ class Rate:
 # Fixed constant, independent of the run seed: every run encodes the test set the same way.
 TEST_ENCODING_SEED = 20240
 
+
 class FixedRateDataset(Dataset):
     """Rate-code a static test set once per sample, with a per-sample seeded generator.
 

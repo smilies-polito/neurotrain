@@ -17,7 +17,8 @@ from datasets.rate import time_major_collate
 
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
 
-# Standard split (DS4, D7-D9): per class, recordings sorted by path, first 900 train / last 100 test,
+# Standard split (DS4, D7-D9): per class, recordings in numeric index order (_0, _1, ... _999, not string
+# order), first 900 train / last 100 test (indices 900-999),
 # as in SpikingJelly's CIFAR10DVS example (https://github.com/fangwei123456/spikingjelly) and Fang et al. 2021.
 SPLIT_FILE = Path(__file__).resolve().parent / "splits" / "dvscifar10_split.txt"
 
@@ -69,7 +70,7 @@ def _seed_worker(worker_id: int) -> None:
 # [2, 48, 48] by default (ON/OFF polarities; `resolution: 128` keeps the native 128×128).
 #
 # NOTE: tonic does NOT split the dataset into train/test sets — all samples are in a single
-# pool. The standard split (first 900 / last 100 per class) is read from SPLIT_FILE.
+# pool. The standard split (indices 0-899 train / 900-999 test per class) is read from SPLIT_FILE.
 def DVSCifar10Loader(
     batch_size: int,
     T: int,
@@ -91,6 +92,10 @@ def DVSCifar10Loader(
       - target: [B]
 
     Notes:
+      - The split file lists, per class, recordings in numeric index order (test = indices 900-999),
+        matching SpikingJelly/Fang et al.; its file names (cifar10_<class>_<index>.aedat4) were written
+        from that convention and MUST be verified against the real dataset on the server
+        (split_indices fails if they do not match the recordings on disk).
       - tonic's CIFAR10DVS has no official train/test split; the split is the committed file
         SPLIT_FILE, independent of `seed` and of file order on disk. `seed` only orders training.
       - We do NOT flatten here; models that need flattened inputs should do it in forward().

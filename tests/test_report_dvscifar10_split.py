@@ -109,9 +109,20 @@ def test_dvscifar10_split_report(monkeypatch, tmp_path):
     split = _read_split()
     tr, te = split["train"], split["test"]
     per_class = Counter(n.split("/")[0] for n in te)
+    def _idx(n):
+        return int(n.rsplit("_", 1)[1].split(".")[0])
+
+    # natural (numeric) order per class: train is exactly indices 0-899, test exactly 900-999
     first_ok = all(
-        sorted(n for n in tr + te if n.startswith(c + "/"))[:900] == [n for n in tr if n.startswith(c + "/")]
+        sorted((n for n in tr + te if n.startswith(c + "/")), key=_idx)[:900]
+        == sorted((n for n in tr if n.startswith(c + "/")), key=_idx)
         for c in CLASSES
+    )
+    test_idx_ok = all(
+        sorted(_idx(n) for n in te if n.startswith(c + "/")) == list(range(900, 1000)) for c in CLASSES
+    )
+    train_idx_ok = all(
+        sorted(_idx(n) for n in tr if n.startswith(c + "/")) == list(range(900)) for c in CLASSES
     )
 
     # 2. a fake folder with every listed recording, empty
@@ -163,6 +174,9 @@ def test_dvscifar10_split_report(monkeypatch, tmp_path):
             "split file: 9000 train, 1000 test, 100 test per class, no overlap": (
                 len(tr) == 9000 and len(te) == 1000 and set(per_class.values()) == {100}
                 and len(per_class) == 10 and not set(tr) & set(te) and first_ok
+            ),
+            "test set per class is exactly indices 900-999, train 0-899 (numeric order, not string order)": (
+                test_idx_ok and train_idx_ok
             ),
             "loader built from the file: 9000 train, 1000 test": n_train_loader == 9000 and len(y42) == 1000,
             "run seeds 42 and 43: identical test set": torch.equal(x42, x43) and torch.equal(y42, y43),

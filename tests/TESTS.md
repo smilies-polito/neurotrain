@@ -186,7 +186,7 @@ Expected:
 - `PASS MNIST and F-MNIST rate paths, same image: same transform chain`
 
 ### test_report_dvscifar10_split.py  (`make test-dvscifar10-split`)
-DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings sorted by path: first 900 train, last 100 test, as in SpikingJelly), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
+DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings in numeric index order: indices 0-899 train, 900-999 test, as in SpikingJelly; file names to be verified on the server), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
 Expected:
 - `PASS split file: 9000 train, 1000 test, 100 test per class, no overlap`
 - `PASS loader built from the file: 9000 train, 1000 test`

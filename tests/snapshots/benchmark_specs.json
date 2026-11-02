@@ -101,6 +101,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -113,6 +114,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -197,6 +199,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -209,6 +212,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -478,6 +482,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -488,6 +493,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -849,6 +855,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -861,6 +868,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -944,6 +952,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -956,6 +965,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -1225,6 +1235,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -1235,6 +1246,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -1589,6 +1601,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -1601,6 +1614,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -1678,6 +1692,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -1690,6 +1705,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -1941,6 +1957,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -1951,6 +1968,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -2228,6 +2246,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -2240,6 +2259,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -2345,6 +2365,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -2357,6 +2378,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -2689,6 +2711,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -2699,6 +2722,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -3138,6 +3162,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -3150,6 +3175,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -3249,6 +3275,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -3261,6 +3288,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -3578,6 +3606,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -3588,6 +3617,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -3898,6 +3928,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -3910,6 +3941,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -4004,6 +4036,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -4016,6 +4049,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -4318,6 +4352,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -4328,6 +4363,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -4737,6 +4773,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -4749,6 +4786,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -4847,6 +4885,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -4859,6 +4898,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -5170,6 +5210,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -5180,6 +5221,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -5597,6 +5639,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -5609,6 +5652,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -5706,6 +5750,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -5718,6 +5763,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -6029,6 +6075,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -6039,6 +6086,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -6450,6 +6498,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -6462,6 +6511,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -6554,6 +6604,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -6566,6 +6617,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -6862,6 +6914,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -6872,6 +6925,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -7173,6 +7227,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -7185,6 +7240,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -7284,6 +7340,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -7296,6 +7353,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -7610,6 +7668,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -7620,6 +7679,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8041,6 +8101,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -8053,6 +8114,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8151,6 +8213,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -8163,6 +8226,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8477,6 +8541,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -8487,6 +8552,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8892,6 +8958,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -8904,6 +8971,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8985,6 +9053,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -8997,6 +9066,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -9257,6 +9327,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -9267,6 +9338,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -9616,6 +9688,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -9628,6 +9701,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -9708,6 +9782,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -9720,6 +9795,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -9980,6 +10056,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -9990,6 +10067,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -10353,6 +10431,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -10365,6 +10444,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -10458,6 +10538,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -10470,6 +10551,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -10766,6 +10848,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -10776,6 +10859,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -11173,6 +11257,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -11185,6 +11270,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -11277,6 +11363,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -11289,6 +11376,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -11585,6 +11673,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -11595,6 +11684,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -11989,6 +12079,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -12001,6 +12092,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -12089,6 +12181,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -12101,6 +12194,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -12382,6 +12476,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -12392,6 +12487,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -12769,6 +12865,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -12781,6 +12878,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -12868,6 +12966,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -12880,6 +12979,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -13161,6 +13261,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -13171,6 +13272,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -13541,6 +13643,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -13553,6 +13656,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -13634,6 +13738,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -13646,6 +13751,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -13909,6 +14015,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -13919,6 +14026,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14176,6 +14284,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -14188,6 +14297,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14265,6 +14375,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -14277,6 +14388,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14525,6 +14637,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -14535,6 +14648,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14896,6 +15010,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -14908,6 +15023,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -15011,6 +15127,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -15023,6 +15140,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -15349,6 +15467,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -15359,6 +15478,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -15796,6 +15916,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -15808,6 +15929,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -15910,6 +16032,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -15922,6 +16045,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -16248,6 +16372,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -16258,6 +16383,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -16689,6 +16815,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
@@ -16701,6 +16828,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -16798,6 +16926,7 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
@@ -16810,6 +16939,7 @@
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -17121,6 +17251,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -17131,6 +17262,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
