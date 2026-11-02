@@ -66,6 +66,7 @@ def _fake_class(sensor, has_y: bool):
         def __init__(self, save_to=None, train=True, transform=None):
             self.transform = transform
             self.offset = 0 if train else 1000
+            self.data = [f"cls/r{i}.aedat4" for i in range(N)]  # DVS-CIFAR10 reads its recording list
 
         def __len__(self):
             return N
@@ -135,6 +136,12 @@ def test_cache_key_report(monkeypatch, tmp_path):
         with monkeypatch.context() as mp:
             mod = importlib.import_module(module)
             mp.setattr(mod, attr, _fake_class(sensor, has_y))
+            if name == "dvscifar10":  # tiny split file: 9 train, 1 test (DS4 reads the split from a file)
+                tiny = tmp_path / "tiny_split.txt"
+                tiny.write_text(
+                    "".join(f"{'train' if i < N - 1 else 'test'} cls/r{i}.aedat4\n" for i in range(N))
+                )
+                mp.setattr(mod, "SPLIT_FILE", tiny)
             loader_fn = getattr(mod, fn)
             droot = tmp_path / name
             extra = dict(bin_width=1.0 / T) if name == "shd" else {}  # SHD: T = duration / bin width

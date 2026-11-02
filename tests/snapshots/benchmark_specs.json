@@ -112,7 +112,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -859,7 +858,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -1598,7 +1596,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -2236,7 +2233,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -3145,7 +3141,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -3904,7 +3899,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -4742,7 +4736,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -5601,7 +5594,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -6453,7 +6445,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -7175,7 +7166,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -8042,7 +8032,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -8892,7 +8881,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -9615,7 +9603,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -10351,7 +10338,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -11170,7 +11156,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -11985,7 +11970,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -12764,7 +12748,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -13535,7 +13518,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -14169,7 +14151,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -14888,7 +14869,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -15787,7 +15767,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -16679,7 +16658,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true

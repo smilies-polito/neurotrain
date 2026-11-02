@@ -174,6 +174,17 @@ Expected:
 - `PASS direct coding, same image: still normalised, unchanged`
 - `PASS MNIST and F-MNIST rate paths, same image: same transform chain`
 
+### test_report_dvscifar10_split.py  (`make test-dvscifar10-split`)
+DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings sorted by path: first 900 train, last 100 test, as in SpikingJelly), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
+Expected:
+- `PASS split file: 9000 train, 1000 test, 100 test per class, no overlap`
+- `PASS loader built from the file: 9000 train, 1000 test`
+- `PASS run seeds 42 and 43: identical test set`
+- `PASS fake folder listed in shuffled order: identical test set`
+- `PASS one recording missing on disk: fails, naming the recording`
+- `PASS one recording on disk but not listed: fails, naming the recording`
+- `PASS config with train_fraction: fails as an unknown key`
+
 ### test_report_test_encoding.py  (`make test-test-encoding`)
 DS6. The rate-coded test set has one fixed encoding: sample i is Bernoulli-coded with its own generator seeded `TEST_ENCODING_SEED + i` (`datasets.rate.FixedRateDataset`), independent of the run seed, the global RNG, the epoch and the workers (report D5). Train encoding and order still follow the run seed. Seam: `FashionMNISTLoader` (MNIST, CIFAR-10, SVHN share the helper) with the torchvision dataset replaced by 8 synthetic mid-grey images, T = 50.
 Expected:

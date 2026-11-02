@@ -43,6 +43,7 @@ def _fake_class():
 
         def __init__(self, save_to=None, train=True, transform=None):
             self.transform = transform
+            self.data = [f"cls/r{i}.aedat4" for i in range(10)]  # DVS-CIFAR10 reads its recording list
 
         def __len__(self):
             return 10
@@ -111,6 +112,10 @@ def test_event_counts_report(monkeypatch, tmp_path):
         with monkeypatch.context() as mp:
             mod = importlib.import_module(module)
             mp.setattr(mod, attr, _fake_class())
+            if name == "dvscifar10":  # tiny split file: 9 train, 1 test (DS4 reads the split from a file)
+                tiny = tmp_path / "tiny_split.txt"
+                tiny.write_text("".join(f"{'train' if i < 9 else 'test'} cls/r{i}.aedat4\n" for i in range(10)))
+                mp.setattr(mod, "SPLIT_FILE", tiny)
             x = _first_batch(getattr(mod, fn), tmp_path / name)
             per[name] = (tuple(x.shape), x.max().item())
 
