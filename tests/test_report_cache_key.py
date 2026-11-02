@@ -77,9 +77,9 @@ def _fake_class(sensor, has_y: bool):
     return Fake
 
 
-def _test_frames(loader_fn, root, use_cache):
+def _test_frames(loader_fn, root, use_cache, **extra):
     _, test = loader_fn(
-        batch_size=1, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=use_cache
+        batch_size=1, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=use_cache, **extra
     )
     return torch.cat([x for x, _ in test], dim=1)
 
@@ -137,14 +137,15 @@ def test_cache_key_report(monkeypatch, tmp_path):
             mp.setattr(mod, attr, _fake_class(sensor, has_y))
             loader_fn = getattr(mod, fn)
             droot = tmp_path / name
-            off = _test_frames(loader_fn, droot, use_cache=False)
+            extra = dict(bin_width=1.0 / T) if name == "shd" else {}  # SHD: T = duration / bin width
+            off = _test_frames(loader_fn, droot, use_cache=False, **extra)
             shape = (T,) + tuple(off.shape[2:])
             for sub in OLD_LOCATIONS[name]:
                 stale = DiskCachedDataset(_Ones(shape), cache_path=str(droot / folder / "cache" / sub))
                 for i in range(N):
                     stale[i]
-            on = _test_frames(loader_fn, droot, use_cache=True)  # builds the new cache
-            again = _test_frames(loader_fn, droot, use_cache=True)  # read back from it
+            on = _test_frames(loader_fn, droot, use_cache=True, **extra)  # builds the new cache
+            again = _test_frames(loader_fn, droot, use_cache=True, **extra)  # read back from it
             per_ds[name] = dict(
                 off=off,
                 on=on,
