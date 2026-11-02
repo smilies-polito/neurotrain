@@ -18,6 +18,7 @@ YAML config (tunable blocks: {value, type, min, max, list}).  Study artefacts
 (trials.csv, best_params.yaml) are written to <output_dir>/optuna/.
 """
 
+import contextlib
 import gc
 import json
 import logging
@@ -239,21 +240,65 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     }
 
 
+def _save_best_config(src: Path, dst: Path, spec: ExperimentSpec) -> None:
+    """Copy the best trial's resolved config to the experiment root, keeping the Optuna block.
+
+    The trial's own config has ``optuna: {}`` and its name; the root copy carries the experiment's
+    name and the Optuna settings (the seed is runtime.seed), so the search can be reproduced. The best
+    params are in ``optuna/best_params.yaml`` next to it.
+    """
+    import yaml
+
+    with open(src) as f:
+        (cfg,) = yaml.safe_load(f).values()
+    cfg["name"] = spec.name
+    cfg["opt"] = True
+    cfg["optuna"] = dict(spec.optuna)
+    with open(dst, "w") as f:
+        yaml.dump({spec.name: cfg}, f, default_flow_style=False, sort_keys=False)
+
+
+@contextlib.contextmanager
+def _run_log(out: Path, level: int):
+    """Give this run its own ``log.txt`` and take it away again when the run ends.
+
+    The handler goes on the root logger, so it works whether or not the caller (the campaign
+    runner) already configured logging. Nothing is left behind, so consecutive inline runs in
+    one process do not share handlers or lines.
+    """
+    root = logging.getLogger()
+    fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+    handlers = [logging.FileHandler(out / "log.txt")]
+    if not root.handlers:  # standalone `python experiment.py`: also print, as before
+        handlers.append(logging.StreamHandler(sys.stdout))
+    old_level = root.level
+    for h in handlers:
+        h.setFormatter(fmt)
+        root.addHandler(h)
+    if root.level == logging.NOTSET or root.level > level:
+        root.setLevel(level)
+    try:
+        yield
+    finally:
+        root.setLevel(old_level)
+        for h in handlers:
+            root.removeHandler(h)
+            h.close()
+
+
 def main(spec_path: str, output_dir: str) -> None:
     spec = ExperimentSpec.load(spec_path)
     out  = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    # ── Logging ────────────────────────────────────────────────────────────
-    log_level = spec.runtime.get("log_level", "INFO").upper()
-    logging.basicConfig(
-        level=getattr(logging, log_level, logging.INFO),
-        format="%(asctime)s [%(levelname)s] %(message)s",
-        handlers=[
-            logging.StreamHandler(sys.stdout),
-            logging.FileHandler(out / "log.txt"),
-        ],
+    log_level = getattr(
+        logging, spec.runtime.get("log_level", "INFO").upper(), logging.INFO
     )
+    with _run_log(out, log_level):
+        _main(spec, out)
+
+
+def _main(spec: ExperimentSpec, out: Path) -> None:
     log = logging.getLogger(__name__)
     log.info("Starting experiment: %s", spec.name)
 
@@ -305,7 +350,7 @@ def main(spec_path: str, output_dir: str) -> None:
     if (best_trial_dir / "metrics.json").exists():
         import shutil
         shutil.copy(best_trial_dir / "metrics.json", out / "metrics.json")
-        shutil.copy(best_trial_dir / "config.yaml",  out / "config.yaml")
+        _save_best_config(best_trial_dir / "config.yaml", out / "config.yaml", spec)
 
     log.info("Optuna study complete. Best trial: #%d", study.best_trial.number)
     log.info("Results written to: %s", out)
