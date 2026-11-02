@@ -67,6 +67,7 @@ def _fake_class(sensor, has_y: bool):
         def __init__(self, save_to=None, train=True, transform=None):
             self.transform = transform
             self.offset = 0 if train else 1000
+            self.data = [f"cls/r{i}.aedat4" for i in range(N)]  # DVS-CIFAR10 reads its recording list
 
         def __len__(self):
             return N
@@ -78,9 +79,10 @@ def _fake_class(sensor, has_y: bool):
     return Fake
 
 
-def _test_frames(loader_fn, root, use_cache):
+def _test_frames(loader_fn, root, use_cache, **extra):
     # the fake sensors are tiny: keep their own size (DS3's DVS defaults would be an upscale)
-    extra = {"resolution": None} if "resolution" in inspect.signature(loader_fn).parameters else {}
+    if "resolution" in inspect.signature(loader_fn).parameters:
+        extra = {"resolution": None, **extra}
     _, test = loader_fn(
         batch_size=1, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=use_cache, **extra
     )
@@ -138,16 +140,23 @@ def test_cache_key_report(monkeypatch, tmp_path):
         with monkeypatch.context() as mp:
             mod = importlib.import_module(module)
             mp.setattr(mod, attr, _fake_class(sensor, has_y))
+            if name == "dvscifar10":  # tiny split file: 9 train, 1 test (DS4 reads the split from a file)
+                tiny = tmp_path / "tiny_split.txt"
+                tiny.write_text(
+                    "".join(f"{'train' if i < N - 1 else 'test'} cls/r{i}.aedat4\n" for i in range(N))
+                )
+                mp.setattr(mod, "SPLIT_FILE", tiny)
             loader_fn = getattr(mod, fn)
             droot = tmp_path / name
-            off = _test_frames(loader_fn, droot, use_cache=False)
+            extra = dict(bin_width=1.0 / T) if name == "shd" else {}  # SHD: T = duration / bin width
+            off = _test_frames(loader_fn, droot, use_cache=False, **extra)
             shape = (T,) + tuple(off.shape[2:])
             for sub in OLD_LOCATIONS[name]:
                 stale = DiskCachedDataset(_Ones(shape), cache_path=str(droot / folder / "cache" / sub))
                 for i in range(N):
                     stale[i]
-            on = _test_frames(loader_fn, droot, use_cache=True)  # builds the new cache
-            again = _test_frames(loader_fn, droot, use_cache=True)  # read back from it
+            on = _test_frames(loader_fn, droot, use_cache=True, **extra)  # builds the new cache
+            again = _test_frames(loader_fn, droot, use_cache=True, **extra)  # read back from it
             per_ds[name] = dict(
                 off=off,
                 on=on,

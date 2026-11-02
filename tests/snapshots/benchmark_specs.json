@@ -113,7 +113,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -572,8 +571,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -860,7 +861,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -1318,8 +1318,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -1599,7 +1601,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -2239,7 +2240,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -2803,8 +2803,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -3148,7 +3150,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -3909,7 +3910,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -4422,8 +4422,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -4747,7 +4749,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -5276,8 +5277,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -5606,7 +5609,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -6134,8 +6136,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -6458,7 +6462,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -7182,7 +7185,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -7716,8 +7718,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -8049,7 +8053,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -8582,8 +8585,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -8899,7 +8904,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -9343,8 +9347,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -9622,7 +9628,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -10065,8 +10070,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -10358,7 +10365,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -10862,8 +10868,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -11177,7 +11185,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -11680,8 +11687,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -11992,7 +12001,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -12471,8 +12479,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -12771,7 +12781,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -13249,8 +13258,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -13542,7 +13553,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -14178,7 +14188,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -14602,8 +14611,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -14897,7 +14908,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -15451,8 +15461,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -15796,7 +15808,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true
@@ -16349,8 +16360,10 @@
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -16688,7 +16701,6 @@
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
     "use_cache": {
      "type": null,
      "value": true

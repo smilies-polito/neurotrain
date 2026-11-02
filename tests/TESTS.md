@@ -166,6 +166,16 @@ Expected:
 - `PASS FC, RC, Conv, VGG9 built on each new shape -> one forward pass runs`
 - `PASS two resolutions -> different cache locations`
 
+### test_report_shd_bins.py  (`make test-shd-bins`)
+DS2b (D5). SHD frames hold raw spike counts in fixed bins of `bin_width` (default 10 ms) over `duration` (default 1 s), so T = 100, with no clipping and no per-sample stretching. Crop/pad: the window starts at the recording start (t = 0), spikes after `duration` are dropped and shorter recordings end in empty bins (tonic `ToFrame` with `time_window`, `start_time`, `end_time`; the fixed-window convention of Cramer et al. and SpikingJelly). A T that is not duration ÷ bin width raises `ValueError`. Seam: `SHDLoader` with `_SHDFixed` replaced by synthetic spike trains (hand-written times, CPU, no download). `bin_width` and `duration` are dataset-YAML keys (`config/default/datasets/shd.yaml`, also added to `tests/snapshots/benchmark_specs.json` for the SHD experiments) and part of the cache location.
+Expected:
+- `PASS 0.5 s sample: 100 bins of 10 ms, the last 50 empty`
+- `PASS 1.2 s sample: 100 bins of 10 ms, spikes after 1 s dropped`
+- `PASS two spikes on one channel in one bin: that cell holds 2`
+- `PASS a spike at 0.25 s in samples of 0.5 s and 1.0 s: same bin in both`
+- `PASS T not equal to duration / bin width: fails with a clear error`
+- `PASS bin width and duration are part of the cache location`
+
 ### test_report_fmnist_rate.py  (`make test-fmnist-rate`)
 DS1. F-MNIST rate coding runs on the raw pixel values in [0, 1], like MNIST: no Normalize before the rate encoder (report M7). Seam: `FashionMNISTLoader` and `MNISTLoader` with the torchvision dataset replaced by 11 synthetic constant grey images (values 0, 0.1, ..., 1.0), T = 2000. Direct coding keeps Normalize.
 Expected:
@@ -174,6 +184,17 @@ Expected:
 - `PASS values in between are neither 0 nor 1`
 - `PASS direct coding, same image: still normalised, unchanged`
 - `PASS MNIST and F-MNIST rate paths, same image: same transform chain`
+
+### test_report_dvscifar10_split.py  (`make test-dvscifar10-split`)
+DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings sorted by path: first 900 train, last 100 test, as in SpikingJelly), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
+Expected:
+- `PASS split file: 9000 train, 1000 test, 100 test per class, no overlap`
+- `PASS loader built from the file: 9000 train, 1000 test`
+- `PASS run seeds 42 and 43: identical test set`
+- `PASS fake folder listed in shuffled order: identical test set`
+- `PASS one recording missing on disk: fails, naming the recording`
+- `PASS one recording on disk but not listed: fails, naming the recording`
+- `PASS config with train_fraction: fails as an unknown key`
 
 ### test_report_test_encoding.py  (`make test-test-encoding`)
 DS6. The rate-coded test set has one fixed encoding: sample i is Bernoulli-coded with its own generator seeded `TEST_ENCODING_SEED + i` (`datasets.rate.FixedRateDataset`), independent of the run seed, the global RNG, the epoch and the workers (report D5). Train encoding and order still follow the run seed. Seam: `FashionMNISTLoader` (MNIST, CIFAR-10, SVHN share the helper) with the torchvision dataset replaced by 8 synthetic mid-grey images, T = 50.
