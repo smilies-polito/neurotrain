@@ -16,6 +16,19 @@ BINNINGS = ("n_time_bins", "time_window")
 DENOISE_US = 10000
 
 
+def resolve_resolution(sensor_size, resolution=None) -> tuple[int, int]:
+    """(H, W) the frames will have: ``resolution`` as an int (square) or [H, W]; None keeps the sensor's own."""
+    native = (sensor_size[1], sensor_size[0])
+    if resolution is None:
+        return native
+    hw = (int(resolution), int(resolution)) if isinstance(resolution, (int, np.integer)) else tuple(int(r) for r in resolution)
+    if len(hw) != 2 or min(hw) <= 0:
+        raise ValueError(f"resolution must be a positive int or [H, W], got {resolution!r}")
+    if hw[0] > native[0] or hw[1] > native[1]:
+        raise ValueError(f"resolution {hw} is larger than the sensor {native}; events can only be downsampled")
+    return hw
+
+
 def check_binning(binning: str, time_window: int | None) -> None:
     if binning not in BINNINGS:
         raise ValueError(f"unknown binning {binning!r}; expected one of {BINNINGS}")
@@ -52,12 +65,21 @@ def frame_transform(
     binning: str = "n_time_bins",
     time_window: int | None = None,
     denoise: int | None = DENOISE_US,
+    resolution=None,
 ):
-    """Events -> float32 tensor [frames, 2, H, W] of raw counts."""
+    """Events -> float32 tensor [frames, 2, H, W] of raw counts.
+
+    ``resolution`` (int or [H, W]; None = the sensor's own) downsamples the events with tonic's
+    ``Downsample`` after denoising and before framing, so a coarse pixel counts the events of its fine pixels.
+    """
     check_binning(binning, time_window)
+    h, w = resolve_resolution(sensor_size, resolution)
     steps = []
     if denoise is not None:
         steps.append(tonic_transforms.Denoise(filter_time=denoise))
+    if (h, w) != (sensor_size[1], sensor_size[0]):
+        steps.append(tonic_transforms.Downsample(sensor_size=tuple(sensor_size), target_size=(w, h)))
+        sensor_size = (w, h, sensor_size[2])
     if binning == "n_time_bins":
         steps.append(_FramesInTBins(sensor_size, T))
     else:

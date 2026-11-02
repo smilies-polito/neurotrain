@@ -106,6 +106,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -134,7 +135,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -202,6 +203,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -228,7 +230,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -851,6 +853,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -878,7 +881,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -946,6 +949,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -972,7 +976,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -1588,6 +1592,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -1610,8 +1615,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -1677,6 +1682,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -1698,8 +1704,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -2226,6 +2232,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -2254,7 +2261,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -2343,6 +2350,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -2369,7 +2377,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -3133,6 +3141,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -3155,8 +3164,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -3244,6 +3253,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -3265,8 +3275,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -3892,6 +3902,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -3919,7 +3930,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -3998,6 +4009,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -4024,7 +4036,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -4728,6 +4740,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -4756,7 +4769,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -4838,6 +4851,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -4864,7 +4878,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -5585,6 +5599,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -5612,7 +5627,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -5694,6 +5709,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -5720,7 +5736,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -6435,6 +6451,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -6457,8 +6474,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -6539,6 +6556,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -6560,8 +6578,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -7157,6 +7175,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -7185,7 +7204,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -7268,6 +7287,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -7294,7 +7314,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -8022,6 +8042,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -8049,7 +8070,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -8132,6 +8153,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -8158,7 +8180,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -8870,6 +8892,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -8898,7 +8921,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -8963,6 +8986,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -8989,7 +9013,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -9591,6 +9615,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -9618,7 +9643,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -9683,6 +9708,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -9709,7 +9735,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -10325,6 +10351,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -10353,7 +10380,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -10430,6 +10457,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -10456,7 +10484,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -11142,6 +11170,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -11169,7 +11198,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -11246,6 +11275,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -11272,7 +11302,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -11955,6 +11985,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -11983,7 +12014,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -12055,6 +12086,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12081,7 +12113,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -12732,6 +12764,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12759,7 +12792,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -12831,6 +12864,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12857,7 +12891,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -13501,6 +13535,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13523,8 +13558,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -13594,6 +13629,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13615,8 +13651,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -14135,6 +14171,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -14163,7 +14200,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -14224,6 +14261,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -14250,7 +14288,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -14852,6 +14890,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -14880,7 +14919,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -14967,6 +15006,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -14993,7 +15033,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -15749,6 +15789,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -15776,7 +15817,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -15863,6 +15904,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -15889,7 +15931,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -16639,6 +16681,7 @@
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
@@ -16661,8 +16704,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -16748,6 +16791,7 @@
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
@@ -16769,8 +16813,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",

@@ -10,6 +10,7 @@ sample index. Frames are compared through the loaders' test DataLoader.
 """
 
 import importlib
+import inspect
 import sys
 from pathlib import Path
 
@@ -78,8 +79,10 @@ def _fake_class(sensor, has_y: bool):
 
 
 def _test_frames(loader_fn, root, use_cache):
+    # the fake sensors are tiny: keep their own size (DS3's DVS defaults would be an upscale)
+    extra = {"resolution": None} if "resolution" in inspect.signature(loader_fn).parameters else {}
     _, test = loader_fn(
-        batch_size=1, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=use_cache
+        batch_size=1, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=use_cache, **extra
     )
     return torch.cat([x for x, _ in test], dim=1)
 

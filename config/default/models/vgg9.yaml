@@ -75,16 +75,16 @@ svhn:
   input_shape: [3, 32, 32]
   pool_after_blocks: [2, 4]
 
-# DVS event-based datasets — 128×128, 2 polarity channels
+# DVS event-based datasets — 2 polarity channels; DVS-CIFAR10 48×48, DVSGesture 32×32 (dataset `resolution`)
 dvscifar10:
   in_channels: 2
   num_classes: 10
-  input_shape: [2, 128, 128]
+  input_shape: [2, 48, 48]
   pool_after_blocks: [2, 4, 6]
 
 dvsgesture:
   in_channels: 2
   num_classes: 11
-  input_shape: [2, 128, 128]
+  input_shape: [2, 32, 32]
   pool_after_blocks: [2, 4, 6]
 

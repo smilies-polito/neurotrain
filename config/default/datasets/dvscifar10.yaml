@@ -7,6 +7,7 @@ T:
   max: 20
   step: 1
 pin_memory: false
+resolution: 48   # frame side, or [H, W]; 128 = native sensor
 num_workers: 4
 train_fraction: 0.9
 data_root: null   # null = uses DVSCIFAR10_ROOT env var or ../Data/

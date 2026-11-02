@@ -8,6 +8,7 @@ three event loaders, each run with its tonic dataset class replaced by a tiny sy
 """
 
 import importlib
+import inspect
 import sys
 from pathlib import Path
 
@@ -56,7 +57,9 @@ def _fake_class():
 
 
 def _first_batch(loader_fn, root):
-    _, test = loader_fn(batch_size=2, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=False)
+    # the fake sensors are tiny: keep their own size (DS3's DVS defaults would be an upscale)
+    extra = {"resolution": None} if "resolution" in inspect.signature(loader_fn).parameters else {}
+    _, test = loader_fn(batch_size=2, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=False, **extra)
     return next(iter(test))[0]
 
 

@@ -155,6 +155,17 @@ Expected:
 - `PASS counts vs fixed delta: different cache locations`
 - `PASS loaders (DVSGesture, DVS-CIFAR10, NMNIST): counts above 1 reach the batch`
 
+### test_report_dvs_resolution.py  (`make test-dvs-resolution`)
+DS3 (D6). DVSGesture frames are 32x32 and DVS-CIFAR10 48x48 by default; NMNIST stays 34x34. The `resolution` option of the dataset YAML (int, or [H, W]; 128 = native sensor; larger than the sensor is refused) downsamples events with tonic's `Downsample`, after denoise and before framing, so a coarse pixel holds the sum of its fine pixels' events. The resolution is part of the cache location. Model configs (FC, RC, Conv, VGG9, and the per-experiment VGG9 YAMLs) now take the new input shapes; `tests/snapshots/benchmark_specs.json` was regenerated for exactly those shape changes plus the new `resolution` dataset key. Synthetic 128x128 event streams, CPU, no download; loaders run with their tonic class replaced by a synthetic one. The networks are built from `config/default/models/*.yaml` and fed one time step.
+Expected:
+- `PASS DVSGesture default -> frames [T, 2, 32, 32]`
+- `PASS DVS-CIFAR10 default -> frames [T, 2, 48, 48]`
+- `PASS native option -> frames [T, 2, 128, 128]`
+- `PASS another size is available (64x64)`
+- `PASS total count before vs after downsampling -> equal`
+- `PASS FC, RC, Conv, VGG9 built on each new shape -> one forward pass runs`
+- `PASS two resolutions -> different cache locations`
+
 ### test_report_fmnist_rate.py  (`make test-fmnist-rate`)
 DS1. F-MNIST rate coding runs on the raw pixel values in [0, 1], like MNIST: no Normalize before the rate encoder (report M7). Seam: `FashionMNISTLoader` and `MNISTLoader` with the torchvision dataset replaced by 11 synthetic constant grey images (values 0, 0.1, ..., 1.0), T = 2000. Direct coding keeps Normalize.
 Expected:
