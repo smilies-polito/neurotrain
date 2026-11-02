@@ -127,3 +127,11 @@ Expected (one set of lines per trainer, `<t>` = trainer name):
 - `PASS <t>: schedule step: update count > 2N` (per-step trainers)
 - `PASS <t>: batch vs step on the same seed: both complete, weights change` (per-step trainers)
 - `PASS <t>: already one step per batch: explicit batch gives the same count` (STSF, ES-D-RTRL, OSTTP)
+
+### test_report_schedule_check.py  (`make test-schedule-check`)
+FW8c (D14). Trains DECOLLE, TP, STSF and ETLP, each with `update_schedule: step` and `batch`, on a tiny synthetic cell (CPU, 2 epochs of N=3 batches, T=5) through `experiment._train_and_evaluate`, and prints the table rule · schedule · test accuracy · update count · wall-clock (the "numbers" panel). STSF already steps once per batch and refuses `step` (FW8a, D13), so its `step` row is printed as unsupported with the refusal and the check is 7 trained rows, not 8; for STSF "update counts differ" becomes "step refused". Accuracy on random synthetic data is chance-level noise; real small cells run later on the lab servers.
+Expected:
+- `PASS four rules x two schedules: eight rows printed`
+- `PASS seven rows trained: schedule recorded, accuracy in [0, 1], wall-clock > 0`
+- `PASS DECOLLE, TP, ETLP: update count on step > update count on batch (= 2N)`
+- `PASS STSF step: unsupported row (refused, names STSF and step), batch = 2N updates`
