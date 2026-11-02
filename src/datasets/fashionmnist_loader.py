@@ -52,7 +52,8 @@ def FashionMNISTLoader(
         direct_coding (bool): Select the input encoding scheme.
 
             * ``False`` (default) — **Rate coding** via
-              ``[ToTensor, Normalize, Rate(T)]``.
+              ``[ToTensor, Rate(T)]``.  Raw pixel values in
+              [0, 1] are the spike probabilities (no Normalize, as MNIST).
             * ``True`` — **Direct coding**.  Normalised pixel values are
               repeated across T timesteps via ``DirectCoding(T)``.  Train
               pipeline adds ``RandomCrop`` for augmentation.
@@ -84,11 +85,8 @@ def FashionMNISTLoader(
             DirectCoding(T),
         ])
     else:
-        train_transform = test_transform = Compose([
-            ToTensor(),
-            Normalize(_FMNIST_MEAN, _FMNIST_STD),
-            Rate(T),
-        ])
+        # Raw pixels in [0, 1], as MNIST: Rate treats each value as a spike probability.
+        train_transform = test_transform = Compose([ToTensor(), Rate(T)])
 
     g = None
     worker_init_fn = None
