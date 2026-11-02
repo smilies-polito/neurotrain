@@ -31,30 +31,6 @@ Expected:
 - `PASS campaign built from a temp YAML`
 - `PASS progress bar over 20 dummy steps: reaches 20/20 and shows a time-left number`
 
-### test_report_pinned_versions.py  (`make test-pinned-versions`)
-FW12. Checks that snntorch and tonic are pinned to one exact version each, identically in
-`requirements.txt`, `pyproject.toml` and the container `.def`; that the installed versions match;
-and that a saved run config (`config.yaml`, under `runtime`) records both versions.
-Expected:
-- `PASS snntorch and tonic in requirements / pyproject / container: one exact version each, the same in all three files`
-- `PASS installed versions match the pins`
-- `PASS a saved run config contains the snntorch and tonic versions`
-### test_report_trial_cleanup.py  (`make test-trial-cleanup`)
-FW11. Runs the training-and-evaluation function of `experiment.py` on a minimal FC network with the synthetic loader (CPU): normal, pruned after epoch 1, raising, then three trials in a row. Checks snntorch `SpikingNeuron.instances` is empty after each and that the original exception still propagates.
-Expected:
-- `PASS neuron list length before -> after, normal trial: after = 0`
-- `PASS same, trial pruned after epoch 1: after = 0, TrialPruned still reaches Optuna`
-- `PASS same, trial that raises: after = 0, the original exception still propagates`
-- `PASS three trials in a row: list length never grows between trials`
-### test_report_strict_constructors.py  (`make test-strict-constructors`)
-FW2a. Every registered trainer, network (incl. `vgg9`) and loader refuses an argument it doesn't have
-(`TypeError` naming it) instead of dropping it, and no signature takes `**kwargs`. Every trainer builds
-from the shared contract alone: `network`, `lr`, `batch_size`.
-Expected:
-- `PASS each trainer, built with an extra key 'not_a_key': TypeError naming the key`
-- `PASS each network (incl. vgg9), built with an extra key: TypeError naming the key`
-- `PASS signatures of every registered trainer, network, loader: none accepts **kwargs`
-- `PASS each trainer, built with network / lr / batch_size only: builds`
 ### test_report_config_precedence.py  (`make test-config-precedence`)
 Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve exactly as in `tests/snapshots/benchmark_specs.json`, saved before the change.
 Expected:

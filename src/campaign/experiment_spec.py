@@ -16,19 +16,6 @@ class ConfigError(ValueError):
     """The campaign config has keys its targets do not accept."""
 
 
-# Known keys, checked when the campaign is built (campaign/config_check.py).
-EXPERIMENT_KEYS = {"name", "opt", "optuna", "trainer", "model", "dataset", "runtime"}
-# "progress" is set by run_exp_campaign.py; the *_version keys are written by save_experiment_config.
-RUNTIME_KEYS = {
-    "epochs", "batch_size", "device", "seed", "log_level", "neurobench", "progress",
-    "snntorch_version", "tonic_version",
-}
-# The keys run_study reads.
-OPTUNA_KEYS = {"n_trials", "direction", "sampler", "pruner", "timeout", "storage"}
-# Used by the framework itself; allowed in every component block.
-METADATA_KEYS = {"name", "net_type", "supported_net_types", "algorithm_name"}
-
-
 @dataclass
 class ExperimentSpec:
     """Fully resolved config for one experiment run."""
