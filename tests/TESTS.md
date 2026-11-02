@@ -55,3 +55,13 @@ Expected:
 - `PASS each network (incl. vgg9), built with an extra key: TypeError naming the key`
 - `PASS signatures of every registered trainer, network, loader: none accepts **kwargs`
 - `PASS each trainer, built with network / lr / batch_size only: builds`
+### test_report_config_precedence.py  (`make test-config-precedence`)
+Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve exactly as in `tests/snapshots/benchmark_specs.json`, saved before the change.
+Expected:
+- `PASS VGG9 + OTTT, user model.default.scale_after_lif = 3.0: final 3.0 (trainer section says 2.74)`
+- `PASS same value written flat: final 3.0`
+- `PASS user model.cifar10 / model.ottt section: applies only when that dataset / trainer runs, and wins`
+- `PASS user section for another trainer: ignored`
+- `PASS user tunable beta over a frozen trainer-section beta: final is the user's block, as written`
+- `PASS user trainer and dataset overrides: win over their defaults`
+- `PASS every benchmark-mode experiment, with progress bar: identical to the saved snapshot`

@@ -40,6 +40,22 @@ campaign_builder  ──→  list[ExperimentSpec]
                config.yaml   metrics.json   log.txt
 ```
 
+## Config precedence
+
+The user's experiment config always wins over the default YAMLs:
+
+- **Model:** `final = resolve(default model YAML) <- resolve(user model block)`. `resolve` applies
+  default -> dataset section -> trainer section (later wins). The user's flat keys count as their
+  `default`; their `<dataset>:` / `<trainer>:` sections apply only when that dataset / trainer runs
+  (other sections are dropped). So `model.default: {scale_after_lif: 3.0}`, `model: {scale_after_lif: 3.0}`
+  and `model.ottt: {...}` all beat the default YAML's `ottt:` section.
+- A user value or tunable block (`{value, type, min, max}`) replaces the default value or block as a
+  whole; fields are not mixed with the default's `min`/`max`. Write a plain value to freeze a tuned parameter.
+- **Trainer, dataset:** default YAML <- user, recursive, user wins.
+- Inside the default model YAMLs the trainer section still beats the dataset section.
+
+The same text is in the docstring of `config_loader.py`.
+
 ## Adding a new trainer
 
 1. Create `src/trainers/my_trainer.py` implementing `BaseTrainer`.

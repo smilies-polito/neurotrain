@@ -24,7 +24,7 @@ from campaign.config_loader import (
     load_yaml,
     merge,
     normalize_optuna_attrs,
-    resolve_model_for_dataset,
+    resolve_user_model,
     resolve_model_for_trainer_and_dataset,
 )
 from campaign.experiment_spec import ExperimentSpec
@@ -205,17 +205,11 @@ def _build_spec(
     trainer_cfg = merge(trainer_default, trainer_override)
     dataset_cfg = merge(dataset_default, dataset_override)
 
-    # Model overrides: split into section overrides (keys that exist as sections in the
-    # default YAML, e.g. 'default', 'tp', 'cifar10') and flat overrides (everything else).
-    # Section overrides are injected before section resolution so they participate in the
-    # default → dataset → trainer merge. Flat overrides are applied last so they always win.
-    known_sections = set(model_default.keys())
-    model_section_overrides = {k: v for k, v in model_override.items() if k in known_sections}
-    model_flat_overrides    = {k: v for k, v in model_override.items() if k not in known_sections}
-
-    model_raw = merge(model_default, model_section_overrides)
-    model_cfg = resolve_model_for_trainer_and_dataset(model_raw, trainer_name, dataset_name)
-    model_cfg = merge(model_cfg, model_flat_overrides)  # user flat overrides win (highest priority)
+    # Model: resolve defaults (default -> dataset -> trainer section), resolve the user's block
+    # the same way, then merge the user result on top so the user always wins (FW1).
+    model_cfg = resolve_model_for_trainer_and_dataset(model_default, trainer_name, dataset_name)
+    model_cfg = merge(model_cfg, resolve_user_model(model_override, trainer_name, dataset_name),
+                      replace_tunable=True)
 
     # Flatten Optuna attribute dicts for normal runs
     if not opt:

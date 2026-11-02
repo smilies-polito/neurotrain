@@ -5,6 +5,17 @@ Responsibilities:
 - Load YAML files from config/default/{trainers,models,datasets}/
 - Deep-merge base configs with user overrides (override wins)
 - Apply per-dataset model overrides (the fallback section logic)
+
+Merge order for the model block (single source of truth; the campaign README repeats it):
+
+    final = resolve(default model YAML)  <-  resolve(user model block)
+
+where resolve is: default -> dataset section -> trainer section (later wins). The user's flat
+keys count as their ``default`` section; the user's sections for other datasets or trainers are
+dropped. The user result is merged on top, so a user value always beats the default YAML,
+including its trainer section. A user tunable block ({value, type, ...}) or plain value replaces
+the default value or block as a whole (fields are not mixed). Trainer and dataset blocks:
+default YAML <- user (recursive, user wins).
 - Flatten Optuna-style attribute dicts to plain values for normal runs
 """
 
@@ -52,16 +63,20 @@ def list_defaults(kind: str) -> list[str]:
     return [p.stem for p in sorted(folder.glob("*.yaml"))]
 
 
-def merge(base: dict, override: dict) -> dict:
+def merge(base: dict, override: dict, replace_tunable: bool = False) -> dict:
     """
     Recursively merge two dicts. Values in override win.
 
-    Nested dicts are merged recursively; all other types are replaced.
+    Nested dicts are merged recursively; all other types are replaced. With
+    ``replace_tunable`` an override tunable block ({value, type, ...}) replaces the base
+    value as a whole instead of being merged field by field.
     """
     result = dict(base)
     for k, v in override.items():
-        if isinstance(v, dict) and isinstance(result.get(k), dict):
-            result[k] = merge(result[k], v)
+        if replace_tunable and is_tunable_block(v):
+            result[k] = v
+        elif isinstance(v, dict) and isinstance(result.get(k), dict):
+            result[k] = merge(result[k], v, replace_tunable)
         else:
             result[k] = v
     return result
@@ -104,6 +119,25 @@ def resolve_model_for_trainer_and_dataset(
         base = merge(base, model_cfg[t_key])
 
     return base
+
+
+def resolve_user_model(user_cfg: dict, trainer_name: str, dataset_name: str) -> dict:
+    """
+    Resolve the user's model block with the same order as the default YAML.
+
+    Flat keys (anything that is not a section) are the user's ``default``; then the explicit
+    ``default`` section, the section for this dataset, and the section for this trainer, in that
+    order. Sections are the keys ``default`` and the names of the shipped dataset and trainer
+    configs; those for another dataset or trainer are dropped.
+    """
+    names = {"default", *list_defaults("datasets"), *list_defaults("trainers")}
+    is_section = lambda k, v: k.lower() in names and isinstance(v, dict)  # noqa: E731
+    lowered = {k.lower(): v for k, v in user_cfg.items() if is_section(k, v)}
+    result = {k: v for k, v in user_cfg.items() if not is_section(k, v)}
+    for key in ("default", dataset_name.lower(), trainer_name.lower()):
+        if key in lowered:
+            result = merge(result, lowered[key], replace_tunable=True)
+    return result
 
 
 def resolve_model_for_dataset(model_cfg: dict, dataset_name: str) -> dict:
