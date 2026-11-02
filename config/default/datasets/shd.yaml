@@ -13,3 +13,5 @@ download: true
 use_cache:
   value: true
   type: null   # tonic disk cache; disable only for debugging
+bin_width: 0.01   # seconds per bin (Cramer et al.: 10 ms)
+duration: 1.0     # seconds kept from each recording; T must equal duration / bin_width
