@@ -10303,7 +10303,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -10409,7 +10408,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -10513,7 +10511,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -10616,7 +10613,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -10719,7 +10715,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -10822,7 +10817,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -10924,7 +10918,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11026,7 +11019,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11128,7 +11120,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11233,7 +11224,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11337,7 +11327,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11440,7 +11429,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11543,7 +11531,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11646,7 +11633,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11748,7 +11734,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,
@@ -11850,7 +11835,6 @@
      "type": "float",
      "value": 1.0
     },
-    "feedback_seed": 42,
     "grad_clip": 0.0,
     "lr": {
      "log": true,

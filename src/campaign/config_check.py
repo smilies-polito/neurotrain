@@ -21,10 +21,10 @@ from campaign.experiment_spec import (
 )
 
 # Arguments the framework passes itself, so a user value would clash (batch_size, network) or be
-# silently overwritten (seed). ``lr`` and ``pin_memory`` are NOT here: the framework only supplies a
+# silently overwritten (seed: ``runtime.seed`` is the only seed). ``lr`` and ``pin_memory`` are NOT here: the framework only supplies a
 # default, and the shipped trainer/dataset YAMLs set them.
 FRAMEWORK_SUPPLIED = {
-    "trainer": {"network", "batch_size"},
+    "trainer": {"network", "batch_size", "seed"},
     "dataset": {"batch_size", "seed"},
 }
 
@@ -72,6 +72,8 @@ def _problem(exp: str, block: str, key: str, accepted) -> str:
     accepted = sorted(accepted)
     msg = f"experiment '{exp}', {block}: unknown key '{key}'. Accepted keys: {', '.join(accepted)}."
     close = _closest(key, accepted)
+    if "seed" in key and block != "runtime":
+        return msg + " The only seed is `runtime.seed`; the framework passes it to the trainer, dataset and Optuna sampler."
     return msg + (f" (did you mean `{close}`?)" if close else "")
 
 

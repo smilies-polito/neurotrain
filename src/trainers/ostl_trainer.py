@@ -43,6 +43,7 @@ class OSTLTrainer(BaseTrainer):
         network: nn.Module,
         lr: float,
         batch_size: int,
+        seed: int | None = None,  # runtime.seed; ignored if unused
         grad_clip: float = 0.0,
         use_optimizer: bool = False,
         optimizer: Optional[torch.optim.Optimizer] = None,

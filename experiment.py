@@ -161,6 +161,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         network=network,
         lr=t_cfg.pop("lr", 1e-3),
         batch_size=batch_size,
+        seed=seed,
         **{k: v for k, v in _strip_metadata(t_cfg).items() if v is not None},
     )
     trainer = trainer.to(device)

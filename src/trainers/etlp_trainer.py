@@ -58,6 +58,7 @@ class ETLPTrainer(BaseTrainer):
         network: nn.Module,
         lr: float,
         batch_size: int,
+        seed: int | None = None,  # runtime.seed; ignored if unused
         surrogate_scale: float = 0.3,
         weight_l1: float = 0.0,
         weight_l2: float = 0.0,

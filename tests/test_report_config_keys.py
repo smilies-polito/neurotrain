@@ -154,6 +154,8 @@ def test_metadata_and_framework_keys_stay_allowed(tmp_campaign):
     [
         ("trainer", "batch_size"),
         ("trainer", "network"),
+        ("trainer", "seed"),
+        ("trainer", "feedback_seed"),
         ("dataset", "batch_size"),
         ("dataset", "seed"),
     ],
@@ -164,13 +166,24 @@ def test_framework_supplied_args_are_rejected(tmp_campaign, block, key):
     assert block in msg and key in msg
 
 
+def test_seed_is_rejected_everywhere_but_runtime_with_a_pointer(tmp_campaign):
+    """A seed in trainer, dataset or optuna says to use `runtime.seed`; `lr` and `pin_memory` stay allowed."""
+    for extra in (
+        {"trainer_extra": "        seed: 1"},
+        {"dataset_extra": "        seed: 1"},
+        {"top_extra": "      optuna: {seed: 1}"},
+    ):
+        msg = _error(tmp_campaign, _exp(**extra))
+        assert "runtime.seed" in msg, extra
+
+
 def test_every_trainer_declares_the_shared_contract():
-    """network, lr and batch_size are explicit parameters on every registered trainer (spec story 25)."""
+    """network, lr, batch_size and seed are explicit parameters on every registered trainer (spec story 25)."""
     from campaign.config_check import accepted_keys
     from trainers import TRAINER_REGISTRY
 
     for name, cls in TRAINER_REGISTRY.items():
-        assert {"network", "lr", "batch_size"} <= accepted_keys(cls, name), name
+        assert {"network", "lr", "batch_size", "seed"} <= accepted_keys(cls, name), name
 
 
 def test_benchmarking_mode_goes_through_the_check(tmp_campaign):

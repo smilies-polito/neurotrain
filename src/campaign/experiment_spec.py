@@ -24,7 +24,7 @@ RUNTIME_KEYS = {
     "snntorch_version", "tonic_version",
 }
 # The keys run_study reads.
-OPTUNA_KEYS = {"n_trials", "direction", "sampler", "pruner", "timeout", "storage", "seed"}
+OPTUNA_KEYS = {"n_trials", "direction", "sampler", "pruner", "timeout", "storage"}
 # Used by the framework itself; allowed in every component block.
 METADATA_KEYS = {"name", "net_type", "supported_net_types", "algorithm_name"}
 
@@ -64,7 +64,7 @@ class ExperimentSpec:
     })
 
     # Optuna study settings (only used when opt=True).
-    # Keys: n_trials, direction, sampler, pruner, timeout, storage, seed.
+    # Keys: n_trials, direction, sampler, pruner, timeout, storage (the sampler seed is runtime.seed).
     optuna: dict = field(default_factory=dict)
 
     # ------------------------------------------------------------------ #

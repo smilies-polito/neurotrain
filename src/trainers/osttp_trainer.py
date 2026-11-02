@@ -41,10 +41,10 @@ class OSTTPTrainer(BaseTrainer):
         network:        nn.Module with `synapses`/`neurons` or `layers` attributes.
         lr:             Learning rate (used when use_optimizer=False).
         batch_size:     Mini-batch size (used to normalise gradient accumulation).
+        seed:           RNG seed for reproducible B_l (runtime.seed; None means 42).
         pseudo:         Surrogate derivative: "tanh" or "fast_sigmoid".
         output_loss:    Loss at output layer: "mse" (default) or "ce".
         feedback_scale: Scale factor for B_l initialisation (default 1.0).
-        feedback_seed:  RNG seed for reproducible B_l (default 42).
         grad_clip:      If > 0, clamp gradient entries to ±grad_clip.
         use_optimizer:  If True, accumulate .grad and call optimizer.step().
         optimizer:      Optional external optimizer (Adam is created if None).
@@ -55,10 +55,10 @@ class OSTTPTrainer(BaseTrainer):
         network: nn.Module,
         lr: float,
         batch_size: int,
+        seed: int | None = None,  # runtime.seed (B_l); None means 42
         pseudo: str = "tanh",
         output_loss: str = "mse",
         feedback_scale: float = 1.0,
-        feedback_seed: int = 42,
         grad_clip: float = 0.0,
         use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
@@ -74,7 +74,7 @@ class OSTTPTrainer(BaseTrainer):
         self.pseudo = pseudo
         self.output_loss = output_loss
         self.feedback_scale = float(feedback_scale)
-        self.feedback_seed = int(feedback_seed)
+        self.seed = 42 if seed is None else int(seed)
         self.grad_clip = float(grad_clip)
         self.use_optimizer = bool(use_optimizer)
 
@@ -257,7 +257,7 @@ class OSTTPTrainer(BaseTrainer):
         if self._fb_ready:
             return
         gen = torch.Generator(device="cpu")
-        gen.manual_seed(self.feedback_seed)
+        gen.manual_seed(self.seed)
         std = self.feedback_scale / math.sqrt(max(self.n_classes, 1))
         for l in range(self._n_hidden_fb):
             n_out = self.linear_layers[l].out_features

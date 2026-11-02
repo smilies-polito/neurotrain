@@ -32,7 +32,7 @@ If you find yourself modifying a network file only to make your learning rule wo
 
 ## Step 1 — Implement Your Trainer
 
-Create `src/trainers/my_trainer.py`. Your trainer must extend `BaseTrainer` and implement exactly two abstract methods:
+Create `src/trainers/my_trainer.py`. Your trainer must extend `BaseTrainer` and implement exactly two abstract methods. The framework builds it with the keyword arguments `network`, `lr`, `batch_size` and `seed` (the value of `runtime.seed`, the only seed a config may set) plus your own config keys; declare all of them explicitly, no `**kwargs`. Ignore `seed` if you do not use it, otherwise seed your own RNGs from it:
 
 ```python
 from trainers.base_trainer import BaseTrainer
@@ -41,7 +41,7 @@ import torch.nn as nn
 
 class MyTrainer(BaseTrainer):
 
-    def __init__(self, network: nn.Module, lr: float, batch_size: int, **kwargs):
+    def __init__(self, network: nn.Module, lr: float, batch_size: int, seed: int | None = None):
         super().__init__()
         self.network = network
         self.lr = lr

@@ -158,6 +158,7 @@ class DECOLLETrainer(nn.Module):
         network: nn.Module,
         lr: float = 1e-4,
         batch_size: int = 64,
+        seed: int | None = None,  # runtime.seed; ignored if unused
         g_scale: float = 0.5,
         burn_in: int = 0,
         surrogate: str = "sigmoid",

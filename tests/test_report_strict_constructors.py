@@ -83,6 +83,38 @@ def test_trainers_build_with_contract_arguments_only():
         cls(network=net, lr=1e-3, batch_size=4)
 
 
+def test_trainers_accept_the_seed_argument():
+    """Every trainer takes ``seed`` (those that do not use it ignore it)."""
+    trainers, _, _ = _registries()
+    for name, cls in trainers.items():
+        cls(network=_network_for(name), lr=1e-3, batch_size=4, seed=7)
+
+
+def test_osttp_feedback_matrices_follow_the_contract_seed():
+    """seed=42 (and seed=None) reproduce the B_l the old feedback_seed=42 gave; another seed differs.
+
+    Reference values were computed from the trainer at 7d09b9b with feedback_seed=42.
+    """
+    import torch
+
+    from networks import NETWORK_REGISTRY
+    from trainers import TRAINER_REGISTRY
+
+    def fb(**kw):
+        net = NETWORK_REGISTRY["fc_snn"](**_NET_ARGS["fc_snn"])
+        t = TRAINER_REGISTRY["osttp"](network=net, lr=1e-3, batch_size=4, **kw)
+        t._ensure_feedback("cpu", torch.float32)
+        return t._fb_0
+
+    first5 = [0.9634576439857483, 0.7436420321464539, 0.4503585994243622,
+              -1.0527604818344116, 0.3392092287540436]
+    for b in (fb(seed=42), fb(seed=None), fb()):
+        assert tuple(b.shape) == (4, 8)
+        assert b.flatten()[:5].tolist() == pytest.approx(first5, abs=1e-7)
+        assert float(b.sum()) == pytest.approx(3.4890098571777344, abs=1e-5)
+    assert not torch.equal(fb(seed=1), fb(seed=42))
+
+
 def test_no_registered_callable_takes_var_keyword():
     """No registered trainer, network or loader has ``**kwargs`` in its signature."""
     trainers, networks, loaders = _registries()

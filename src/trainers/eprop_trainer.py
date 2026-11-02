@@ -138,6 +138,7 @@ class EpropTrainer(BaseTrainer):
         network,
         lr: float,
         batch_size: int,
+        seed: int | None = None,  # runtime.seed; ignored if unused
         gamma: float = None,
         dt: float = None,
         tau_mem: float = None,

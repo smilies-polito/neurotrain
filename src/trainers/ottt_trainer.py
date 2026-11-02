@@ -42,6 +42,7 @@ class OTTTTrainer(BaseTrainer):
         network: nn.Module,                              # SNN to be trained with OTTT
         lr: float,                                       # Learning rate for optimizer updates
         batch_size: int,                                 # Batch size for training (used for loss scaling; not a dataloader batch size)
+        seed: int | None = None,  # runtime.seed; ignored if unused
         online_updates: bool = True,
         loss_lambda: float = 0.0,                        # CE/MSE interpolation weight (0 = pure CE)
         grad_clip: float = 0.0,                          # Element-wise gradient clip before optimizer step (0 = disabled)

@@ -37,6 +37,7 @@ class BPTTTrainer(BaseTrainer):
         network: nn.Module,
         lr: float,
         batch_size: int,
+        seed: int | None = None,  # runtime.seed; ignored if unused
         loss_type: str = "ce_rate",
         quant: bool = False,
         use_optimizer: bool = True,

@@ -51,6 +51,7 @@ class ESDRTRLTrainer(BaseTrainer):
         network,
         lr: float,
         batch_size: int,
+        seed: int | None = None,  # runtime.seed; ignored if unused
         etrace_decay: float = 0.9,
         gamma: float = 0.3,
         lr_layer_norm: tuple[float, float, float] = (1.0, 1.0, 1.0),

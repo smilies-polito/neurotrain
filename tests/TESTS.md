@@ -69,7 +69,7 @@ Expected:
 ### test_report_strict_constructors.py  (`make test-strict-constructors`)
 FW2a. Every registered trainer, network (incl. `vgg9`) and loader refuses an argument it doesn't have
 (`TypeError` naming it) instead of dropping it, and no signature takes `**kwargs`. Every trainer builds
-from the shared contract alone: `network`, `lr`, `batch_size`.
+from the shared contract alone: `network`, `lr`, `batch_size`, and also accepts `seed`. OSTTP's feedback matrices B_l follow `seed` (42 when None, equal to the former `feedback_seed: 42`; checked against values computed at 7d09b9b).
 Expected:
 - `PASS each trainer, built with an extra key 'not_a_key': TypeError naming the key`
 - `PASS each network (incl. vgg9), built with an extra key: TypeError naming the key`
@@ -94,7 +94,7 @@ Expected:
 - `PASS a saved run config contains the snntorch and tonic versions`
 
 ### test_report_config_keys.py  (`make test-config-keys`)
-FW2b. A misspelt or misplaced key fails when the campaign is built (both entry points), before any job or dataset load. Accepted keys are read from the trainer, network and loader signatures; `runtime`, `optuna` and top-level keys use fixed known sets. All bad keys of the campaign come in one `ConfigError`. Then every shipped config (and all default YAMLs together) is built. A component with `**kwargs` is a developer error.
+FW2b. A misspelt or misplaced key fails when the campaign is built (both entry points), before any job or dataset load. Accepted keys are read from the trainer, network and loader signatures; `runtime`, `optuna` and top-level keys use fixed known sets. All bad keys of the campaign come in one `ConfigError`. Then every shipped config (and all default YAMLs together) is built. A component with `**kwargs` is a developer error. `seed` (and the gone `feedback_seed`) in a trainer, dataset or optuna block is rejected with a pointer to `runtime.seed`; every trainer declares `network`, `lr`, `batch_size`, `seed`.
 Expected:
 - `trainer key 'lerning_rate'`: ConfigError with experiment, block `trainer`, key, "did you mean `lr`?"
 - `model key 'surogate_kind' on vgg9`: ConfigError with "did you mean `surrogate_kind`?"

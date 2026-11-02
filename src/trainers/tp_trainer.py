@@ -113,6 +113,7 @@ class TPTrainer(BaseTrainer):
         network: nn.Module,
         lr: float,
         batch_size: int,
+        seed: int | None = None,  # runtime.seed; ignored if unused
         alpha: float = 0.98,
         beta: float = 0.98,
         vth: float = 1.0,
