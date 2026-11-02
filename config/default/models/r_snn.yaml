@@ -53,13 +53,13 @@ nmnist:
     value: [256]
 
 dvscifar10:
-  in_shape: [32768]  # 2 polarities * 128 * 128 (loaders output [T, B, 2, 128, 128]; network flattens)
+  in_shape: [4608]  # 2 polarities * 48 * 48 (loaders output [T, B, 2, 48, 48]; network flattens)
   num_classes: 10
   hidden_sizes:
     value: [512]
 
 dvsgesture:
-  in_shape: [32768]  # 2 polarities * 128 * 128
+  in_shape: [2048]  # 2 polarities * 32 * 32
   num_classes: 11
   hidden_sizes:
     value: [1024]

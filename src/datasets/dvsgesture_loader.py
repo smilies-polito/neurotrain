@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader
 from tonic.datasets import DVSGesture
 
 from datasets.event_cache import cache_location, with_cache
-from datasets.event_frames import cache_settings, frame_transform, DENOISE_US
+from datasets.event_frames import cache_settings, frame_transform, resolve_resolution, DENOISE_US
 from datasets.rate import time_major_collate
 
 
@@ -41,12 +41,13 @@ def DVSGestureLoader(
     use_cache: bool = True,  # cache preprocessed frames alongside the dataset
     binning: str = "n_time_bins",  # or "time_window" (fixed delta)
     time_window: int | None = None,  # bin duration in microseconds, with binning="time_window"
+    resolution: int | list[int] | None = 32,  # frame side (int) or [H, W]; 128 = native sensor
 ):
     """
     Build train/test DataLoaders for DVS Gesture with binned event frames (2 polarities, raw event counts).
 
     Output batch shapes:
-      - data:   [T, B, 2, 128, 128]   (2 channels = ON/OFF polarities)
+      - data:   [T, B, 2, 32, 32]   (2 channels = ON/OFF polarities; `resolution` sets the size)
       - target: [B]
 
     Notes:
@@ -60,7 +61,8 @@ def DVSGestureLoader(
 
     sensor_size = DVSGesture.sensor_size  # typically (128, 128, 2)
 
-    transform = frame_transform(sensor_size, T, binning, time_window)
+    resolution = resolve_resolution(sensor_size, resolution)
+    transform = frame_transform(sensor_size, T, binning, time_window, resolution=resolution)
 
     # --- ADDED WAF BYPASS ---
     # Figshare's bot protection blocks standard downloads. 
@@ -85,9 +87,7 @@ def DVSGestureLoader(
     # the cached tensor directly, which is much faster than replaying the events.
     # The cache folder is named from every preprocessing setting (see datasets/event_cache.py).
     dataset_dir = Path(data_root) / "DVSGesture"
-    settings = cache_settings(
-        T, (sensor_size[1], sensor_size[0]), DENOISE_US, binning, time_window
-    )
+    settings = cache_settings(T, resolution, DENOISE_US, binning, time_window)
     train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
     test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
 

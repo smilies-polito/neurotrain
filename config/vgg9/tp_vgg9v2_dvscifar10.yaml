@@ -29,7 +29,7 @@
 #     to explore two orders of magnitude above the discovered region.
 #   • model β and θ: retain full exploration ranges (general SNN params).
 #   • All architecture params fixed: leaky-integrator head, atan surrogate,
-#     conv_gain=1.8, pool_after_blocks=[2,4,6] for 128×128 input.
+#     conv_gain=1.8, pool_after_blocks=[2,4,6] for the input size (48×48 now; was 128×128).
 # ────────────────────────────────────────────────────────────────────────────
 tp_vgg9v2_dvscifar10:
   name: tp_vgg9v2_dvscifar10
@@ -78,9 +78,9 @@ tp_vgg9v2_dvscifar10:
       conv_gain: 1.8                 # VGG9v2 initialisation gain
       scale_after_lif: 0.0           # no post-LIF scaling in TP arch
       in_channels: 2
-      input_shape: [2, 128, 128]
+      input_shape: [2, 48, 48]
       num_classes: 10
-      pool_after_blocks: [2, 4, 6]   # three max-pool ×2: 128 → 16
+      pool_after_blocks: [2, 4, 6]   # three max-pool ×2: 48 → 6 (was 128 → 16 at native resolution)
       # ── searched ─────────────────────────────────────────────────────────
       beta:                          # LIF neuron membrane decay; paper DVSGesture = 0.53
         value: 0.53

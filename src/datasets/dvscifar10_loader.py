@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader, Subset
 from tonic.datasets import CIFAR10DVS
 
 from datasets.event_cache import cache_location, with_cache
-from datasets.event_frames import cache_settings, frame_transform, DENOISE_US
+from datasets.event_frames import cache_settings, frame_transform, resolve_resolution, DENOISE_US
 from datasets.rate import time_major_collate
 
 
@@ -66,7 +66,7 @@ def _seed_worker(worker_id: int) -> None:
 # It was recorded by pointing a DVS camera at CIFAR-10 images displayed on a monitor
 # while the camera was moved in smooth circles, generating ~9000 samples across 10
 # classes. Each sample is a raw event stream; we bin it into T frames of shape
-# [2, 128, 128] (ON/OFF polarities at the original 128×128 DVS resolution).
+# [2, 48, 48] by default (ON/OFF polarities; `resolution: 128` keeps the native 128×128).
 #
 # NOTE: tonic does NOT split the dataset into train/test sets — all samples are in a single
 # pool. The standard split (first 900 / last 100 per class) is read from SPLIT_FILE.
@@ -81,12 +81,13 @@ def DVSCifar10Loader(
     use_cache: bool = True,  # cache preprocessed frames alongside the dataset
     binning: str = "n_time_bins",  # or "time_window" (fixed delta)
     time_window: int | None = None,  # bin duration in microseconds, with binning="time_window"
+    resolution: int | list[int] | None = 48,  # frame side (int) or [H, W]; 128 = native sensor
 ):
     """
     Build train/test DataLoaders for DVS-CIFAR10 (CIFAR10-DVS) with binned event frames.
 
     Output batch shapes:
-      - data:   [T, B, 2, 128, 128]   (2 channels = ON/OFF polarities)
+      - data:   [T, B, 2, 48, 48]   (2 channels = ON/OFF polarities; `resolution` sets the size)
       - target: [B]
 
     Notes:
@@ -101,7 +102,8 @@ def DVSCifar10Loader(
 
     sensor_size = CIFAR10DVS.sensor_size  # (128, 128, 2)
 
-    transform = frame_transform(sensor_size, T, binning, time_window)
+    resolution = resolve_resolution(sensor_size, resolution)
+    transform = frame_transform(sensor_size, T, binning, time_window, resolution=resolution)
 
     # Bypass Figshare's bot protection by pointing directly to the S3 backend
     CIFAR10DVS.url = "https://ndownloader.figshare.com/files/38023437"
@@ -120,7 +122,7 @@ def DVSCifar10Loader(
         cache_location(
             Path(data_root) / "DVSCIFAR10",
             "all",
-            **cache_settings(T, (sensor_size[1], sensor_size[0]), DENOISE_US, binning, time_window),
+            **cache_settings(T, resolution, DENOISE_US, binning, time_window),
         ),
         use_cache,
     )

@@ -7,6 +7,7 @@ T:
   max: 100
   step: 10
 pin_memory: false
+resolution: 32   # frame side, or [H, W]; 128 = native sensor
 num_workers: 4
 data_root: null   # null = uses DVSGESTURE_ROOT env var or ../Data/
 download: true

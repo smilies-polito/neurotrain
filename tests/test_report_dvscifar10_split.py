@@ -77,8 +77,10 @@ def _fake_class(order):
 
 def _loaders(monkeypatch, root, order="sorted", seed_=42, **kw):
     monkeypatch.setattr(mod, "CIFAR10DVS", _fake_class(order))
+    # the fake sensor is tiny: keep its own size (DS3's 48x48 default would be an upscale)
     return mod.DVSCifar10Loader(
-        batch_size=100, T=3, num_workers=0, seed=seed_, data_root=str(root), use_cache=False, **kw
+        batch_size=100, T=3, num_workers=0, seed=seed_, data_root=str(root), use_cache=False,
+        **{"resolution": None, **kw},
     )
 
 

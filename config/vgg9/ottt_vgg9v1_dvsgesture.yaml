@@ -24,7 +24,7 @@
 #   • β (LIF) and θ: same ranges as CIFAR10 — full exploration retained.
 #   • grad_clip and sanitize_grads: same fixed values as CIFAR10 for stability.
 #   • pool_after_blocks fixed at [2, 4, 6] — three max-pool layers to
-#     down-sample 128×128 → 16×16 feature map (architecture requirement).
+#     down-sample the input to a small feature map (4×4 at 32×32; 16×16 at native 128×128).
 # ────────────────────────────────────────────────────────────────────────────
 ottt_vgg9v1_dvsgesture:
   name: ottt_vgg9v1_dvsgesture
@@ -65,9 +65,9 @@ ottt_vgg9v1_dvsgesture:
       surrogate_slope: 4.0           # paper α=4
       conv_gain: 1.0                 # VGG9v1 weight scale
       in_channels: 2                 # DVSGesture: polarity on/off = 2 channels
-      input_shape: [2, 128, 128]
+      input_shape: [2, 32, 32]
       num_classes: 11
-      pool_after_blocks: [2, 4, 6]   # three max-pool ×2: 128 → 64 → 32 → 16
+      pool_after_blocks: [2, 4, 6]   # three max-pool ×2: 32 → 16 → 8 → 4 (was 128 → 16 at native resolution)
       # ── searched ─────────────────────────────────────────────────────────
       scale_after_lif:               # never tuned for DVSGesture — explore from scratch
         value: 2.0                   # conservative default (neuromorphic spike rates tend lower)

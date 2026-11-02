@@ -155,6 +155,17 @@ Expected:
 - `PASS counts vs fixed delta: different cache locations`
 - `PASS loaders (DVSGesture, DVS-CIFAR10, NMNIST): counts above 1 reach the batch`
 
+### test_report_dvs_resolution.py  (`make test-dvs-resolution`)
+DS3 (D6). DVSGesture frames are 32x32 and DVS-CIFAR10 48x48 by default; NMNIST stays 34x34. The `resolution` option of the dataset YAML (int, or [H, W]; 128 = native sensor; larger than the sensor is refused) downsamples events with tonic's `Downsample`, after denoise and before framing, so a coarse pixel holds the sum of its fine pixels' events. The resolution is part of the cache location. Model configs (FC, RC, Conv, VGG9, and the per-experiment VGG9 YAMLs) now take the new input shapes; `tests/snapshots/benchmark_specs.json` was regenerated for exactly those shape changes plus the new `resolution` dataset key. Synthetic 128x128 event streams, CPU, no download; loaders run with their tonic class replaced by a synthetic one. The networks are built from `config/default/models/*.yaml` and fed one time step.
+Expected:
+- `PASS DVSGesture default -> frames [T, 2, 32, 32]`
+- `PASS DVS-CIFAR10 default -> frames [T, 2, 48, 48]`
+- `PASS native option -> frames [T, 2, 128, 128]`
+- `PASS another size is available (64x64)`
+- `PASS total count before vs after downsampling -> equal`
+- `PASS FC, RC, Conv, VGG9 built on each new shape -> one forward pass runs`
+- `PASS two resolutions -> different cache locations`
+
 ### test_report_shd_bins.py  (`make test-shd-bins`)
 DS2b (D5). SHD frames hold raw spike counts in fixed bins of `bin_width` (default 10 ms) over `duration` (default 1 s), so T = 100, with no clipping and no per-sample stretching. Crop/pad: the window starts at the recording start (t = 0), spikes after `duration` are dropped and shorter recordings end in empty bins (tonic `ToFrame` with `time_window`, `start_time`, `end_time`; the fixed-window convention of Cramer et al. and SpikingJelly). A T that is not duration ÷ bin width raises `ValueError`. Seam: `SHDLoader` with `_SHDFixed` replaced by synthetic spike trains (hand-written times, CPU, no download). `bin_width` and `duration` are dataset-YAML keys (`config/default/datasets/shd.yaml`, also added to `tests/snapshots/benchmark_specs.json` for the SHD experiments) and part of the cache location.
 Expected:

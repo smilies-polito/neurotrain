@@ -39,11 +39,11 @@ nmnist:
   num_classes: 10
 
 dvsgesture:
-  in_shape: [2, 128, 128]  # 2 polarities, 128x128
+  in_shape: [2, 32, 32]  # 2 polarities, 32x32 (dataset resolution)
   num_classes: 11
 
 dvscifar10:
-  in_shape: [2, 128, 128]  # 2 polarities, 128x128
+  in_shape: [2, 48, 48]  # 2 polarities, 48x48 (dataset resolution)
   num_classes: 10
 
 # TP trainer section — enforces integrator-style output for eval consistency
