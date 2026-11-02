@@ -8,6 +8,5 @@ lr:
   log: true
 grad_clip: 0.0
 use_optimizer: false
-deferred: false
 feedback_alignment: false
 ostl_complete: false

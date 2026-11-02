@@ -8838,7 +8838,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -8932,7 +8931,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9024,7 +9022,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9115,7 +9112,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9206,7 +9202,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9297,7 +9292,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9387,7 +9381,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9477,7 +9470,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9567,7 +9559,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9660,7 +9651,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9752,7 +9742,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9843,7 +9832,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -9934,7 +9922,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -10025,7 +10012,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -10115,7 +10101,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -10205,7 +10190,6 @@
     "seed": 42
    },
    "trainer": {
-    "deferred": false,
     "feedback_alignment": false,
     "grad_clip": 0.0,
     "lr": {
@@ -11948,7 +11932,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12049,7 +12032,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12148,7 +12130,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12246,7 +12227,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12344,7 +12324,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12442,7 +12421,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12539,7 +12517,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12636,7 +12613,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12733,7 +12709,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12833,7 +12808,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12932,7 +12906,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13030,7 +13003,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13128,7 +13100,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13226,7 +13197,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13323,7 +13293,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13420,7 +13389,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13510,7 +13478,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13604,7 +13571,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13697,7 +13663,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13789,7 +13754,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13881,7 +13845,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13973,7 +13936,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -14063,7 +14025,6 @@
      "value": 0.1
     },
     "name": "ottt",
-    "online_updates": true,
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",

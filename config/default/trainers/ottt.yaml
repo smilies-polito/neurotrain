@@ -10,7 +10,6 @@ lr:
   min: 1.0e-4
   max: 5.0e-1
   log: true
-online_updates: true
 # CE/MSE interpolation weight. 0 = pure cross-entropy. Tune via Optuna for each dataset.
 loss_lambda:
   value: 0.0

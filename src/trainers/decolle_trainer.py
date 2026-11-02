@@ -155,7 +155,7 @@ class DECOLLETrainer(BaseTrainer):
     Whether R is present depends on the neuron module's own configuration.
     """
 
-    SCHEDULES = ("step",)
+    SCHEDULES = ("batch", "step")
 
     def __init__(
         self,
@@ -177,6 +177,7 @@ class DECOLLETrainer(BaseTrainer):
     ):
         super().__init__()
         self._init_schedule(update_schedule)
+        self._pending: dict = {}  # batch: param -> summed update, applied after the sequence
 
         self.network = network
         self.lr = lr
@@ -425,8 +426,23 @@ class DECOLLETrainer(BaseTrainer):
     # Weight and bias update primitives
     # ══════════════════════════════════════════════════════════════════════
 
-    @staticmethod
-    def _update_linear(weight: torch.Tensor, mod: torch.Tensor,
+    def _add_to(self, param: torch.Tensor, delta: torch.Tensor) -> None:
+        """`step`: apply the update now. `batch`: add it to the pending sum (FW8b)."""
+        if self.update_schedule == "step":
+            param.data.add_(delta)
+        else:
+            prev = self._pending.get(param)
+            self._pending[param] = delta if prev is None else prev + delta
+
+    def _flush_pending(self) -> None:
+        """Apply the summed updates of the sequence: one weight update of the whole network."""
+        if self._pending:
+            for param, delta in self._pending.items():
+                param.data.add_(delta)
+            self._pending = {}
+            self._count_update()
+
+    def _update_linear(self, weight: torch.Tensor, mod: torch.Tensor,
                        p: torch.Tensor, lr: float, bs: int) -> float:
         """
         [DIVERGENCE — Optimizer] Applies vanilla SGD: W -= lr * dW.
@@ -435,11 +451,10 @@ class DECOLLETrainer(BaseTrainer):
         may require substantial learning rate tuning to match paper results.
         """
         dw = torch.einsum("bi,bj->ij", mod, p) / bs
-        weight.data.add_(-lr * dw)
+        self._add_to(weight, -lr * dw)
         return lr * dw.norm().item()
 
-    @staticmethod
-    def _update_conv(weight: torch.Tensor, mod_map: torch.Tensor,
+    def _update_conv(self, weight: torch.Tensor, mod_map: torch.Tensor,
                      p_map: torch.Tensor, lr: float, bs: int,
                      stride: Tuple[int, ...], padding: Tuple[int, ...],
                      dilation: Tuple[int, ...] = (1, 1)) -> float:
@@ -471,21 +486,19 @@ class DECOLLETrainer(BaseTrainer):
         dw_flat = torch.einsum("bcl,bkl->ck", mod_flat, col) / bs
         dw = dw_flat.view(C_out, C_in, kH, kW)
 
-        weight.data.add_(-lr * dw)
+        self._add_to(weight, -lr * dw)
         return lr * dw.norm().item()
 
-    @staticmethod
-    def _update_linear_bias(bias: torch.Tensor, mod: torch.Tensor,
+    def _update_linear_bias(self, bias: torch.Tensor, mod: torch.Tensor,
                             lr: float, bs: int) -> float:
         db = mod.sum(dim=0) / bs
-        bias.data.add_(-lr * db)
+        self._add_to(bias, -lr * db)
         return lr * db.norm().item()
 
-    @staticmethod
-    def _update_conv_bias(bias: torch.Tensor, mod_map: torch.Tensor,
+    def _update_conv_bias(self, bias: torch.Tensor, mod_map: torch.Tensor,
                           lr: float, bs: int) -> float:
         db = mod_map.sum(dim=(0, 2, 3)) / bs
-        bias.data.add_(-lr * db)
+        self._add_to(bias, -lr * db)
         return lr * db.norm().item()
 
     # ══════════════════════════════════════════════════════════════════════
@@ -765,8 +778,10 @@ class DECOLLETrainer(BaseTrainer):
                         rec_weight, mod_flat, self.P_rec[k], layer_lr, B,
                     )
 
-            if do_update:
+            if do_update and self.update_schedule == "step":
                 self._count_update()  # one count per time step, all layers
+
+        self._flush_pending()  # batch: one step on the sum (no-op under step)
 
         loss = total_loss / max(n_loss, 1)
         pred = local_accum.argmax(dim=1, keepdim=True)

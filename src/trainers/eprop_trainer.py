@@ -133,7 +133,7 @@ class EpropTrainer(BaseTrainer):
         "beta":    0.07,      # adaptation strength (Eq. 8)
     }
 
-    SCHEDULES = ("step",)
+    SCHEDULES = ("batch", "step")
 
     def __init__(
         self,
@@ -460,6 +460,7 @@ class EpropTrainer(BaseTrainer):
         # Analog readout membrane y_k^t (Eq. 11, owned by trainer)
         vo = torch.zeros(batch_size, n_out, device=device)
         vo_sum = None
+        acc = None  # summed gradients over the sequence, for update_schedule "batch"
 
         for t in range(num_timesteps):
 
@@ -521,27 +522,16 @@ class EpropTrainer(BaseTrainer):
             # ΔW^out_{kj} = Σ_b,t err_k · F_κ(z_j) = err^T @ trace_out
             w_out_grad_t = self.lr_layer[2] * (err_t.t() @ trace_out)
 
-            # STEP 9: Apply updates
-            if self.use_optimizer and self.optimizer is not None:
-                self._w_in.grad = (
-                    w_in_grad_t if self._w_in.grad is None
-                    else self._w_in.grad + w_in_grad_t
-                )
-                self._w_rec.grad = (
-                    w_rec_grad_t if self._w_rec.grad is None
-                    else self._w_rec.grad + w_rec_grad_t
-                )
-                self._w_out.grad = (
-                    w_out_grad_t if self._w_out.grad is None
-                    else self._w_out.grad + w_out_grad_t
-                )
-                self.optimizer.step()
-                self.optimizer.zero_grad()
+            # STEP 9: Apply updates. `step`: now, every update timestep (the paper's online
+            # rule). `batch`: add to the running sum; one step follows the loop (FW8b).
+            grads_t = (w_in_grad_t, w_rec_grad_t, w_out_grad_t)
+            if self.update_schedule == "step":
+                self._apply_grads(*grads_t, batch_size)
             else:
-                self._w_in.data -= self.lr * w_in_grad_t / batch_size
-                self._w_rec.data -= self.lr * w_rec_grad_t / batch_size
-                self._w_out.data -= self.lr * w_out_grad_t / batch_size
-            self._count_update()
+                acc = grads_t if acc is None else tuple(a + g for a, g in zip(acc, grads_t))
+
+        if acc is not None:  # batch: the eligibilities ran forward in time, one step on their sum
+            self._apply_grads(*acc, batch_size)
 
         # ── Final prediction and monitoring loss ──
         with torch.no_grad():
@@ -554,6 +544,20 @@ class EpropTrainer(BaseTrainer):
             loss = self.loss_fn(vo_sum, target_indices)
 
         return loss.detach(), pred
+
+    def _apply_grads(self, w_in_grad, w_rec_grad, w_out_grad, batch_size: int) -> None:
+        """One weight update of the whole network from the given gradients (counts as one step)."""
+        if self.use_optimizer and self.optimizer is not None:
+            self._w_in.grad = w_in_grad
+            self._w_rec.grad = w_rec_grad
+            self._w_out.grad = w_out_grad
+            self.optimizer.step()
+            self.optimizer.zero_grad()
+        else:
+            self._w_in.data -= self.lr * w_in_grad / batch_size
+            self._w_rec.data -= self.lr * w_rec_grad / batch_size
+            self._w_out.data -= self.lr * w_out_grad / batch_size
+        self._count_update()
 
     def set_optimizer_mode(self, use_optimizer: bool, optimizer=None):
         """Switch between pure online updates and optimizer-based updates."""

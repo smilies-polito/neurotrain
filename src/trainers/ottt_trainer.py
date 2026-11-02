@@ -37,10 +37,9 @@ class _ReplaceForGrad(torch.autograd.Function):
 class OTTTTrainer(BaseTrainer):
     """Online Training Through Time trainer with trace-based synapse gradients."""
 
-    @property
-    def SCHEDULES(self) -> tuple[str, ...]:
-        # The schedule is set by the `online_updates` flag: steps per time step or one per batch.
-        return ("step",) if self.online_updates else ("batch",)
+    # `batch` (default): gradients accumulate over the sequence, one step at the end.
+    # `step`: one step per time step (OTTT's online rule). `online_updates` is the legacy spelling.
+    SCHEDULES = ("batch", "step")
 
     def __init__(
         self,
@@ -49,7 +48,7 @@ class OTTTTrainer(BaseTrainer):
         batch_size: int,                                 # Batch size for training (used for loss scaling; not a dataloader batch size)
         seed: int | None = None,  # runtime.seed; ignored if unused
         update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
-        online_updates: bool = True,
+        online_updates: bool | None = None,  # legacy: True = step, False = batch; None follows update_schedule
         loss_lambda: float = 0.0,                        # CE/MSE interpolation weight (0 = pure CE)
         grad_clip: float = 0.0,                          # Element-wise gradient clip before optimizer step (0 = disabled)
         sanitize_grads: bool = False,                    # Replace NaN/Inf grads with finite values before step
@@ -62,8 +61,15 @@ class OTTTTrainer(BaseTrainer):
         # trace_decay = beta, since beta = 1 - 1/tau by definition.
         # Falls back to 0.5 (tau=2.0) if the network doesn't expose beta.
         self.trace_decay = float(getattr(self.network, "beta", 0.5))
-        self.online_updates = bool(online_updates)
+        if online_updates is not None and update_schedule is None:
+            update_schedule = "step" if online_updates else "batch"
         self._init_schedule(update_schedule)
+        if online_updates is not None and bool(online_updates) != (self.update_schedule == "step"):
+            raise ValueError(
+                f"OTTTTrainer: online_updates={online_updates} contradicts update_schedule="
+                f"{self.update_schedule!r} (online updates mean step)."
+            )
+        self.online_updates = self.update_schedule == "step"  # the flag the update code reads
         self.loss_lambda = float(loss_lambda)
         self.grad_clip = float(grad_clip)
         if self.grad_clip < 0.0:

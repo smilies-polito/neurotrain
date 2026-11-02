@@ -14,13 +14,16 @@ class OSTLTrainer(BaseTrainer):
     """
     Online Spatio-Temporal Learning (OSTL) — Bohnstingl et al. (2023).
 
+    Update schedule (FW8): ``update_schedule`` is ``batch`` by default (Algorithm 1, deferred
+    branch: gradients accumulated over the full sequence, one update at the end; equivalent to
+    RTRL with deferred updates, gradient-equivalent to BPTT for single-layer SNNs) or ``step``
+    (online branch: weights updated at every timestep).
+
     Optional variations (all off by default):
 
-    deferred (bool):
-        False → online updates: weights are updated at every timestep (Algorithm 1, online branch).
-        True  → deferred updates: gradients are accumulated over the full sequence and applied
-                once at the end (Algorithm 1, deferred branch). Equivalent to RTRL with deferred
-                updates; gradient-equivalent to BPTT for single-layer SNNs.
+    deferred (bool | None):
+        Legacy spelling of the schedule: True = ``batch``, False = ``step``. Left None it follows
+        ``update_schedule``; set together with a contradicting ``update_schedule`` it is an error.
 
     feedback_alignment (bool):
         False → standard OSTL: the learning signal is backpropagated through the forward weights
@@ -38,10 +41,7 @@ class OSTLTrainer(BaseTrainer):
                 Only affects recurrent (RLeaky) layers; FF layers are unchanged.
     """
 
-    @property
-    def SCHEDULES(self) -> tuple[str, ...]:
-        # The schedule is set by the `deferred` flag: steps per time step or one per batch.
-        return ("step",) if not self.deferred else ("batch",)
+    SCHEDULES = ("batch", "step")
 
     def __init__(
         self,
@@ -53,7 +53,7 @@ class OSTLTrainer(BaseTrainer):
         grad_clip: float = 0.0,
         use_optimizer: bool = False,
         optimizer: Optional[torch.optim.Optimizer] = None,
-        deferred: bool = False,
+        deferred: bool | None = None,
         feedback_alignment: bool = False,
         ostl_complete: bool = False,
     ):
@@ -70,8 +70,15 @@ class OSTLTrainer(BaseTrainer):
         self.batch_size = int(batch_size)
         self.grad_clip = float(grad_clip)
         self.use_optimizer = bool(use_optimizer)
-        self.deferred = bool(deferred)
+        if deferred is not None and update_schedule is None:
+            update_schedule = "batch" if deferred else "step"
         self._init_schedule(update_schedule)
+        if deferred is not None and bool(deferred) != (self.update_schedule == "batch"):
+            raise ValueError(
+                f"OSTLTrainer: deferred={deferred} contradicts update_schedule="
+                f"{self.update_schedule!r} (deferred means batch)."
+            )
+        self.deferred = self.update_schedule == "batch"  # the flag the update code reads
         self.feedback_alignment = bool(feedback_alignment)
         self.ostl_complete = bool(ostl_complete)
 

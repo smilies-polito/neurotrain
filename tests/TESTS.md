@@ -110,7 +110,7 @@ Expected:
 - `PASS old metrics.json without the new fields: loads, new fields empty`
 
 ### test_report_update_schedule.py  (`make test-update-schedule`)
-FW8a. Every trainer takes `update_schedule` (`batch` or `step`) through the shared contract and counts its optimizer steps in `update_count` (one count = one weight update of the whole network, per time step or per batch); the training loop writes `update_count` and `update_schedule` into `metrics.json`. Unknown values fail at config-check time; a schedule a trainer cannot do fails with its name and the schedule, at config check where the trainer's class says so and at construction otherwise (OSTL, OTTT: the schedule follows their `deferred` / `online_updates` flag). Left unset, the setting means `batch` when the trainer can do it, else the trainer's one schedule (a warning is logged) until ticket 04 gives the per-step trainers `batch`. Runs BPTT for 2 epochs on the synthetic loader, then one batch (T=5) through every registered trainer; expected step counts are written down from the algorithms.
+FW8a. Every trainer takes `update_schedule` (`batch` or `step`) through the shared contract and counts its optimizer steps in `update_count` (one count = one weight update of the whole network, per time step or per batch); the training loop writes `update_count` and `update_schedule` into `metrics.json`. Unknown values fail at config-check time; a schedule a trainer cannot do fails with its name and the schedule, at config check where the trainer's class says so and at construction otherwise (OSTL, OTTT: `deferred` / `online_updates` are legacy spellings of the schedule; a contradiction fails at construction). Left unset, the setting means `batch` (FW8b gave every per-step trainer `batch`; see `make test-per-batch-default`). Runs BPTT for 2 epochs on the synthetic loader, then one batch (T=5) through every registered trainer; expected step counts are written down from the algorithms.
 Expected:
 - `PASS BPTT, 2 epochs of N batches: update count = 2N, schedule batch`
 - `PASS every trainer in the registry, schedule: nonsense: config error`
@@ -118,4 +118,12 @@ Expected:
 - `PASS count in metrics.json: equals the trainer's count`
 - `PASS one batch through each trainer: steps as written down from the algorithms`
 - `PASS OSTL deferred / OTTT without online updates: schedule batch, 1 step per batch, step refused`
-- `PASS default schedule: batch trainers report batch, per-step trainers report step`
+- `PASS default schedule: every trainer reports batch`
+
+### test_report_per_batch_default.py  (`make test-per-batch-default`)
+FW8b. Every trainer left on the default schedule takes one optimizer step per batch (`update_schedule: batch`); `update_schedule: step` keeps the old per-time-step rule where the trainer has one. Under `batch` the gradient estimate is accumulated over the whole sequence (eligibilities still computed forward in time) and one step follows. One row per trainer, run through `experiment._train_and_evaluate` on the synthetic loader (2 epochs of N=3 batches, T=5) and read back from `metrics.json`: default, `batch` and (per-step trainers) `step` on the same seed. STSF, ES-D-RTRL and OSTTP already step once per batch and only have their count confirmed. Rows: eprop, etlp, ostl, ottt, tp, ell, decolle (per-step before FW8b) and stsf, esd_rtrl, osttp (already per batch). ETLP runs with the default `update_rate_hz` (teaching probability 1), so its counts are deterministic.
+Expected (one set of lines per trainer, `<t>` = trainer name):
+- `PASS <t>: default schedule, 2 epochs of N batches: update count = 2N`
+- `PASS <t>: schedule step: update count > 2N` (per-step trainers)
+- `PASS <t>: batch vs step on the same seed: both complete, weights change` (per-step trainers)
+- `PASS <t>: already one step per batch: explicit batch gives the same count` (STSF, ES-D-RTRL, OSTTP)

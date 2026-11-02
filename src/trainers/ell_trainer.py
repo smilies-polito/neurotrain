@@ -173,7 +173,7 @@ class ELLTrainer(BaseTrainer):
             of every modeling choice in the article. :contentReference[oaicite:2]{index=2}
     """
 
-    SCHEDULES = ("step",)
+    SCHEDULES = ("batch", "step")
 
     def __init__(
         self,
@@ -370,6 +370,10 @@ class ELLTrainer(BaseTrainer):
         spk_sum = torch.zeros(batch_size, n_classes, device=device)
         total_loss = 0.0
 
+        if self.update_schedule == "batch":
+            for opt in self.optimizers:
+                opt.zero_grad()
+
         # ── Main loop: Algorithm 1, lines 2–6 ──
         for t in range(num_timesteps):
 
@@ -450,11 +454,16 @@ class ELLTrainer(BaseTrainer):
             # backward passes (reverse order) for PyTorch graph lifetime.
             # Mathematically identical.
             n_losses = len(losses)
+            # `step`: zero, backward and step at every time step. `batch`: the gradients keep
+            # summing in .grad over the sequence and every optimizer steps once after the loop.
             for idx in reversed(range(n_losses)):
-                self.optimizers[idx].zero_grad()
+                if self.update_schedule == "step":
+                    self.optimizers[idx].zero_grad()
                 losses[idx].backward(retain_graph=(idx > 0))
-                self.optimizers[idx].step()
-            self._count_update()  # one count per time step, however many layer optimizers stepped
+                if self.update_schedule == "step":
+                    self.optimizers[idx].step()
+            if self.update_schedule == "step":
+                self._count_update()  # one count per time step, however many layer optimizers stepped
 
             # ── Readout: accumulate OUTPUT LAYER spikes ──
             # Sec. III-B: "the neuron that generates the highest spike count"
@@ -462,6 +471,11 @@ class ELLTrainer(BaseTrainer):
             # generate output ones for a decision"
             # → we read from the output layer, NOT from aux classifiers.
             spk_sum += layer_spikes[-1].detach()
+
+        if self.update_schedule == "batch":
+            for opt in self.optimizers:
+                opt.step()
+            self._count_update()  # one count per batch, however many layer optimizers stepped
 
         # ── End of Algorithm 1 ──
 

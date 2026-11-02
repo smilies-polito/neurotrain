@@ -108,7 +108,7 @@ class TPTrainer(BaseTrainer):
                                   Used to infer the S projection matrix size.
     """
 
-    SCHEDULES = ("step",)
+    SCHEDULES = ("batch", "step")
 
     def __init__(
         self,
@@ -789,10 +789,13 @@ class TPTrainer(BaseTrainer):
                 self.output_layer.weight.grad += grad_out
 
             # --- Alg 1 line 28: W^{t+1} = W^t - η·ΔW ---
-            if self.optimizer:
-                self.optimizer.step()
-                self.optimizer.zero_grad()
-            self._count_update()
+            # `step`: every time step. `batch`: the .grad above keeps summing over the
+            # sequence and one step follows the loop (FW8b).
+            if self.update_schedule == "step":
+                self._apply_step()
+
+        if self.update_schedule == "batch":
+            self._apply_step()
 
         # ==================================================================
         # End of time loop — compute final loss/pred for logging
@@ -802,6 +805,13 @@ class TPTrainer(BaseTrainer):
             pred = mem_out.argmax(dim=1)
 
         return final_loss, pred
+
+    def _apply_step(self) -> None:
+        """One optimizer step of the whole network on the gradients accumulated so far."""
+        if self.optimizer:
+            self.optimizer.step()
+            self.optimizer.zero_grad()
+        self._count_update()
 
     def reset(self):
         """Reset network state (snntorch hidden state) between sequences."""
