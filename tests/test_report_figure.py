@@ -108,3 +108,33 @@ def test_figure_report(tmp_path):
             "no README or summary file present: still works": bare and png_ok,
         },
     )
+
+
+def test_old_records_without_seed_are_not_duplicates(tmp_path, caplog):
+    """Records with no seed (D8) are all kept and averaged; only equal non-None seeds clash."""
+    import logging
+
+    import results_figure as rf
+
+    _run(tmp_path, "o1", "bptt", "fc_snn", "mnist", 0.90)
+    _run(tmp_path, "o2", "bptt", "fc_snn", "mnist", 0.80)
+    with caplog.at_level(logging.WARNING):
+        (cell,) = rf.build_cells(rf.load_runs(tmp_path))
+    assert cell.n == 2 and abs(cell.mean - 0.85) < 1e-9
+    assert any("seed" in r.message.lower() and "unknown" in r.message.lower() for r in caplog.records)
+    assert "seeds unknown" in rf.make_tables([cell])
+
+
+def test_dataset_without_class_count_skips_chance_flag(tmp_path, caplog):
+    """A dataset missing from NUM_CLASSES must not kill the figure."""
+    import logging
+
+    import results_figure as rf
+
+    _run(tmp_path / "in", "r", "bptt", "fc_snn", "no_such_dataset", 0.5)
+    with caplog.at_level(logging.WARNING):
+        (cell,) = rf.build_cells(rf.load_runs(tmp_path / "in"))
+    assert cell.at_chance is False
+    assert any("no_such_dataset" in r.message for r in caplog.records)
+    rf.main([str(tmp_path / "in"), "--output", str(tmp_path / "out")])
+    assert (tmp_path / "out" / "fig4_heatmap.png").exists()

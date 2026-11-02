@@ -196,7 +196,7 @@ experiments/<campaign>/
 python3 src/results_figure.py experiments/my_bench/
 ```
 
-This produces a Markdown results table and an accuracy heatmap from `summary.csv`.
+This produces a Markdown results table and an accuracy heatmap from each run's `metrics.json` (not from `summary.csv`), via `src/results_figure.py`.
 
 ---
 
