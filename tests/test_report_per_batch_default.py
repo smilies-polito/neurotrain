@@ -26,7 +26,7 @@ T = 5
 TWO_N = EPOCHS * N_BATCHES
 
 # Trainers that stepped per time step before FW8b; the others already step once per batch.
-PER_STEP = ("eprop",)  # grows one trainer per FW8b commit
+PER_STEP = ("eprop", "ostl")  # grows one trainer per FW8b commit
 ALREADY_PER_BATCH = ("stsf", "esd_rtrl", "osttp")
 
 
