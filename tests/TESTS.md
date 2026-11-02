@@ -1,0 +1,32 @@
+# Tests index
+
+Run everything with `make test`, one report with `make test-<name>`. The command that enters the
+environment is the `RUN` variable in the `Makefile` (default `.venv/bin/`; `RUN=` inside an
+already-active env; the container command on HPC). All tests are CPU-only and need no download.
+
+## How to read a report
+
+A report follows one sample through one component, in coloured panels, in this order:
+**asked** (the command and its inputs, yellow) -> **in / through / out** (what came out at each
+step, cyan) -> **numbers** (counts) -> **checks** (green `PASS` or red `FAIL`, one line per Expect
+line). Any `FAIL` fails the test. Under `make test`, a line `tests ━━━ n/total · ~N s left` follows
+each test; the time left comes from the previous run, so the first run shows a count only.
+
+## Shared helpers (tests/)
+
+- `show.py`: `seed`, `show`, `sparkline`, `layer_table` (report helper from the `human-check` skill).
+- `progress.py`: `track(iterable, label, total=None, console=None)`, a bar with `done/total · ~N s left`.
+- `helpers.py`: `write_yaml`, `build_campaign`, `synthetic_loader`, `FakeTrial`.
+- `conftest.py`: fixtures `tmp_campaign`, `synthetic_dataset`, `fake_trial`, and the suite bar.
+
+## Entries
+
+### test_report_scaffold.py  (`make test-scaffold`)
+Checks the shared helpers themselves: synthetic loader, fake trial, YAML-to-campaign, progress bar.
+Expected:
+- `PASS asked panel shows the command that was run`
+- `PASS synthetic loader, one batch: shape [time, batch, features], CPU, no download`
+- `PASS fake trial, prune mode: raises TrialPruned when asked`
+- `PASS fake trial, raise mode: raises when asked`
+- `PASS campaign built from a temp YAML`
+- `PASS progress bar over 20 dummy steps: reaches 20/20 and shows a time-left number`
