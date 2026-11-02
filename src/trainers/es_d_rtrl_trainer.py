@@ -58,7 +58,6 @@ class ESDRTRLTrainer(BaseTrainer):
         optimizer=None,
         detach_state_each_step: bool = True,
         debug_unused_learning_signals: bool = False,
-        **kwargs,
     ):
         super().__init__()
         self.network = network

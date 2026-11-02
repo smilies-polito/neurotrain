@@ -46,3 +46,12 @@ Expected:
 - `PASS same, trial pruned after epoch 1: after = 0, TrialPruned still reaches Optuna`
 - `PASS same, trial that raises: after = 0, the original exception still propagates`
 - `PASS three trials in a row: list length never grows between trials`
+### test_report_strict_constructors.py  (`make test-strict-constructors`)
+FW2a. Every registered trainer, network (incl. `vgg9`) and loader refuses an argument it doesn't have
+(`TypeError` naming it) instead of dropping it, and no signature takes `**kwargs`. Every trainer builds
+from the shared contract alone: `network`, `lr`, `batch_size`.
+Expected:
+- `PASS each trainer, built with an extra key 'not_a_key': TypeError naming the key`
+- `PASS each network (incl. vgg9), built with an extra key: TypeError naming the key`
+- `PASS signatures of every registered trainer, network, loader: none accepts **kwargs`
+- `PASS each trainer, built with network / lr / batch_size only: builds`

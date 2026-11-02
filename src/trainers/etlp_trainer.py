@@ -68,10 +68,8 @@ class ETLPTrainer(BaseTrainer):
         use_optimizer: bool = False,
         optimizer: Optional[torch.optim.Optimizer] = None,
         grad_clip: float = 0.0,
-        **kwargs,
     ) -> None:
         super().__init__()
-        del kwargs
 
         if getattr(network, "out_integrator", False):
             raise ValueError(

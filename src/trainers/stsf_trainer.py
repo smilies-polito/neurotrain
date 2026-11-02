@@ -60,7 +60,6 @@ class STSFTrainer(BaseTrainer):
         batch_size: int,
         use_optimizer: bool = False,
         optimizer: Optional[torch.optim.Optimizer] = None,
-        **kwargs,          # absorbs unknown args from the benchmark runner (e.g. quant=False)
     ):
         super().__init__()
 

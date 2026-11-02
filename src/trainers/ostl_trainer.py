@@ -49,10 +49,8 @@ class OSTLTrainer(BaseTrainer):
         deferred: bool = False,
         feedback_alignment: bool = False,
         ostl_complete: bool = False,
-        **kwargs,
     ):
         super().__init__()
-        del kwargs
 
         if getattr(network, "out_integrator", False):
             raise ValueError(

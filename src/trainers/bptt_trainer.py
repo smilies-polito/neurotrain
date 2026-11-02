@@ -42,7 +42,6 @@ class BPTTTrainer(BaseTrainer):
         use_optimizer: bool = True,
         optimizer=None,
         grad_clip: float | None = None,
-        **kwargs,
     ):
         """
         Initialize BPTT trainer.
@@ -57,7 +56,6 @@ class BPTTTrainer(BaseTrainer):
             optimizer: Pre-configured optimizer (if None, creates Adam)
             grad_clip: Max gradient norm for clipping (None disables clipping).
                        Standard values: 1.0 (aggressive) to 5.0 (conservative).
-            **kwargs: Additional arguments (ignored)
         """
         super().__init__()
         self.network = network

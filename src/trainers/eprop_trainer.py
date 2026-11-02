@@ -150,7 +150,6 @@ class EpropTrainer(BaseTrainer):
         update_last: bool = False,
         update_every: int = 1,
         seq_batch_size: int = 1,
-        **kwargs,
     ):
         """
         Initialize e-prop trainer.

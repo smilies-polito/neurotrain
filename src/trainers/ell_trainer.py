@@ -178,7 +178,6 @@ class ELLTrainer(BaseTrainer):
         network: nn.Module,
         lr: float = 5e-4,
         batch_size: int = 100,
-        **kwargs,
     ):
         """
             Args:

@@ -121,7 +121,6 @@ class TPTrainer(BaseTrainer):
         use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
         input_shape: Optional[Tuple] = None,
-        **kwargs,
     ):
         super().__init__()
 

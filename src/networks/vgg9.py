@@ -332,10 +332,21 @@ def vgg9(
     head_type: str,
     pool_after_blocks: Optional[Sequence[int]] = None,
     use_tp_pool: bool = False,
-    **kwargs,
+    channels: Sequence[int] = (64, 128, 256, 256, 512, 512, 512, 512),
+    conv_gain: float = 1.0,
+    scale_after_lif: float = 0.0,
+    beta: float = 0.5,
+    threshold: float = 1.0,
+    reset_mechanism: str = "subtract",
+    surrogate_kind: str = "atan",
+    surrogate_scale: float = 1.0,
+    surrogate_slope: float = 4.0,
+    li_head_spatial: int = 2,
+    li_head_leak: float = 1.0,
+    verbose: bool = False,
 ) -> VGG9:
     """
-    Unified VGG-9 factory.
+    Unified VGG-9 factory. Unknown keyword arguments raise a TypeError.
 
     Args:
         in_channels:       Number of input channels (e.g. 3 for RGB, 2 for DVS).
@@ -346,10 +357,9 @@ def vgg9(
                            (OTTT topology). Ignored when use_tp_pool=True.
         use_tp_pool:       If True, use the TP fixed pool spec (MaxPool after
                            {2,4,6}, AdaptiveAvgPool(2,2) after 8).
-        **kwargs:          Passed through to VGG9Config (beta, threshold,
-                           conv_gain, scale_after_lif, surrogate_kind,
-                           surrogate_slope, surrogate_scale, li_head_spatial,
-                           li_head_leak, channels, verbose).
+        channels, conv_gain, scale_after_lif, beta, threshold, reset_mechanism,
+        surrogate_kind, surrogate_scale, surrogate_slope, li_head_spatial,
+        li_head_leak, verbose: see VGG9Config.
     """
     if use_tp_pool:
         pool_spec = _tp_pool_spec()
@@ -360,121 +370,18 @@ def vgg9(
         in_channels=int(in_channels),
         num_classes=int(num_classes),
         input_shape=tuple(input_shape),
-        channels=kwargs.pop("channels", (64, 128, 256, 256, 512, 512, 512, 512)),
+        channels=channels,
         pool_spec=pool_spec,
-        conv_gain=float(kwargs.pop("conv_gain", 1.0)),
-        scale_after_lif=float(kwargs.pop("scale_after_lif", 0.0)),
-        beta=float(kwargs.pop("beta", 0.5)),
-        threshold=float(kwargs.pop("threshold", 1.0)),
-        reset_mechanism=str(kwargs.pop("reset_mechanism", "subtract")),
-        surrogate_kind=str(kwargs.pop("surrogate_kind", "atan")),
-        surrogate_scale=float(kwargs.pop("surrogate_scale", 1.0)),
-        surrogate_slope=float(kwargs.pop("surrogate_slope", 4.0)),
+        conv_gain=float(conv_gain),
+        scale_after_lif=float(scale_after_lif),
+        beta=float(beta),
+        threshold=float(threshold),
+        reset_mechanism=str(reset_mechanism),
+        surrogate_kind=str(surrogate_kind),
+        surrogate_scale=float(surrogate_scale),
+        surrogate_slope=float(surrogate_slope),
         head_type=str(head_type),
-        li_head_spatial=int(kwargs.pop("li_head_spatial", 2)),
-        li_head_leak=float(kwargs.pop("li_head_leak", 1.0)),
+        li_head_spatial=int(li_head_spatial),
+        li_head_leak=float(li_head_leak),
     )
-    return VGG9(cfg, verbose=bool(kwargs.pop("verbose", False)))
-
-
-# ---------------------------------------------------------------------------
-# Legacy preset factories — kept for existing tests (bptt_*, legacy test files)
-# ---------------------------------------------------------------------------
-
-def vgg9_cifar10(in_channels: int = 3, num_classes: int = 10, **kwargs) -> VGG9:
-    """TP-style VGG-9 for CIFAR-10 (3×32×32, 10 classes)."""
-    cfg = VGG9Config(
-        in_channels=in_channels, num_classes=num_classes,
-        input_shape=(in_channels, 32, 32),
-        channels=(64, 128, 256, 256, 512, 512, 512, 512),
-        pool_spec=_tp_pool_spec(),
-        conv_gain=1.8,
-        beta=kwargs.pop("beta", 0.53),
-        threshold=kwargs.pop("threshold", 1.0),
-        surrogate_kind="atan", surrogate_scale=1.0,
-        head_type=_HEAD_LI,
-    )
-    return VGG9(cfg, verbose=kwargs.pop("verbose", False))
-
-
-def vgg9_svhn(in_channels: int = 3, num_classes: int = 10, **kwargs) -> VGG9:
-    """TP-style VGG-9 for SVHN (3×32×32, 10 classes)."""
-    cfg = VGG9Config(
-        in_channels=in_channels, num_classes=num_classes,
-        input_shape=(in_channels, 32, 32),
-        channels=(64, 128, 256, 256, 512, 512, 512, 512),
-        pool_spec=_tp_pool_spec(),
-        conv_gain=1.8,
-        beta=kwargs.pop("beta", 0.53),
-        threshold=kwargs.pop("threshold", 1.0),
-        surrogate_kind="atan", surrogate_scale=1.0,
-        head_type=_HEAD_LI,
-    )
-    return VGG9(cfg, verbose=kwargs.pop("verbose", False))
-
-
-def vgg9_dvsgest(in_channels: int = 2, num_classes: int = 11, **kwargs) -> VGG9:
-    """TP-style VGG-9 for DVSGesture (2×128×128, 11 classes)."""
-    cfg = VGG9Config(
-        in_channels=in_channels, num_classes=num_classes,
-        input_shape=(in_channels, 128, 128),
-        channels=(64, 128, 256, 256, 512, 512, 512, 512),
-        pool_spec=_tp_pool_spec(),
-        conv_gain=1.8,
-        beta=kwargs.pop("beta", 0.53),
-        threshold=kwargs.pop("threshold", 1.0),
-        surrogate_kind="atan", surrogate_scale=1.0,
-        head_type=_HEAD_LI,
-    )
-    return VGG9(cfg, verbose=kwargs.pop("verbose", False))
-
-
-def vgg9_ottt_dvsgest(in_channels: int = 2, num_classes: int = 11, **kwargs) -> VGG9:
-    """OTTT-style VGG-9 for DVSGesture (2×128×128, 11 classes). Pool after {2,4,6}."""
-    cfg = VGG9Config(
-        in_channels=in_channels, num_classes=num_classes,
-        input_shape=(in_channels, 128, 128),
-        channels=(64, 128, 256, 256, 512, 512, 512, 512),
-        pool_spec=_ottt_pool_spec(pool_after_blocks=(2, 4, 6)),
-        conv_gain=kwargs.pop("conv_gain", 1.0),
-        scale_after_lif=2.74,
-        beta=kwargs.pop("beta", 0.5),
-        threshold=kwargs.pop("threshold", 1.0),
-        surrogate_kind="sigmoid", surrogate_slope=4.0,
-        head_type=_HEAD_GLOBAL_LINEAR,
-    )
-    return VGG9(cfg, verbose=kwargs.pop("verbose", False))
-
-
-def vgg9_ottt_cifar10(in_channels: int = 3, num_classes: int = 10, **kwargs) -> VGG9:
-    """OTTT-style VGG-9 for CIFAR-10 (3×32×32, 10 classes). Pool after {2,4}."""
-    cfg = VGG9Config(
-        in_channels=in_channels, num_classes=num_classes,
-        input_shape=(in_channels, 32, 32),
-        channels=(64, 128, 256, 256, 512, 512, 512, 512),
-        pool_spec=_ottt_pool_spec(pool_after_blocks=(2, 4)),
-        conv_gain=kwargs.pop("conv_gain", 1.0),
-        scale_after_lif=2.74,
-        beta=kwargs.pop("beta", 0.5),
-        threshold=kwargs.pop("threshold", 1.0),
-        surrogate_kind="sigmoid", surrogate_slope=4.0,
-        head_type=_HEAD_GLOBAL_LINEAR,
-    )
-    return VGG9(cfg, verbose=kwargs.pop("verbose", False))
-
-
-def vgg9_ottt_fashionmnist(in_channels: int = 1, num_classes: int = 10, **kwargs) -> VGG9:
-    """OTTT-style VGG-9 for Fashion-MNIST (1×28×28). Lighter channels, pool after {1,3}."""
-    cfg = VGG9Config(
-        in_channels=in_channels, num_classes=num_classes,
-        input_shape=(in_channels, 28, 28),
-        channels=(32, 64, 128, 128, 256, 256, 256, 256),
-        pool_spec=_ottt_pool_spec(pool_after_blocks=(1, 3)),
-        conv_gain=kwargs.pop("conv_gain", 1.0),
-        scale_after_lif=2.74,
-        beta=kwargs.pop("beta", 0.5),
-        threshold=kwargs.pop("threshold", 1.0),
-        surrogate_kind="sigmoid", surrogate_slope=4.0,
-        head_type=_HEAD_GLOBAL_LINEAR,
-    )
-    return VGG9(cfg, verbose=kwargs.pop("verbose", False))
+    return VGG9(cfg, verbose=bool(verbose))

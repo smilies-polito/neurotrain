@@ -62,10 +62,8 @@ class OSTTPTrainer(BaseTrainer):
         grad_clip: float = 0.0,
         use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
-        **kwargs,
     ):
         super().__init__()
-        del kwargs
 
         assert pseudo in ("tanh", "fast_sigmoid"), f"Unknown pseudo: {pseudo!r}"
         assert output_loss in ("mse", "ce"), f"Unknown output_loss: {output_loss!r}"
