@@ -143,3 +143,12 @@ Expected:
 - `PASS each setting changed in turn (split, T, binning, resolution, denoise, version): a different location each time`
 - `PASS old T-only location present on disk: not read (new folder built, planted frames not served)`
 - `PASS cache on vs cache off, same sample: identical frames (first build and re-read), all four loaders`
+
+### test_report_fmnist_rate.py  (`make test-fmnist-rate`)
+DS1. F-MNIST rate coding runs on the raw pixel values in [0, 1], like MNIST: no Normalize before the rate encoder (report M7). Seam: `FashionMNISTLoader` and `MNISTLoader` with the torchvision dataset replaced by 11 synthetic constant grey images (values 0, 0.1, ..., 1.0), T = 2000. Direct coding keeps Normalize.
+Expected:
+- `PASS spike rate per pixel value 0, 0.1, ..., 1.0: rises with the value`
+- `PASS value 0 never spikes, value 1 always does`
+- `PASS values in between are neither 0 nor 1`
+- `PASS direct coding, same image: still normalised, unchanged`
+- `PASS MNIST and F-MNIST rate paths, same image: same transform chain`
