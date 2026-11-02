@@ -25,6 +25,7 @@ From: ubuntu:22.04
     pip3 install --no-cache-dir scipy==1.11.4
     pip3 install --no-cache-dir pandas==2.2.3
     pip3 install --no-cache-dir snntorch==0.9.4
+    pip3 install --no-cache-dir tonic==1.6.0
     pip3 install --no-cache-dir neurobench==2.1.0
     pip3 install --no-cache-dir matplotlib
     pip3 install --no-cache-dir torchvision

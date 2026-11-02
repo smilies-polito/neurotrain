@@ -5,8 +5,8 @@ torchvision>=0.15.0
 numpy>=1.24.0
 
 # Spiking Neural Networks
-snntorch>=0.7.0
-tonic>=1.0.0  # For neuromorphic datasets (DVSGesture, etc.)
+snntorch==0.9.4
+tonic==1.6.0  # For neuromorphic datasets (DVSGesture, etc.)
 neurobench>=2.3.0  # Standardized SNN evaluation metrics
 
 # Data loading and preprocessing

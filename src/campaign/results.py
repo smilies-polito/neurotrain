@@ -16,6 +16,7 @@ Campaign-level output (written by run_exp_campaign.py):
 
 import csv
 import json
+import importlib.metadata as importlib_metadata
 from dataclasses import asdict
 from pathlib import Path
 
@@ -33,8 +34,14 @@ def experiment_dir(campaign_dir: Path, exp_name: str) -> Path:
 
 def save_experiment_config(exp_dir: Path, spec: ExperimentSpec) -> None:
     """Write the resolved ExperimentSpec as config.yaml in --custom compatible format."""
+    cfg = asdict(spec)
+    # Record the library versions this run used (FW12), next to the other runtime settings.
+    cfg["runtime"] = {
+        **cfg["runtime"],
+        **{f"{p}_version": importlib_metadata.version(p) for p in ("snntorch", "tonic")},
+    }
     with open(exp_dir / "config.yaml", "w") as f:
-        yaml.dump({spec.name: asdict(spec)}, f, default_flow_style=False, sort_keys=False)
+        yaml.dump({spec.name: cfg}, f, default_flow_style=False, sort_keys=False)
 
 
 def save_experiment_metrics(exp_dir: Path, metrics: dict) -> None:

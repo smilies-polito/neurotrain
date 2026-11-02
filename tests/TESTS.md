@@ -30,3 +30,12 @@ Expected:
 - `PASS fake trial, raise mode: raises when asked`
 - `PASS campaign built from a temp YAML`
 - `PASS progress bar over 20 dummy steps: reaches 20/20 and shows a time-left number`
+
+### test_report_pinned_versions.py  (`make test-pinned-versions`)
+FW12. Checks that snntorch and tonic are pinned to one exact version each, identically in
+`requirements.txt`, `pyproject.toml` and the container `.def`; that the installed versions match;
+and that a saved run config (`config.yaml`, under `runtime`) records both versions.
+Expected:
+- `PASS snntorch and tonic in requirements / pyproject / container: one exact version each, the same in all three files`
+- `PASS installed versions match the pins`
+- `PASS a saved run config contains the snntorch and tonic versions`
