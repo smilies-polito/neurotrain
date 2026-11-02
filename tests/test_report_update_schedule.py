@@ -28,7 +28,7 @@ T = 5
 # (not read back from the trainers). None = stochastic (ETLP updates on random teaching events).
 EXPECTED_PER_BATCH = {
     "bptt": 1, "stsf": 1, "esd_rtrl": 1, "osttp": 1,
-    "ostl": 1, "ottt": 1, "eprop": 1, "tp": 1, "ell": 1, "decolle": T,
+    "ostl": 1, "ottt": 1, "eprop": 1, "tp": 1, "ell": 1, "decolle": 1,
     "etlp": None,
 }
 PER_STEP = {k for k, v in EXPECTED_PER_BATCH.items() if v != 1}
