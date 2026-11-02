@@ -16,7 +16,6 @@ from trainers.ottt_trainer import OTTTTrainer
 from trainers.eprop_trainer import EpropTrainer
 from trainers.es_d_rtrl_trainer import ESDRTRLTrainer
 from trainers.etlp_trainer import ETLPTrainer
-from trainers.ell_trainer import ELLTrainer
 from trainers.tp_trainer import TPTrainer
 from trainers.decolle_trainer import DECOLLETrainer
 
@@ -29,7 +28,6 @@ TRAINER_REGISTRY: dict[str, type] = {
     "eprop":    EpropTrainer,
     "esd_rtrl": ESDRTRLTrainer,
     "etlp":     ETLPTrainer,
-    "ell":      ELLTrainer,
     "tp":       TPTrainer,
     "decolle":  DECOLLETrainer,
 }

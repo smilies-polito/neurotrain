@@ -39,7 +39,7 @@ TRAINER_DISPLAY = {
     "bptt": "BPTT", "ostl": "OSTL", "osttp": "OSTTP", "eprop": "E-prop",
     "esd_rtrl": "ESD-RTRL", "es_d_rtrl": "ESD-RTRL", "etlp": "ETLP", "stsf": "STSF", "drtp": "DRTP",
     "ottt": "OTTT", "otpe": "OTPE", "decolle": "DECOLLE", "stop": "STOP",
-    "tp": "TP", "ell": "ELL", "fell": "FELL", "bell": "BELL", "stllr": "STLLR",
+    "tp": "TP", "stllr": "STLLR",
 }
 MODEL_DISPLAY = {
     "fc_snn": "FC-SNN", "conv_snn": "Conv-SNN", "r_snn": "R-SNN", "vgg9": "VGG9",
