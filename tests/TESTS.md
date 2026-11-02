@@ -93,3 +93,10 @@ Expected:
 - `PASS two runs, same seed, same cell: error naming both folders`
 - `PASS record without the new EV2 fields: loads`
 - `PASS no README or summary file present: still works`
+
+### test_report_log_optuna.py  (`make test-log-optuna`)
+EV2b. Runs two experiments in a row through the campaign runner's inline path (root logging already configured, as the runner does), then a 3-trial Optuna run through `experiment.main`, on a minimal FC network with the synthetic loader (CPU). Checks each run's own `log.txt`, that no log handler leaks between runs, and that the Optuna settings and best params are saved with the run.
+Expected:
+- `PASS run through the campaign runner: log.txt non-empty, contains the epoch lines`
+- `PASS two runs in a row in one process: second log has no lines of the first`
+- `PASS short Optuna run (3 trials): experiment folder has the Optuna settings and best params`
