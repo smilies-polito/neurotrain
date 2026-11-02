@@ -46,12 +46,15 @@ class ESDRTRLTrainer(BaseTrainer):
     - Eq. (8): eps_f^t = alpha * diag(D^t) ∘ eps_f^(t-1) + (1-alpha) * diag(D_f^t)
     """
 
+    SCHEDULES = ("batch",)
+
     def __init__(
         self,
         network,
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         etrace_decay: float = 0.9,
         gamma: float = 0.3,
         lr_layer_norm: tuple[float, float, float] = (1.0, 1.0, 1.0),
@@ -61,6 +64,7 @@ class ESDRTRLTrainer(BaseTrainer):
         debug_unused_learning_signals: bool = False,
     ):
         super().__init__()
+        self._init_schedule(update_schedule)
         self.network = network
         self.lr = float(lr)
         self.batch_size = int(batch_size)
@@ -562,6 +566,7 @@ class ESDRTRLTrainer(BaseTrainer):
 
         if self.optimizer is not None:
             self.optimizer.step()
+        self._count_update()
 
         with torch.no_grad():
             assert last_output_mem is not None

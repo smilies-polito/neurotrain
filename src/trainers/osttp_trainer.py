@@ -50,12 +50,15 @@ class OSTTPTrainer(BaseTrainer):
         optimizer:      Optional external optimizer (Adam is created if None).
     """
 
+    SCHEDULES = ("batch",)
+
     def __init__(
         self,
         network: nn.Module,
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed (B_l); None means 42
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         pseudo: str = "tanh",
         output_loss: str = "mse",
         feedback_scale: float = 1.0,
@@ -64,6 +67,7 @@ class OSTTPTrainer(BaseTrainer):
         optimizer: Optional[torch.optim.Optimizer] = None,
     ):
         super().__init__()
+        self._init_schedule(update_schedule)
 
         assert pseudo in ("tanh", "fast_sigmoid"), f"Unknown pseudo: {pseudo!r}"
         assert output_loss in ("mse", "ce"), f"Unknown output_loss: {output_loss!r}"
@@ -487,6 +491,7 @@ class OSTTPTrainer(BaseTrainer):
         if self.use_optimizer and self.optimizer is not None:
             self.optimizer.step()
             self.optimizer.zero_grad(set_to_none=True)
+        self._count_update()
 
         loss = total_loss / float(T)
         use_mem_pred = bool(getattr(self.network, "out_integrator", False))

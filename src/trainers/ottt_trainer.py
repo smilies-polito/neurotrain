@@ -37,12 +37,18 @@ class _ReplaceForGrad(torch.autograd.Function):
 class OTTTTrainer(BaseTrainer):
     """Online Training Through Time trainer with trace-based synapse gradients."""
 
+    @property
+    def SCHEDULES(self) -> tuple[str, ...]:
+        # The schedule is set by the `online_updates` flag: steps per time step or one per batch.
+        return ("step",) if self.online_updates else ("batch",)
+
     def __init__(
         self,
         network: nn.Module,                              # SNN to be trained with OTTT
         lr: float,                                       # Learning rate for optimizer updates
         batch_size: int,                                 # Batch size for training (used for loss scaling; not a dataloader batch size)
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         online_updates: bool = True,
         loss_lambda: float = 0.0,                        # CE/MSE interpolation weight (0 = pure CE)
         grad_clip: float = 0.0,                          # Element-wise gradient clip before optimizer step (0 = disabled)
@@ -57,6 +63,7 @@ class OTTTTrainer(BaseTrainer):
         # Falls back to 0.5 (tau=2.0) if the network doesn't expose beta.
         self.trace_decay = float(getattr(self.network, "beta", 0.5))
         self.online_updates = bool(online_updates)
+        self._init_schedule(update_schedule)
         self.loss_lambda = float(loss_lambda)
         self.grad_clip = float(grad_clip)
         if self.grad_clip < 0.0:
@@ -246,10 +253,12 @@ class OTTTTrainer(BaseTrainer):
                     if self.online_updates:
                         self._stabilize_grads()
                         self.optimizer.step()
+                        self._count_update()
 
                 if not self.online_updates:
                     self._stabilize_grads()
                     self.optimizer.step()
+                    self._count_update()
         finally:
             for handle in hooks:
                 handle.remove()

@@ -53,12 +53,15 @@ class ETLPTrainer(BaseTrainer):
         grad_clip:            If > 0, clamp each gradient entry to ±grad_clip.
     """
 
+    SCHEDULES = ("step",)
+
     def __init__(
         self,
         network: nn.Module,
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         surrogate_scale: float = 0.3,
         weight_l1: float = 0.0,
         weight_l2: float = 0.0,
@@ -71,6 +74,7 @@ class ETLPTrainer(BaseTrainer):
         grad_clip: float = 0.0,
     ) -> None:
         super().__init__()
+        self._init_schedule(update_schedule)
 
         if getattr(network, "out_integrator", False):
             raise ValueError(
@@ -355,6 +359,7 @@ class ETLPTrainer(BaseTrainer):
             if self.use_optimizer and self.optimizer is not None:
                 self.optimizer.step()
                 self.optimizer.zero_grad(set_to_none=True)
+            self._count_update()  # only teaching events reach this point (see `continue` above)
 
         loss = total_loss / float(T)
         pred = spk_sum.argmax(dim=1, keepdim=True)

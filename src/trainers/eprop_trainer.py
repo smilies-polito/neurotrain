@@ -133,12 +133,15 @@ class EpropTrainer(BaseTrainer):
         "beta":    0.07,      # adaptation strength (Eq. 8)
     }
 
+    SCHEDULES = ("step",)
+
     def __init__(
         self,
         network,
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         gamma: float = None,
         dt: float = None,
         tau_mem: float = None,
@@ -177,6 +180,7 @@ class EpropTrainer(BaseTrainer):
             update_every: Update weights every N timesteps [D3].
         """
         super().__init__()
+        self._init_schedule(update_schedule)
         self.network = network
         self.lr = lr
         self.batch_size = batch_size
@@ -537,6 +541,7 @@ class EpropTrainer(BaseTrainer):
                 self._w_in.data -= self.lr * w_in_grad_t / batch_size
                 self._w_rec.data -= self.lr * w_rec_grad_t / batch_size
                 self._w_out.data -= self.lr * w_out_grad_t / batch_size
+            self._count_update()
 
         # ── Final prediction and monitoring loss ──
         with torch.no_grad():

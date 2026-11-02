@@ -226,6 +226,9 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
             log.warning("NeuroBench evaluation failed: %s", e)
             nb_results = {"error": str(e)}
 
+    update_count = trainer.update_count        # the trainer counts its own optimizer steps (FW8)
+    update_schedule = trainer.update_schedule
+
     # Drop the heavy objects; _train_and_evaluate's cleanup step runs right after we return.
     del trainer, train_loader, test_loader, network
 
@@ -242,6 +245,8 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         "elapsed_s":      elapsed,
         "seed":           seed,
         "git_hash":       git_hash(),
+        "update_count":   update_count,
+        "update_schedule": update_schedule,
         "epochs":         epochs,
         "epoch_metrics":  epoch_metrics,
         "neurobench":     nb_results,

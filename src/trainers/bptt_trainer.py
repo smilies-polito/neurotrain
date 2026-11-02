@@ -32,12 +32,15 @@ class BPTTTrainer(BaseTrainer):
         loss_fn: snnTorch loss function
     """
 
+    SCHEDULES = ("batch",)
+
     def __init__(
         self,
         network: nn.Module,
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         loss_type: str = "ce_rate",
         quant: bool = False,
         use_optimizer: bool = True,
@@ -59,6 +62,7 @@ class BPTTTrainer(BaseTrainer):
                        Standard values: 1.0 (aggressive) to 5.0 (conservative).
         """
         super().__init__()
+        self._init_schedule(update_schedule)
         self.network = network
         self.lr = lr
         self.batch_size = batch_size
@@ -136,6 +140,7 @@ class BPTTTrainer(BaseTrainer):
             if self.grad_clip is not None:
                 nn.utils.clip_grad_norm_(self.network.parameters(), self.grad_clip)
             self.optimizer.step()
+            self._count_update()
 
         # Compute predictions (no gradients needed)
         with torch.no_grad():

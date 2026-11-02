@@ -129,6 +129,30 @@ def _check_tp_head(spec: ExperimentSpec) -> list[str]:
     ]
 
 
+def _check_update_schedule(spec: ExperimentSpec) -> list[str]:
+    """FW8: ``update_schedule`` must be a known value and one the trainer can do."""
+    from trainers import BaseTrainer, TRAINER_REGISTRY
+
+    value = _value(spec.trainer.get("update_schedule"))
+    if value is None:
+        return []
+    name = spec.trainer["name"].lower()
+    where = f"experiment '{spec.name}', trainer: key 'update_schedule'"
+    if value not in BaseTrainer.VALID_SCHEDULES:
+        return [
+            f"{where}: unknown value {value!r}. Valid values: {', '.join(BaseTrainer.VALID_SCHEDULES)}."
+        ]
+    can = TRAINER_REGISTRY[name].SCHEDULES
+    # Trainers whose schedule follows one of their own flags expose a property: the
+    # constructor checks those (still at build time).
+    if isinstance(can, tuple) and value not in can:
+        return [
+            f"{where}: trainer '{name}' cannot do update_schedule '{value}' (it can do: "
+            f"{', '.join(can)}). No silent fallback."
+        ]
+    return []
+
+
 def check_spec(spec: ExperimentSpec) -> list[str]:
     """Problems with the keys of one resolved spec. Empty when the spec is fine."""
     names = check_names(spec.name, spec.trainer.get("name"), spec.model.get("name"), spec.dataset.get("name"))
@@ -144,6 +168,7 @@ def check_spec(spec: ExperimentSpec) -> list[str]:
     return (
         problems
         + _check_tp_head(spec)
+        + _check_update_schedule(spec)
         + _unknown_keys(spec.name, "runtime", spec.runtime, RUNTIME_KEYS)
         + _unknown_keys(spec.name, "optuna", spec.optuna, OPTUNA_KEYS)
     )
