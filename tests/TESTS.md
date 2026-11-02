@@ -84,3 +84,11 @@ Expected:
 - `PASS every shipped config builds (N files checked)`
 - `PASS all default YAMLs build together (N specs)`
 - `PASS archived configs are not part of the sweep`
+
+### test_report_run_record.py  (`make test-run-record`)
+EV2a. A run's `metrics.json` is its full record. Runs the training-and-evaluation function of `experiment.py` for 2 epochs on a minimal FC network with the synthetic loader (CPU), saves and reloads the metrics. Each epoch record has `train_time_s`, `eval_time_s`, `train_peak_memory_mb`, `eval_peak_memory_mb` (training and evaluation timed and measured separately, peak memory reset between phases; null on CPU). The run has `seed`, `elapsed_s`, `git_hash` (also saved in `config.yaml` under `runtime`, next to the library versions); no `.git` gives `"unknown"`. An old file without the new fields loads with them `None`.
+Expected:
+- `PASS 2-epoch run, epoch records: each has train_time_s, eval_time_s > 0, peak_memory null on CPU`
+- `PASS run fields: seed, elapsed_s, git_hash present`
+- `PASS run without .git: git_hash = unknown, run completes`
+- `PASS old metrics.json without the new fields: loads, new fields empty`

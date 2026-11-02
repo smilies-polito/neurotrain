@@ -17,6 +17,7 @@ Campaign-level output (written by run_exp_campaign.py):
 import csv
 import json
 import importlib.metadata as importlib_metadata
+import subprocess
 from dataclasses import asdict
 from pathlib import Path
 
@@ -26,6 +27,26 @@ from campaign.experiment_spec import ExperimentSpec
 
 # Library versions recorded with every run (FW12).
 TRACKED_PACKAGES = ("snntorch", "tonic")
+
+
+# Folder whose git commit is recorded with every run (EV2a).
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# Fields added by EV2a; an older metrics.json lacks them and loads with them empty (None).
+RUN_FIELDS = ("seed", "git_hash")
+EPOCH_FIELDS = ("train_time_s", "eval_time_s", "train_peak_memory_mb", "eval_peak_memory_mb")
+
+
+def git_hash() -> str:
+    """Commit hash of ``REPO_ROOT``, or "unknown" when there is no .git or no git (HPC image)."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "HEAD"],
+            capture_output=True, text=True, timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    return out.stdout.strip() if out.returncode == 0 and out.stdout.strip() else "unknown"
 
 
 def experiment_dir(campaign_dir: Path, exp_name: str) -> Path:
@@ -42,6 +63,7 @@ def save_experiment_config(exp_dir: Path, spec: ExperimentSpec) -> None:
     cfg["runtime"] = {
         **cfg["runtime"],
         **{f"{p}_version": importlib_metadata.version(p) for p in TRACKED_PACKAGES},
+        "git_hash": git_hash(),
     }
     with open(exp_dir / "config.yaml", "w") as f:
         yaml.dump({spec.name: cfg}, f, default_flow_style=False, sort_keys=False)
@@ -54,12 +76,21 @@ def save_experiment_metrics(exp_dir: Path, metrics: dict) -> None:
 
 
 def load_experiment_metrics(exp_dir: Path) -> dict:
-    """Load metrics.json from an experiment directory. Returns {} on failure."""
+    """Load metrics.json from an experiment directory. Returns {} on failure.
+
+    A file written before EV2a loads with the new run and epoch fields set to None.
+    """
     path = exp_dir / "metrics.json"
     if not path.exists():
         return {}
     with open(path) as f:
-        return json.load(f)
+        metrics = json.load(f)
+    for k in RUN_FIELDS:
+        metrics.setdefault(k, None)
+    for rec in metrics.get("epoch_metrics", []):
+        for k in EPOCH_FIELDS:
+            rec.setdefault(k, None)
+    return metrics
 
 
 def save_campaign_summary(

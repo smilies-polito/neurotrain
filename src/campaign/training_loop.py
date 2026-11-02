@@ -5,6 +5,9 @@ Lifted from src/LearningAlgorithms.py — no logic changes, just extracted
 so experiment.py doesn't need to import the whole benchmark_runner.
 """
 
+import time
+from contextlib import contextmanager
+
 import torch
 from torch.utils.data import DataLoader
 
@@ -22,7 +25,43 @@ def _wrap(loader, desc: str, progress: bool):
     return loader
 
 
+@contextmanager
+def _measured(device: torch.device):
+    """Time one phase and measure its peak GPU memory (EV2a).
+
+    Yields a dict filled on exit with ``time_s`` and ``peak_memory_mb`` (None on CPU). The
+    peak counter is reset on entry, so each phase reports its own peak, not the run's.
+    """
+    cuda = device.type == "cuda"
+    if cuda:
+        torch.cuda.synchronize(device)
+        torch.cuda.reset_peak_memory_stats(device)
+    result: dict = {}
+    t0 = time.perf_counter()
+    try:
+        yield result
+    finally:
+        if cuda:
+            torch.cuda.synchronize(device)
+        result["time_s"] = time.perf_counter() - t0
+        result["peak_memory_mb"] = (
+            torch.cuda.max_memory_allocated(device) / 2**20 if cuda else None
+        )
+
+
 def train_one_epoch(
+    trainer: BaseTrainer,
+    train_loader: DataLoader,
+    device: torch.device,
+    progress: bool = False,
+) -> dict[str, float]:
+    """Train for one epoch (see ``_train_one_epoch``); adds ``time_s`` and ``peak_memory_mb``."""
+    with _measured(device) as measured:
+        out = _train_one_epoch(trainer, train_loader, device, progress)
+    return {**out, **measured}
+
+
+def _train_one_epoch(
     trainer: BaseTrainer,
     train_loader: DataLoader,
     device: torch.device,
@@ -66,8 +105,20 @@ def train_one_epoch(
     }
 
 
-@torch.no_grad()
 def evaluate(
+    network: torch.nn.Module,
+    test_loader: DataLoader,
+    device: torch.device,
+    progress: bool = False,
+) -> dict[str, float]:
+    """Evaluate (see ``_evaluate``); returns ``{"accuracy", "time_s", "peak_memory_mb"}``."""
+    with _measured(device) as measured:
+        accuracy = _evaluate(network, test_loader, device, progress)
+    return {"accuracy": accuracy, **measured}
+
+
+@torch.no_grad()
+def _evaluate(
     network: torch.nn.Module,
     test_loader: DataLoader,
     device: torch.device,
