@@ -9,9 +9,9 @@ import torch
 from torch.utils.data import DataLoader, Subset
 
 from tonic.datasets import CIFAR10DVS
-from tonic import transforms as tonic_transforms
 
 from datasets.event_cache import cache_location, with_cache
+from datasets.event_frames import cache_settings, frame_transform, DENOISE_US
 from datasets.rate import time_major_collate
 
 
@@ -79,6 +79,8 @@ def DVSCifar10Loader(
     data_root: str | Path | None = None,
     download: bool = True,  # kept for API consistency; tonic downloads as needed
     use_cache: bool = True,  # cache preprocessed frames alongside the dataset
+    binning: str = "n_time_bins",  # or "time_window" (fixed delta)
+    time_window: int | None = None,  # bin duration in microseconds, with binning="time_window"
 ):
     """
     Build train/test DataLoaders for DVS-CIFAR10 (CIFAR10-DVS) with binned event frames.
@@ -91,7 +93,7 @@ def DVSCifar10Loader(
       - tonic's CIFAR10DVS has no official train/test split; the split is the committed file
         SPLIT_FILE, independent of `seed` and of file order on disk. `seed` only orders training.
       - We do NOT flatten here; models that need flattened inputs should do it in forward().
-      - We clamp counts to [0, 1] (binary activity per polarity). Remove clamp_ to use counts.
+      - Frames hold raw event counts (no clipping); see datasets/event_frames.py.
       - Caching is enabled by default; set use_cache=False to disable.
     """
     if data_root is None:
@@ -99,19 +101,7 @@ def DVSCifar10Loader(
 
     sensor_size = CIFAR10DVS.sensor_size  # (128, 128, 2)
 
-    def to_torch_and_postprocess(frames: np.ndarray) -> torch.Tensor:
-        # ToFrame -> [T, 2, 128, 128] (counts per polarity)
-        x = torch.from_numpy(frames).to(torch.float32)
-        x = x.clamp_(0, 1)  # binarize activity per polarity (optional)
-        return x
-
-    transform = tonic_transforms.Compose(
-        [
-            tonic_transforms.Denoise(filter_time=10000),
-            tonic_transforms.ToFrame(sensor_size=sensor_size, n_time_bins=T),
-            to_torch_and_postprocess,
-        ]
-    )
+    transform = frame_transform(sensor_size, T, binning, time_window)
 
     # Bypass Figshare's bot protection by pointing directly to the S3 backend
     CIFAR10DVS.url = "https://ndownloader.figshare.com/files/38023437"
@@ -130,10 +120,7 @@ def DVSCifar10Loader(
         cache_location(
             Path(data_root) / "DVSCIFAR10",
             "all",
-            T=T,
-            binning="n_time_bins",
-            resolution=(sensor_size[1], sensor_size[0]),
-            denoise=10000,
+            **cache_settings(T, (sensor_size[1], sensor_size[0]), DENOISE_US, binning, time_window),
         ),
         use_cache,
     )
