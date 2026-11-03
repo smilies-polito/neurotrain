@@ -1,11 +1,8 @@
 name: SHD
 supported_net_types: [fc, rec]   # flat 700-channel sequence, no spatial dims
 T:
-  value: 100
+  value: 100   # must equal duration / bin_width; change them together
   type: null
-  min: 50
-  max: 150
-  step: 10
 pin_memory: true
 num_workers: 4
 data_root: null   # null = uses SHD_ROOT env var or ../Data/

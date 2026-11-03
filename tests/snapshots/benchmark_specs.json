@@ -571,9 +571,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -1324,9 +1321,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -2821,9 +2815,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -4452,9 +4443,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -5313,9 +5301,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -6178,9 +6163,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -7772,9 +7754,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -8645,9 +8624,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -9413,9 +9389,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -10142,9 +10115,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -10946,9 +10916,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -11771,9 +11738,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -12569,9 +12533,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -13354,9 +13315,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -14719,9 +14677,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -15575,9 +15530,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
@@ -16480,9 +16432,6 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
