@@ -1,0 +1,58 @@
+# One-epoch smoke runs for the data batch (DS1-DS6). Usage:
+#   python run_exp_campaign.py --custom config/smoke/data_static_shd.yaml --name smoke_static_shd
+
+mnist:
+  trainer:
+    name: bptt
+  model:
+    name: fc_snn
+    hidden_sizes: [256]
+  dataset:
+    name: MNIST
+    T: 25
+  runtime:
+    epochs: 1
+    device: cuda
+    seed: 42
+
+fmnist:
+  trainer:
+    name: bptt
+  model:
+    name: fc_snn
+    hidden_sizes: [256]
+  dataset:
+    name: FashionMNIST
+    T: 25
+  runtime:
+    epochs: 1
+    device: cuda
+    seed: 42
+
+nmnist:
+  trainer:
+    name: bptt
+  model:
+    name: fc_snn
+    hidden_sizes: [256]
+  dataset:
+    name: NMNIST
+    T: 20
+  runtime:
+    epochs: 1
+    device: cuda
+    seed: 42
+
+shd:
+  trainer:
+    name: bptt
+  model:
+    name: fc_snn
+    hidden_sizes: [256]
+  dataset:
+    name: SHD
+    T: 100
+  runtime:
+    epochs: 1
+    device: cuda
+    seed: 42

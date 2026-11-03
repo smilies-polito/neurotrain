@@ -1,0 +1,30 @@
+# One-epoch smoke runs for the data batch (DS1-DS6). Usage:
+#   python run_exp_campaign.py --custom config/smoke/data_dvs.yaml --name smoke_dvs
+
+dvsgesture:
+  trainer:
+    name: bptt
+  model:
+    name: fc_snn
+    hidden_sizes: [256]
+  dataset:
+    name: DVSGesture
+    T: 20
+  runtime:
+    epochs: 1
+    device: cuda
+    seed: 42
+
+dvscifar10:
+  trainer:
+    name: bptt
+  model:
+    name: fc_snn
+    hidden_sizes: [256]
+  dataset:
+    name: DVSCIFAR10
+    T: 10
+  runtime:
+    epochs: 1
+    device: cuda
+    seed: 42
