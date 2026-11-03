@@ -9,10 +9,11 @@ import torch
 from torch.utils.data import DataLoader
 
 import h5py
-from tonic import transforms as tonic_transforms, DiskCachedDataset
+from tonic import transforms as tonic_transforms
 from tonic.datasets import SHD
 from tonic.io import make_structured_array
 
+from datasets.event_cache import cache_location, with_cache
 from datasets.rate import time_major_collate
 
 
@@ -85,6 +86,8 @@ def SHDLoader(
     data_root: str | Path | None = None,
     download: bool = True,  # kept for API consistency; tonic downloads as needed
     use_cache: bool = True,  # cache preprocessed frames alongside the dataset
+    bin_width: float = 0.01,  # seconds per bin
+    duration: float = 1.0,  # seconds kept from the start of each recording
 ):
     """
     Build train/test DataLoaders for SHD with fixed-bin spike-count frames.
@@ -95,9 +98,13 @@ def SHDLoader(
 
     Notes:
       - SHD samples are native spike trains over 700 cochlear channels.
-      - Like the other event loaders in this repo, we discretize them into a fixed
-        number of bins `T` so batches stay rectangular.
-      - We clamp counts to [0, 1] to keep inputs binary per bin/channel.
+      - Frames hold raw spike counts in fixed bins of `bin_width` seconds over `duration` seconds
+        (Cramer et al., 2020: 10 ms bins, 1 s, T = 100). Bin k covers [k, k+1) * bin_width from
+        the recording start, so absolute timing is kept.
+      - Crop/pad as in the dataset paper's baseline and SpikingJelly/tonic's fixed-window framing:
+        the window starts at t = 0 (start of the recording); spikes after `duration` are dropped
+        (crop at the end) and shorter recordings get empty bins at the end (pad with silence).
+      - T must equal duration / bin_width, otherwise a ValueError is raised.
       - Caching is enabled by default; set use_cache=False to disable.
     """
     del download
@@ -105,17 +112,30 @@ def SHDLoader(
     if data_root is None:
         data_root = os.environ.get("SHD_ROOT", str(DEFAULT_DATA_ROOT))
 
+    expected_T = round(duration / bin_width)
+    if bin_width <= 0 or duration <= 0 or T != expected_T or abs(duration / bin_width - expected_T) > 1e-6:
+        raise ValueError(
+            f"SHD: T={T} does not equal duration / bin_width = {duration} s / {bin_width} s "
+            f"= {duration / bin_width:g}; set T, bin_width and duration consistently in the dataset config"
+        )
+
     sensor_size = SHD.sensor_size  # (700, 1, 1)
 
     def to_torch_and_postprocess(frames: np.ndarray) -> torch.Tensor:
         # ToFrame -> [T, 1, 700, 1] for SHD. Squeeze singleton dims to [T, 700].
         x = torch.from_numpy(frames).to(torch.float32)
-        x = x.clamp_(0, 1).squeeze(1).squeeze(-1)
+        x = x.squeeze(1).squeeze(-1)
         return x
 
     transform = tonic_transforms.Compose(
         [
-            tonic_transforms.ToFrame(sensor_size=sensor_size, n_time_bins=T),
+            # spike times are in microseconds; start_time/end_time crop to [0, duration)
+            tonic_transforms.ToFrame(
+                sensor_size=sensor_size,
+                time_window=bin_width * 1e6,
+                start_time=0,
+                end_time=duration * 1e6,
+            ),
             to_torch_and_postprocess,
         ]
     )
@@ -124,10 +144,18 @@ def SHDLoader(
     test_ds = _SHDFixed(save_to=str(Path(data_root) / "SHD"), train=False, transform=transform)
 
     # Wrap with disk cache to avoid re-processing raw events on every access.
-    if use_cache:
-        cache_path = Path(data_root) / "SHD" / "cache"
-        train_ds = DiskCachedDataset(train_ds, cache_path=str(cache_path / f"train_T{T}"))
-        test_ds = DiskCachedDataset(test_ds, cache_path=str(cache_path / f"test_T{T}"))
+    # The cache folder is named from every preprocessing setting (see datasets/event_cache.py).
+    dataset_dir = Path(data_root) / "SHD"
+    settings = dict(
+        T=T,
+        binning="time_window",
+        resolution=(sensor_size[1], sensor_size[0]),
+        denoise=None,
+        bin_width=bin_width,
+        duration=duration,
+    )
+    train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
+    test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
 
     g = None
     worker_init_fn = None

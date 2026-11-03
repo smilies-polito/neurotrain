@@ -9,8 +9,9 @@ import torch
 from torch.utils.data import DataLoader
 
 from tonic.datasets import DVSGesture
-from tonic import transforms as tonic_transforms, DiskCachedDataset
 
+from datasets.event_cache import cache_location, with_cache
+from datasets.event_frames import cache_settings, frame_transform, resolve_resolution, DENOISE_US
 from datasets.rate import time_major_collate
 
 
@@ -38,18 +39,21 @@ def DVSGestureLoader(
     data_root: str | Path | None = None,
     download: bool = True,  # kept for API consistency; tonic downloads as needed
     use_cache: bool = True,  # cache preprocessed frames alongside the dataset
+    binning: str = "n_time_bins",  # or "time_window" (fixed delta)
+    time_window: int | None = None,  # bin duration in microseconds, with binning="time_window"
+    resolution: int | list[int] | None = 32,  # frame side (int) or [H, W]; 128 = native sensor
 ):
     """
-    Build train/test DataLoaders for DVS Gesture with binned event frames (2 polarities).
+    Build train/test DataLoaders for DVS Gesture with binned event frames (2 polarities, raw event counts).
 
     Output batch shapes:
-      - data:   [T, B, 2, 128, 128]   (2 channels = ON/OFF polarities)
+      - data:   [T, B, 2, 32, 32]   (2 channels = ON/OFF polarities; `resolution` sets the size)
       - target: [B]
 
     Notes:
       - We do NOT flatten here; models that need flattened inputs should do it in forward().
       - Setting `seed` makes train shuffle and worker RNG deterministic.
-      - We clamp counts to [0,1] (binary activity per polarity). Remove clamp_ if you want counts.
+      - Frames hold raw event counts (no clipping); see datasets/event_frames.py.
       - Caching is enabled by default; set use_cache=False to disable.
     """
     if data_root is None:
@@ -57,19 +61,8 @@ def DVSGestureLoader(
 
     sensor_size = DVSGesture.sensor_size  # typically (128, 128, 2)
 
-    def to_torch_and_postprocess(frames: np.ndarray) -> torch.Tensor:
-        # ToFrame -> [T, 2, 128, 128] (counts per polarity)
-        x = torch.from_numpy(frames).to(torch.float32)
-        x = x.clamp_(0, 1)  # optional binarization
-        return x
-
-    transform = tonic_transforms.Compose(
-        [
-            tonic_transforms.Denoise(filter_time=10000),
-            tonic_transforms.ToFrame(sensor_size=sensor_size, n_time_bins=T),
-            to_torch_and_postprocess,
-        ]
-    )
+    resolution = resolve_resolution(sensor_size, resolution)
+    transform = frame_transform(sensor_size, T, binning, time_window, resolution=resolution)
 
     # --- ADDED WAF BYPASS ---
     # Figshare's bot protection blocks standard downloads. 
@@ -92,11 +85,11 @@ def DVSGestureLoader(
     # Wrap with disk cache to avoid re-processing raw events on every access.
     # On first pass each sample is transformed and saved; subsequent reads load
     # the cached tensor directly, which is much faster than replaying the events.
-    if use_cache:
-        cache_path = Path(data_root) / "DVSGesture" / "cache"
-        cache_path = Path(cache_path)
-        train_ds = DiskCachedDataset(train_ds, cache_path=str(cache_path / f"train_T{T}"))
-        test_ds = DiskCachedDataset(test_ds, cache_path=str(cache_path / f"test_T{T}"))
+    # The cache folder is named from every preprocessing setting (see datasets/event_cache.py).
+    dataset_dir = Path(data_root) / "DVSGesture"
+    settings = cache_settings(T, resolution, DENOISE_US, binning, time_window)
+    train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
+    test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
 
     g = None
     worker_init_fn = None

@@ -6,15 +6,49 @@ import random
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader, Subset
 
 from tonic.datasets import CIFAR10DVS
-from tonic import transforms as tonic_transforms, DiskCachedDataset
 
+from datasets.event_cache import cache_location, with_cache
+from datasets.event_frames import cache_settings, frame_transform, resolve_resolution, DENOISE_US
 from datasets.rate import time_major_collate
 
 
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
+
+# Standard split (DS4, D7-D9): per class, recordings in numeric index order (_0, _1, ... _999, not string
+# order), first 900 train / last 100 test (indices 900-999),
+# as in SpikingJelly's CIFAR10DVS example (https://github.com/fangwei123456/spikingjelly) and Fang et al. 2021.
+SPLIT_FILE = Path(__file__).resolve().parent / "splits" / "dvscifar10_split.txt"
+
+
+def read_split_file(path: str | Path | None = None) -> dict[str, list[str]]:
+    """Read the split file: {"train": [...], "test": [...]} of "<class>/<file>" names, in file order."""
+    split: dict[str, list[str]] = {}
+    for line in Path(path or SPLIT_FILE).read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            kind, name = line.split()
+            split.setdefault(kind, []).append(name)
+    return split
+
+
+def split_indices(recordings: list[str], split: dict[str, list[str]]) -> tuple[list[int], list[int]]:
+    """Indices of the train and test recordings in ``recordings`` (paths on disk), in split-file order.
+
+    Raises ValueError naming recordings that are listed but missing, or on disk but not listed.
+    """
+    pos = {"/".join(Path(r).parts[-2:]): i for i, r in enumerate(recordings)}
+    listed = set(split["train"]) | set(split["test"])
+    missing = sorted(listed - pos.keys())
+    extra = sorted(pos.keys() - listed)
+    if missing or extra:
+        raise ValueError(
+            f"DVS-CIFAR10 recordings on disk do not match {SPLIT_FILE.name}: "
+            f"{len(missing)} listed but missing (first: {missing[:3]}), "
+            f"{len(extra)} on disk but not listed (first: {extra[:3]})"
+        )
+    return [pos[n] for n in split["train"]], [pos[n] for n in split["test"]]
 
 
 def _seed_worker(worker_id: int) -> None:
@@ -33,11 +67,10 @@ def _seed_worker(worker_id: int) -> None:
 # It was recorded by pointing a DVS camera at CIFAR-10 images displayed on a monitor
 # while the camera was moved in smooth circles, generating ~9000 samples across 10
 # classes. Each sample is a raw event stream; we bin it into T frames of shape
-# [2, 128, 128] (ON/OFF polarities at the original 128×128 DVS resolution).
+# [2, 48, 48] by default (ON/OFF polarities; `resolution: 128` keeps the native 128×128).
 #
-# NOTE: tonic does NOT split the dataset into train/test sets — all 9000 samples are
-# in a single pool. We apply a deterministic 90/10 split (stratification not guaranteed).
-# Override `train_fraction` if you prefer a different split ratio.
+# NOTE: tonic does NOT split the dataset into train/test sets — all samples are in a single
+# pool. The standard split (indices 0-899 train / 900-999 test per class) is read from SPLIT_FILE.
 def DVSCifar10Loader(
     batch_size: int,
     T: int,
@@ -47,20 +80,26 @@ def DVSCifar10Loader(
     data_root: str | Path | None = None,
     download: bool = True,  # kept for API consistency; tonic downloads as needed
     use_cache: bool = True,  # cache preprocessed frames alongside the dataset
-    train_fraction: float = 0.9,  # fraction of data used for training
+    binning: str = "n_time_bins",  # or "time_window" (fixed delta)
+    time_window: int | None = None,  # bin duration in microseconds, with binning="time_window"
+    resolution: int | list[int] | None = 48,  # frame side (int) or [H, W]; 128 = native sensor
 ):
     """
     Build train/test DataLoaders for DVS-CIFAR10 (CIFAR10-DVS) with binned event frames.
 
     Output batch shapes:
-      - data:   [T, B, 2, 128, 128]   (2 channels = ON/OFF polarities)
+      - data:   [T, B, 2, 48, 48]   (2 channels = ON/OFF polarities; `resolution` sets the size)
       - target: [B]
 
     Notes:
-      - tonic's CIFAR10DVS has no official train/test split; we do a random 90/10 split.
-        Pass `seed` to make this split reproducible.
+      - The split file lists, per class, recordings in numeric index order (test = indices 900-999),
+        matching SpikingJelly/Fang et al.; its file names (cifar10_<class>_<index>.aedat4) were written
+        from that convention and MUST be verified against the real dataset on the server
+        (split_indices fails if they do not match the recordings on disk).
+      - tonic's CIFAR10DVS has no official train/test split; the split is the committed file
+        SPLIT_FILE, independent of `seed` and of file order on disk. `seed` only orders training.
       - We do NOT flatten here; models that need flattened inputs should do it in forward().
-      - We clamp counts to [0, 1] (binary activity per polarity). Remove clamp_ to use counts.
+      - Frames hold raw event counts (no clipping); see datasets/event_frames.py.
       - Caching is enabled by default; set use_cache=False to disable.
     """
     if data_root is None:
@@ -68,19 +107,8 @@ def DVSCifar10Loader(
 
     sensor_size = CIFAR10DVS.sensor_size  # (128, 128, 2)
 
-    def to_torch_and_postprocess(frames: np.ndarray) -> torch.Tensor:
-        # ToFrame -> [T, 2, 128, 128] (counts per polarity)
-        x = torch.from_numpy(frames).to(torch.float32)
-        x = x.clamp_(0, 1)  # binarize activity per polarity (optional)
-        return x
-
-    transform = tonic_transforms.Compose(
-        [
-            tonic_transforms.Denoise(filter_time=10000),
-            tonic_transforms.ToFrame(sensor_size=sensor_size, n_time_bins=T),
-            to_torch_and_postprocess,
-        ]
-    )
+    resolution = resolve_resolution(sensor_size, resolution)
+    transform = frame_transform(sensor_size, T, binning, time_window, resolution=resolution)
 
     # Bypass Figshare's bot protection by pointing directly to the S3 backend
     CIFAR10DVS.url = "https://ndownloader.figshare.com/files/38023437"
@@ -90,18 +118,21 @@ def DVSCifar10Loader(
         transform=transform,
     )
 
-    # Wrap with disk cache before splitting so both subsets share the same cache.
-    if use_cache:
-        cache_path = Path(data_root) / "DVSCIFAR10" / "cache" / f"T{T}"
-        full_ds = DiskCachedDataset(full_ds, cache_path=str(cache_path))
+    # Standard split from the committed file; fails if it does not match the recordings on disk.
+    train_idx, test_idx = split_indices(full_ds.data, read_split_file())
 
-    # Deterministic train/test split.
-    n_total = len(full_ds)
-    n_train = int(n_total * train_fraction)
-    n_test = n_total - n_train
+    # Cache the whole dataset (split "all") so both subsets share it; the split does not depend on it.
+    full_ds = with_cache(
+        full_ds,
+        cache_location(
+            Path(data_root) / "DVSCIFAR10",
+            "all",
+            **cache_settings(T, resolution, DENOISE_US, binning, time_window),
+        ),
+        use_cache,
+    )
 
-    split_generator = torch.Generator().manual_seed(seed if seed is not None else 0)
-    train_ds, test_ds = random_split(full_ds, [n_train, n_test], generator=split_generator)
+    train_ds, test_ds = Subset(full_ds, train_idx), Subset(full_ds, test_idx)
 
     g = None
     worker_init_fn = None

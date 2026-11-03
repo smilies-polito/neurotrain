@@ -7,6 +7,8 @@ T:
   max: 100
   step: 10
 pin_memory: false
+binning: n_time_bins   # or time_window (fixed bin duration, then set time_window in microseconds)
+time_window: null     # microseconds per bin; only with binning: time_window
 num_workers: 4
 data_root: null   # null = uses NMNIST_ROOT env var or ../Data/
 download: true

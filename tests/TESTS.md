@@ -135,3 +135,72 @@ Expected:
 - `PASS seven rows trained: schedule recorded, accuracy in [0, 1], wall-clock > 0`
 - `PASS DECOLLE, TP, ETLP: update count on step > update count on batch (= 2N)`
 - `PASS STSF step: unsupported row (refused, names STSF and step), batch = 2N updates`
+
+### test_report_cache_key.py  (`make test-cache-key`)
+DS5 (D10, D11). The disk cache of the four event datasets (DVSGesture, DVS-CIFAR10, NMNIST, SHD) is named by `datasets.event_cache.cache_location` from split, T, binning, resolution, denoise and `PREPROCESSING_VERSION` (bumped whenever the framing code changes). DVS-CIFAR10 caches the whole dataset before splitting (split `all`). Each real loader is run with its tonic class replaced by a tiny synthetic one (events made from the sample index, CPU, no download), reading frames through the test DataLoader. For each loader, an old T-only cache (`train_T4` / `test_T4` / `T4`) is planted on disk with all-ones frames before the run.
+Expected:
+- `PASS same settings twice: same cache location`
+- `PASS each setting changed in turn (split, T, binning, resolution, denoise, version): a different location each time`
+- `PASS old T-only location present on disk: not read (new folder built, planted frames not served)`
+- `PASS cache on vs cache off, same sample: identical frames (first build and re-read), all four loaders`
+
+### test_report_event_counts.py  (`make test-event-counts`)
+DS2a (D3, D4). DVSGesture, DVS-CIFAR10 and NMNIST frames hold raw event counts per pixel and polarity, no clipping, built by one shared helper (`datasets.event_frames`: denoise, then frame). T frames per sample by default; `binning: time_window` + `time_window` (microseconds) in the dataset YAML gives fixed-duration bins. Both settings are part of the cache location; `PREPROCESSING_VERSION` is now 2. Synthetic event streams, CPU, no download; the three loaders run with their tonic class replaced by a tiny synthetic one. The total check is against tonic's own `Denoise`.
+Expected:
+- `PASS three events at one pixel in one bin -> that cell holds 3`
+- `PASS total of a frame stack equals the number of events kept after denoise`
+- `PASS default binning: T frames per sample, as today`
+- `PASS fixed-delta option: bins of the configured duration`
+- `PASS unknown binning value fails with a clear error`
+- `PASS counts vs fixed delta: different cache locations`
+- `PASS loaders (DVSGesture, DVS-CIFAR10, NMNIST): counts above 1 reach the batch`
+
+### test_report_dvs_resolution.py  (`make test-dvs-resolution`)
+DS3 (D6). DVSGesture frames are 32x32 and DVS-CIFAR10 48x48 by default; NMNIST stays 34x34. The `resolution` option of the dataset YAML (int, or [H, W]; 128 = native sensor; larger than the sensor is refused) downsamples events with tonic's `Downsample`, after denoise and before framing, so a coarse pixel holds the sum of its fine pixels' events. The resolution is part of the cache location. Model configs (FC, RC, Conv, VGG9, and the per-experiment VGG9 YAMLs) now take the new input shapes; `tests/snapshots/benchmark_specs.json` was regenerated for exactly those shape changes plus the new `resolution` dataset key. Synthetic 128x128 event streams, CPU, no download; loaders run with their tonic class replaced by a synthetic one. The networks are built from `config/default/models/*.yaml` and fed one time step.
+Expected:
+- `PASS DVSGesture default -> frames [T, 2, 32, 32]`
+- `PASS DVS-CIFAR10 default -> frames [T, 2, 48, 48]`
+- `PASS native option -> frames [T, 2, 128, 128]`
+- `PASS another size is available (64x64)`
+- `PASS total count before vs after downsampling -> equal`
+- `PASS FC, RC, Conv, VGG9 built on each new shape -> one forward pass runs`
+- `PASS two resolutions -> different cache locations`
+
+### test_report_shd_bins.py  (`make test-shd-bins`)
+DS2b (D5). SHD frames hold raw spike counts in fixed bins of `bin_width` (default 10 ms) over `duration` (default 1 s), so T = 100, with no clipping and no per-sample stretching. Crop/pad: the window starts at the recording start (t = 0), spikes after `duration` are dropped and shorter recordings end in empty bins (tonic `ToFrame` with `time_window`, `start_time`, `end_time`; the fixed-window convention of Cramer et al. and SpikingJelly). A T that is not duration ÷ bin width raises `ValueError`. Seam: `SHDLoader` with `_SHDFixed` replaced by synthetic spike trains (hand-written times, CPU, no download). `bin_width` and `duration` are dataset-YAML keys (`config/default/datasets/shd.yaml`, also added to `tests/snapshots/benchmark_specs.json` for the SHD experiments) and part of the cache location.
+Expected:
+- `PASS 0.5 s sample: 100 bins of 10 ms, the last 50 empty`
+- `PASS 1.2 s sample: 100 bins of 10 ms, spikes after 1 s dropped`
+- `PASS two spikes on one channel in one bin: that cell holds 2`
+- `PASS a spike at 0.25 s in samples of 0.5 s and 1.0 s: same bin in both`
+- `PASS T not equal to duration / bin width: fails with a clear error`
+- `PASS bin width and duration are part of the cache location`
+
+### test_report_fmnist_rate.py  (`make test-fmnist-rate`)
+DS1. F-MNIST rate coding runs on the raw pixel values in [0, 1], like MNIST: no Normalize before the rate encoder (report M7). Seam: `FashionMNISTLoader` and `MNISTLoader` with the torchvision dataset replaced by 11 synthetic constant grey images (values 0, 0.1, ..., 1.0), T = 2000. Direct coding keeps Normalize.
+Expected:
+- `PASS spike rate per pixel value 0, 0.1, ..., 1.0: rises with the value`
+- `PASS value 0 never spikes, value 1 always does`
+- `PASS values in between are neither 0 nor 1`
+- `PASS direct coding, same image: still normalised, unchanged`
+- `PASS MNIST and F-MNIST rate paths, same image: same transform chain`
+
+### test_report_dvscifar10_split.py  (`make test-dvscifar10-split`)
+DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings in numeric index order: indices 0-899 train, 900-999 test, as in SpikingJelly; file names to be verified on the server), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
+Expected:
+- `PASS split file: 9000 train, 1000 test, 100 test per class, no overlap`
+- `PASS loader built from the file: 9000 train, 1000 test`
+- `PASS run seeds 42 and 43: identical test set`
+- `PASS fake folder listed in shuffled order: identical test set`
+- `PASS one recording missing on disk: fails, naming the recording`
+- `PASS one recording on disk but not listed: fails, naming the recording`
+- `PASS config with train_fraction: fails as an unknown key`
+
+### test_report_test_encoding.py  (`make test-test-encoding`)
+DS6. The rate-coded test set has one fixed encoding: sample i is Bernoulli-coded with its own generator seeded `TEST_ENCODING_SEED + i` (`datasets.rate.FixedRateDataset`), independent of the run seed, the global RNG, the epoch and the workers (report D5). Train encoding and order still follow the run seed. Seam: `FashionMNISTLoader` (MNIST, CIFAR-10, SVHN share the helper) with the torchvision dataset replaced by 8 synthetic mid-grey images, T = 50.
+Expected:
+- `PASS same test sample, two epochs: identical spike tensor`
+- `PASS same test sample, after two different amounts of global RNG use: identical`
+- `PASS same test sample, run seeds 42 and 43: identical`
+- `PASS train sample, run seeds 42 and 43: different`
+- `PASS with and without worker processes: identical`

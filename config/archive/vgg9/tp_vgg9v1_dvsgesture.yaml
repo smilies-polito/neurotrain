@@ -60,7 +60,7 @@ tp_vgg9v1_dvsgesture:
         min: 0.5
         max: 1.5
       in_channels: 2
-      input_shape: [2, 128, 128]
+      input_shape: [2, 32, 32]
       num_classes: 11
       pool_after_blocks: [2, 4, 6]
   dataset:

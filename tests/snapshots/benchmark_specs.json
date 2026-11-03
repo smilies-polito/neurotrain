@@ -101,18 +101,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -134,7 +136,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -197,17 +199,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -228,7 +233,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -477,6 +482,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -487,6 +493,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -564,14 +571,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -846,18 +852,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -878,7 +886,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -941,17 +949,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -972,7 +983,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -1221,6 +1232,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -1231,6 +1243,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -1308,14 +1321,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -1583,18 +1595,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -1610,8 +1624,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -1672,17 +1686,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -1698,8 +1715,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -1934,6 +1951,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -1944,6 +1962,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -2221,18 +2240,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -2254,7 +2275,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -2338,17 +2359,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -2369,7 +2393,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -2681,6 +2705,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -2691,6 +2716,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -2789,14 +2815,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -3128,18 +3153,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -3155,8 +3182,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -3239,17 +3266,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -3265,8 +3295,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -3567,6 +3597,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -3577,6 +3608,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -3887,18 +3919,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -3919,7 +3953,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -3993,17 +4027,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -4024,7 +4061,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -4306,6 +4343,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -4316,6 +4354,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -4404,14 +4443,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -4723,18 +4761,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -4756,7 +4796,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -4833,17 +4873,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -4864,7 +4907,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -5155,6 +5198,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -5165,6 +5209,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -5256,14 +5301,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -5580,18 +5624,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -5612,7 +5658,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -5689,17 +5735,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -5720,7 +5769,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -6011,6 +6060,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -6021,6 +6071,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -6112,14 +6163,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -6430,18 +6480,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -6457,8 +6509,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -6534,17 +6586,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -6560,8 +6615,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -6841,6 +6896,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -6851,6 +6907,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -7152,18 +7209,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -7185,7 +7244,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -7263,17 +7322,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -7294,7 +7356,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -7588,6 +7650,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -7598,6 +7661,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -7690,14 +7754,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -8017,18 +8080,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8049,7 +8114,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -8127,17 +8192,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8158,7 +8226,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -8452,6 +8520,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -8462,6 +8531,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8554,14 +8624,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -8865,18 +8934,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8898,7 +8969,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -8958,17 +9029,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -8989,7 +9063,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -9229,6 +9303,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -9239,6 +9314,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -9313,14 +9389,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -9586,18 +9661,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -9618,7 +9695,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -9678,17 +9755,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -9709,7 +9789,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -9949,6 +10029,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -9959,6 +10040,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -10033,14 +10115,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -10320,18 +10401,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -10353,7 +10436,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -10425,17 +10508,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -10456,7 +10542,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -10732,6 +10818,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -10742,6 +10829,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -10828,14 +10916,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -11137,18 +11224,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -11169,7 +11258,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -11241,17 +11330,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -11272,7 +11364,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -11548,6 +11640,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -11558,6 +11651,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -11644,14 +11738,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -11950,18 +12043,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -11983,7 +12078,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -12050,17 +12145,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -12081,7 +12179,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -12342,6 +12440,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -12352,6 +12451,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -12433,14 +12533,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -12727,18 +12826,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -12759,7 +12860,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -12826,17 +12927,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -12857,7 +12961,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -13118,6 +13222,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -13128,6 +13233,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -13209,14 +13315,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -13496,18 +13601,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -13523,8 +13630,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -13589,17 +13696,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -13615,8 +13725,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -13863,6 +13973,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -13873,6 +13984,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14130,18 +14242,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14163,7 +14277,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -14219,17 +14333,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14250,7 +14367,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -14478,6 +14595,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -14488,6 +14606,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14558,14 +14677,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -14847,18 +14965,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14880,7 +15000,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -14962,17 +15082,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -14993,7 +15116,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "fc_snn",
     "net_type": "fc",
@@ -15299,6 +15422,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -15309,6 +15433,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -15405,14 +15530,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -15744,18 +15868,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -15776,7 +15902,7 @@
      ]
     },
     "in_shape": [
-     32768
+     4608
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -15858,17 +15984,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -15889,7 +16018,7 @@
      ]
     },
     "in_shape": [
-     32768
+     2048
     ],
     "name": "r_snn",
     "net_type": "rec",
@@ -16195,6 +16324,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -16205,6 +16335,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -16301,14 +16432,13 @@
   {
    "dataset": {
     "T": {
-     "max": 150,
-     "min": 50,
-     "step": 10,
      "type": null,
      "value": 100
     },
+    "bin_width": 0.01,
     "data_root": null,
     "download": true,
+    "duration": 1.0,
     "name": "shd",
     "num_workers": 4,
     "pin_memory": true,
@@ -16634,18 +16764,20 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvscifar10",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 48,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
-    "train_fraction": 0.9,
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -16661,8 +16793,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     48,
+     48
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -16743,17 +16875,20 @@
      "type": null,
      "value": 20
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "dvsgesture",
     "num_workers": 4,
     "pin_memory": false,
+    "resolution": 32,
     "supported_net_types": [
      "fc",
      "rec",
      "conv",
      "vgg9"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true
@@ -16769,8 +16904,8 @@
     },
     "in_shape": [
      2,
-     128,
-     128
+     32,
+     32
     ],
     "name": "conv_snn",
     "net_type": "conv",
@@ -17065,6 +17200,7 @@
      "type": null,
      "value": 10
     },
+    "binning": "n_time_bins",
     "data_root": null,
     "download": true,
     "name": "nmnist",
@@ -17075,6 +17211,7 @@
      "rec",
      "conv"
     ],
+    "time_window": null,
     "use_cache": {
      "type": null,
      "value": true

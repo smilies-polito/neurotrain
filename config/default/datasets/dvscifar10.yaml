@@ -7,8 +7,10 @@ T:
   max: 20
   step: 1
 pin_memory: false
+resolution: 48   # frame side, or [H, W]; 128 = native sensor
+binning: n_time_bins   # or time_window (fixed bin duration, then set time_window in microseconds)
+time_window: null     # microseconds per bin; only with binning: time_window
 num_workers: 4
-train_fraction: 0.9
 data_root: null   # null = uses DVSCIFAR10_ROOT env var or ../Data/
 download: true
 use_cache:
