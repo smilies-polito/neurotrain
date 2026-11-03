@@ -1,0 +1,16 @@
+# EV2 check: one short GPU run whose metrics.json must show non-null peak memory. Usage:
+#   python run_exp_campaign.py --custom config/smoke/gpu_memory.yaml --name smoke_gpu_memory
+
+mnist_bptt:
+  trainer:
+    name: bptt
+  model:
+    name: fc_snn
+    hidden_sizes: [256]
+  dataset:
+    name: MNIST
+    T: 25
+  runtime:
+    epochs: 1
+    device: cuda
+    seed: 42
