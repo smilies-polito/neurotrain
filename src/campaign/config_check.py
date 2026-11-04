@@ -20,7 +20,7 @@ RUNTIME_KEYS = {
     "snntorch_version", "tonic_version",
 }
 # The keys run_study reads.
-OPTUNA_KEYS = {"n_trials", "direction", "sampler", "pruner", "timeout", "storage"}
+OPTUNA_KEYS = {"n_trials", "n_startup_trials", "direction", "sampler", "pruner", "timeout", "storage"}
 # Used by the framework itself; allowed in every component block.
 METADATA_KEYS = {"name", "net_type", "supported_net_types", "algorithm_name"}
 # Arguments the framework passes itself, so a user value would clash (batch_size, network) or be

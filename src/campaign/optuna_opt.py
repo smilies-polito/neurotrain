@@ -119,10 +119,42 @@ def _suggest_one(trial: "optuna.Trial", name: str, block: dict) -> object:
     )
 
 
+# MedianPruner never prunes before this epoch unless the config says otherwise
+# (``pruner: {type: median, n_warmup_steps: N}``).
+MEDIAN_WARMUP_EPOCHS = 10
+
+
+def default_params(cfg: dict, prefix: str = "") -> dict:
+    """Optuna parameters -> their default ``value``, for every tunable block in ``cfg``.
+
+    Same dotted names and encoding as ``suggest_from_cfg``, so the result can be enqueued as a
+    trial. Blocks with ``type: null`` are not searched and are left out.
+    """
+    out: dict = {}
+    for k, v in cfg.items():
+        name = f"{prefix}.{k}" if prefix else k
+        if is_tunable_block(v):
+            kind = v.get("type")
+            if kind is None:
+                continue
+            val = v["value"]
+            if kind == "float":
+                val = float(val)
+            elif kind == "int":
+                val = int(val)
+            elif kind == "categorical":
+                val = _enc_choice(val)
+            out[name] = val
+        elif isinstance(v, dict):
+            out.update(default_params(v, name))
+    return out
+
+
 # ── Study runner ───────────────────────────────────────────────────────────
 
 _DEFAULT_OPTUNA_CFG: dict = {
-    "n_trials": 20,
+    "n_trials": 40,
+    "n_startup_trials": 10,   # TPE start-up trials (random sampling before the model is used)
     "direction": "maximize",
     "sampler": "tpe",
     "pruner": None,
@@ -136,6 +168,7 @@ def run_study(
     optuna_cfg: dict,
     out_dir: Path,
     objective: Callable[["optuna.Trial"], float],
+    defaults: dict | None = None,
 ) -> "optuna.Study":
     """
     Create (or load) an Optuna study, run it, and write artifacts.
@@ -155,6 +188,9 @@ def run_study(
                      storage.  Missing keys fall back to _DEFAULT_OPTUNA_CFG.
         out_dir:     experiment output directory.
         objective:   function (trial) -> float to maximise/minimise.
+        defaults:    {optuna param name: default value}; enqueued as trial 0 of a new
+                     study so every study includes the paper configuration (see
+                     ``default_params``).
     """
     import shutil
     import uuid
@@ -163,7 +199,7 @@ def run_study(
 
     cfg = {**_DEFAULT_OPTUNA_CFG, **optuna_cfg}
 
-    sampler   = _build_sampler(cfg["sampler"], cfg.get("seed"))
+    sampler   = _build_sampler(cfg["sampler"], cfg.get("seed"), cfg["n_startup_trials"])
     pruner    = _build_pruner(cfg["pruner"])
     direction = cfg["direction"]
 
@@ -186,6 +222,11 @@ def run_study(
         storage=storage,
         load_if_exists=True,
     )
+
+    # Trial 0 = the defaults. Only on an empty study: workers joining a shared study
+    # (or a resumed one) must not enqueue it again.
+    if defaults and not study.get_trials(deepcopy=False):
+        study.enqueue_trial(defaults, skip_if_exists=True)
 
     log.info(
         "Starting Optuna study '%s': %d trials, direction=%s",
@@ -216,12 +257,14 @@ def run_study(
     return study
 
 
-def _build_sampler(name: str | None, seed: int | None) -> "optuna.samplers.BaseSampler":
+def _build_sampler(
+    name: str | None, seed: int | None, n_startup_trials: int = 10
+) -> "optuna.samplers.BaseSampler":
     import optuna.samplers as s
 
     name = (name or "tpe").lower()
     if name == "tpe":
-        return s.TPESampler(seed=seed)
+        return s.TPESampler(seed=seed, n_startup_trials=n_startup_trials)
     if name == "random":
         return s.RandomSampler(seed=seed)
     if name in ("cmaes", "cma-es"):
@@ -254,6 +297,7 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
             raise ValueError("Pruner dict config must include a 'type' key.")
         ptype = ptype.lower()
         if ptype == "median":
+            cfg.setdefault("n_warmup_steps", MEDIAN_WARMUP_EPOCHS)
             return p.MedianPruner(**cfg)
         if ptype in ("hyperband", "hb"):
             return p.HyperbandPruner(**cfg)
@@ -279,7 +323,7 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
     # ---------------------------------------------------------------- string
     name = cfg.lower()
     if name == "median":
-        return p.MedianPruner()
+        return p.MedianPruner(n_warmup_steps=MEDIAN_WARMUP_EPOCHS)
     if name in ("hyperband", "hb"):
         return p.HyperbandPruner()
     if name == "threshold":

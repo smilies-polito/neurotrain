@@ -204,3 +204,12 @@ Expected:
 - `PASS same test sample, run seeds 42 and 43: identical`
 - `PASS train sample, run seeds 42 and 43: different`
 - `PASS with and without worker processes: identical`
+
+### test_report_trial_budget.py  (`make test-trial-budget`)
+FW4 (D17). The trial count comes from `optuna.n_trials` (table: 40, same for every trainer), TPE uses `optuna.n_startup_trials` (default 10), trial 0 of a new study is enqueued with each tunable's default `value`, and the MedianPruner warm-up is configurable (`pruner: {type: median, n_warmup_steps: N}`; a bare `median` warms up for 10 epochs). Seam: `build_campaign` and `experiment.main` for a 6-trial synthetic study on a minimal FC network; the sampler and pruner are read from the study that `run_study` returns.
+Expected:
+- `PASS trial 0 parameters → equal to the defaults`
+- `PASS later trials → not all equal to the defaults`
+- `PASS study trial count → the configured number (6)`
+- `PASS TPE n_startup_trials → 10`
+- `PASS pruner warm-up → as configured (10)`
