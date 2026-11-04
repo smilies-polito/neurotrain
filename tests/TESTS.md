@@ -204,3 +204,10 @@ Expected:
 - `PASS same test sample, run seeds 42 and 43: identical`
 - `PASS train sample, run seeds 42 and 43: different`
 - `PASS with and without worker processes: identical`
+
+### test_report_search_spaces.py  (`make test-search-spaces`)
+FW5 (D18). The table trainers' search spaces lose the knobs that do nothing: DECOLLE `delta` is fixed at 0.5 (only the boxcar surrogate reads it); E-prop `gamma` is fixed at 0.3 and `lr_layer_norm` is removed (the trainer no longer takes it, so a config that sets it fails the key check); OTTT `loss_lambda` is a linear 0 to 0.5 grid (step 0.05, so 0 = pure cross-entropy is reachable; float blocks now accept `step`). `tests/snapshots/benchmark_specs.json` was regenerated for exactly these changes. Seam: the campaign build for each `config/benchmarking/<trainer>.yaml` and `optuna_opt.suggest_from_cfg` on a real study with a random sampler. No training.
+Expected:
+- `PASS tunable keys of DECOLLE / E-prop -> no delta, gamma, lr_layer_norm`
+- `PASS OTTT loss_lambda, 1000 samples -> 0 reachable`
+- `PASS config that sets lr_layer_norm for E-prop -> fails, naming the key`
