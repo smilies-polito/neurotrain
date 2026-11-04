@@ -311,3 +311,9 @@ Expected:
 - `PASS bptt, ottt, tp: loss timing (last step / every step) -> unchanged`
 - `PASS bptt, ottt: same predictions with a spiking head -> identical (read from logits())`
 - `PASS bptt, ottt, tp: training moves the parameters -> yes`
+
+### test_report_tr7_decolle.py  (`make test-tr7-decolle`)
+Ticket 22 (D26). DECOLLE's Conv local readouts read the whole pooled feature map (`G` is `[n_classes, C*H*W]`, no global average pooling), and the local gradient of a Conv layer goes back through its pooling layer (the old nearest-neighbour interpolation patch is gone). Seam: `TRAINER_REGISTRY["decolle"]` on `conv_snn` (tiny 3C3-MP2-4C3-MP2 on 1x12x12, then the medium preset), synthetic input, T = 1, CPU; the gradient is the `.grad` handed to the optimizer, compared with an independent autograd of each layer's local loss.
+Expected:
+- `PASS local readout input size per Conv layer → the full pooled feature map, not channels only`
+- `PASS local gradient through a pooling layer vs autograd → match`
