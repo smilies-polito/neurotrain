@@ -230,7 +230,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -785,8 +785,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -1443,8 +1442,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -2380,7 +2378,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -3767,7 +3765,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -3865,7 +3863,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -3963,7 +3961,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      1024
      ]
     },
     "in_shape": [
@@ -4339,7 +4337,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -4431,7 +4429,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -4749,7 +4747,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -5388,8 +5386,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -6144,8 +6141,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -7198,7 +7194,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -7843,8 +7839,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -8606,8 +8601,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -8905,7 +8899,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -9442,8 +9436,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -10079,8 +10072,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -10384,7 +10376,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -10993,8 +10985,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -11714,8 +11705,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -12021,7 +12011,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -12600,8 +12590,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -13286,8 +13275,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -14209,7 +14197,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -14958,7 +14946,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -15627,8 +15615,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -16418,8 +16405,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [

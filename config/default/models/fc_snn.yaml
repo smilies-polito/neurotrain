@@ -62,7 +62,7 @@ dvsgesture:
   in_shape: [2048]  # 2 polarities * 32 * 32
   num_classes: 11
   hidden_sizes:
-    value: [2048]
+    value: [1024]
 
 shd:
   in_shape: [700]  # 1 channel * 700 time steps

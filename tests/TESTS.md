@@ -228,6 +228,12 @@ Expected:
 - `PASS tunable keys of DECOLLE / E-prop -> no delta, gamma, lr_layer_norm`
 - `PASS OTTT loss_lambda, 1000 samples -> 0 reachable`
 - `PASS config that sets lr_layer_norm for E-prop -> fails, naming the key`
+
+### test_report_heatmap_widths.py  (`make test-heatmap-widths`)
+NET6. The heatmap (Experiment E) configs carry the widths decided on 30 Oct (spec D10), the same for every trainer: FC 256 / 800 / 1024-512 / 512 / 1024 / 1024-512 / 512 and RC 256 / 256 / 512 / 256 / 1024 / 512 / 512 (MNIST / F-MNIST / CIFAR10+SVHN / NMNIST / DVSGesture / DVS-CIFAR10 / SHD). Conv and VGG9 unchanged. Changes in `config/default/models`: FC DVSGesture 2048 -> 1024; RC CIFAR10 and SVHN 512-256 -> 512; E-prop's own RC width override (256) removed. Benchmark snapshot `tests/snapshots/benchmark_specs.json` regenerated for these 28 resolved specs (hidden sizes only), because it covers the benchmarking configs. Seam: `from_benchmarking` over every trainer x FC/RC x dataset, hidden sizes read from the resolved spec; no training.
+Expected:
+- `PASS every heatmap experiment: resolved hidden sizes -> the table above, for every trainer`
+
 ### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
 NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
 Expected:
