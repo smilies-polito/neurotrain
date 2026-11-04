@@ -59,11 +59,8 @@ class OSTLTrainer(BaseTrainer):
     ):
         super().__init__()
 
-        if getattr(network, "out_integrator", False):
-            raise ValueError(
-                f"{self.__class__.__name__} requires a spiking output layer; "
-                "out_integrator=True is not supported."
-            )
+        # NET1: with an integrator head the output error and the prediction read its membrane.
+        self.integrator_head = bool(getattr(network, "out_integrator", False))
 
         self.network = network
         self.lr = float(lr)
@@ -244,9 +241,13 @@ class OSTLTrainer(BaseTrainer):
             [B, n, n] full matrix    — OSTL complete on recurrent layers (Eq. 24)
         """
         # Diagonal part (always computed): d · ((1 - y^{t-1}) - s^{t-1} · h'^{t-1})
-        diag_part = self.layer_decay[l] * (
-            (1.0 - prev_spk) - prev_mem * prev_h_prime
-        )
+        if self.integrator_head and l == self.num_layers - 1:
+            # Integrator head: s^t = d·s^{t-1} + input, no reset, identity activation.
+            diag_part = torch.full_like(prev_mem, self.layer_decay[l])
+        else:
+            diag_part = self.layer_decay[l] * (
+                (1.0 - prev_spk) - prev_mem * prev_h_prime
+            )
 
         if self.ostl_complete and self.is_recurrent_layer[l]:
             # Eq. (24): ds^t/ds^{t-1} = H · diag(h'^{t-1}) + d · diag((1-y^{t-1}) - s^{t-1}·h'^{t-1})
@@ -363,7 +364,8 @@ class OSTLTrainer(BaseTrainer):
                     f"of length {self.num_layers}."
                 )
 
-            output_t = spk_rec[-1]
+            # Output read: spikes, or the integrator head's membrane (identity activation).
+            output_t = mem_rec[-1] if self.integrator_head else spk_rec[-1]
             output_sum.add_(output_t)
             total_loss = total_loss + F.mse_loss(output_t, target_oh)
 
@@ -387,7 +389,10 @@ class OSTLTrainer(BaseTrainer):
                 # mem_t is s^t: the fully updated membrane (decay + input) before any future reset.
                 # The zero-reset of s^{t-1} is applied at the start of the s^t computation inside
                 # snntorch, so mem_t already reflects correct dynamics with no pre/post-reset ambiguity.
-                h_prime_t = 1.0 - torch.tanh(mem_t - self.layer_threshold[l]).pow(2)
+                if self.integrator_head and l == self.num_layers - 1:
+                    h_prime_t = torch.ones_like(mem_t)  # identity activation: the head never fires
+                else:
+                    h_prime_t = 1.0 - torch.tanh(mem_t - self.layer_threshold[l]).pow(2)
                 h_prime.append(h_prime_t)
 
                 # State Jacobian ds^t/ds^{t-1}:
@@ -530,7 +535,10 @@ class OSTLTrainer(BaseTrainer):
             self._count_update()
 
         loss = total_loss / float(T)
-        pred = output_sum.argmax(dim=1, keepdim=True)
+        if self.integrator_head:
+            pred = self.network.logits().argmax(dim=1, keepdim=True)
+        else:
+            pred = output_sum.argmax(dim=1, keepdim=True)
         return loss.detach(), pred
 
     def reset(self) -> None:

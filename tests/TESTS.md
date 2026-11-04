@@ -214,6 +214,12 @@ Expected:
 - `PASS network that never spikes, batch where argmax(0) would be right -> accuracy 0 (tie counts as wrong)`
 - `PASS evaluate() on a spiking-head and an integrator-head network -> both predict from logits()`
 
+### test_report_net1_heatmap_trainers.py  (`make test-net1-heatmap-trainers`)
+NET1d (D1, D2). OSTL, OSTTP, ETLP, STSF and ES-D-RTRL train and predict on the integrator head (`out_integrator=True`): where their output error or output trace read output spikes they read the head's membrane (identity activation, no reset terms), and the training-time prediction is `logits()`. Their algorithm fixes stay as they are. Seams: `experiment._train_and_evaluate` (synthetic loader, 2 epochs, T = 5, tiny FC) with the parameters compared before and after; then one batch through `trainer.train_sample` on frozen weights (restored afterwards) against the network's `logits()`.
+Expected:
+- `PASS each of the five: trains on the integrator head -> runs, parameters move` (finite)
+- `PASS each of the five: train-time prediction vs evaluate(), frozen weights -> identical`
+
 ### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
 NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
 Expected:
