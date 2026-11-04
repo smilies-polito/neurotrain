@@ -349,3 +349,11 @@ Ticket 22 (D26). DECOLLE's Conv local readouts read the whole pooled feature map
 Expected:
 - `PASS local readout input size per Conv layer → the full pooled feature map, not channels only`
 - `PASS local gradient through a pooling layer vs autograd → match`
+
+### test_report_seed_loop.py  (`make test-seed-loop`)
+FW10 (D21). A final run (non-HPO spec with `runtime.n_seeds = N`) trains seeds 0 .. N-1 of the config, each in its own folder `seed_<s>/` (config.yaml, metrics.json, best weights), then writes `summary.json` with the mean and sample std of every numeric per-run number (test accuracy included: this is where an HPO-selected config gets its test number, since study metrics have none). The summary is not named `metrics.json`, so `results_figure` reads the seed folders as the runs. Seam: `experiment._main`, real `MNISTLoader` on a tiny MNIST in a temp folder, BPTT, FC, 2 epochs, N = 3, CPU; a wrapper on the registry entry records the seed and the validation / test ids.
+Expected:
+- `PASS output folders -> 3, one per seed`
+- `PASS summary -> mean ± std matching the three metrics.json`
+- `PASS seeds 0, 1, 2 give different train order / same validation and test sets -> yes`
+- `PASS summary -> carries the test number`
