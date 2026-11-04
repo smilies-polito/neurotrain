@@ -98,6 +98,7 @@ def _suggest_one(trial: "optuna.Trial", name: str, block: dict) -> object:
             float(block["min"]),
             float(block["max"]),
             log=bool(block.get("log", False)),
+            step=float(block["step"]) if block.get("step") else None,
         )
     if kind == "int":
         return trial.suggest_int(

@@ -44,7 +44,6 @@ _DEFAULT_RUNTIME = {
     "seed": 42,
     "log_level": "INFO",
     "neurobench": True,
-    "batch_size": 256,
 }
 
 

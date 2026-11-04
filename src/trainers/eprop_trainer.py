@@ -145,7 +145,6 @@ class EpropTrainer(BaseTrainer):
         dt: float = None,
         tau_mem: float = None,
         threshold: float = None,
-        lr_layer_norm: tuple = (1.0, 1.0, 1.0),
         quant: bool = False,
         use_optimizer: bool = True,
         optimizer=None,
@@ -170,7 +169,6 @@ class EpropTrainer(BaseTrainer):
             dt:         Simulation timestep δt in ms (default: 1.0, Methods).
             tau_mem:    Membrane time constant τ_m in ms (default: 20.0, Eq. 6).
             threshold:  Firing threshold v_th (default: 0.03, Methods).
-            lr_layer_norm: Per-layer learning rate modulation (not in paper).
             use_optimizer: If True, apply e-prop gradients through an optimizer (Adam by default). If False, apply pure online synaptic updates directly to the weight tensors.
             optimizer:  Optional optimizer instance to use when use_optimizer=True.
             update_last:  If True, only update weights at last timestep [D3].
@@ -217,8 +215,6 @@ class EpropTrainer(BaseTrainer):
         # _tau_a = tau_a if tau_a is not None else P["tau_a"]
         # self.rho = math.exp(-_dt / _tau_a)  # ρ, Eq. 10
         # self.beta = P["beta"]                # β, Eq. 8
-
-        self.lr_layer = lr_layer_norm
 
         # ── Loss function for monitoring ──
         # [Point 1] The paper uses cross-entropy E = -Σ_{t,k} π*_k log π_k
@@ -504,11 +500,11 @@ class EpropTrainer(BaseTrainer):
             L_t = err_t @ self._w_out
 
             # STEP 8: Weight gradients (Eq. 29)
-            w_in_grad_t = self.lr_layer[0] * torch.einsum("br,bri->ri", L_t, trace_in)
-            w_rec_grad_t = self.lr_layer[1] * torch.einsum("br,brj->rj", L_t, trace_rec)
+            w_in_grad_t = torch.einsum("br,bri->ri", L_t, trace_in)
+            w_rec_grad_t = torch.einsum("br,brj->rj", L_t, trace_rec)
             # [Point 7] Output weight gradient (Supp. Note 3):
             # ΔW^out_{kj} = Σ_b,t err_k · F_κ(z_j) = err^T @ trace_out
-            w_out_grad_t = self.lr_layer[2] * (err_t.t() @ trace_out)
+            w_out_grad_t = (err_t.t() @ trace_out)
 
             # STEP 9: Apply updates. `step`: now, every update timestep (the paper's online
             # rule). `batch`: add to the running sum; one step follows the loop (FW8b).
