@@ -43,7 +43,7 @@ from campaign.results import (
     save_experiment_config,
     save_experiment_metrics,
 )
-from campaign.training_loop import evaluate, train_one_epoch
+from campaign.training_loop import evaluate, measure_initial_firing_rate, train_one_epoch
 from datasets import LOADER_REGISTRY
 from networks import NETWORK_REGISTRY
 from trainers import TRAINER_REGISTRY
@@ -173,6 +173,9 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     progress = bool(spec.runtime.get("progress", False))
     epoch_metrics = []
 
+    initial_firing_rate = measure_initial_firing_rate(network, train_loader, device)
+    log.info("Initial firing rate per hidden layer: %s", initial_firing_rate)
+
     log.info("Training for %d epochs...", epochs)
     t0 = time.time()
 
@@ -248,6 +251,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         "update_count":   update_count,
         "update_schedule": update_schedule,
         "epochs":         epochs,
+        "initial_firing_rate": initial_firing_rate,
         "epoch_metrics":  epoch_metrics,
         "neurobench":     nb_results,
     }

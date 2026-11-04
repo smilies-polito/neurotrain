@@ -204,3 +204,10 @@ Expected:
 - `PASS same test sample, run seeds 42 and 43: identical`
 - `PASS train sample, run seeds 42 and 43: different`
 - `PASS with and without worker processes: identical`
+
+### test_report_initial_firing_rate.py  (`make test-initial-firing-rate`)
+NET5 (D9). Before epoch 1, one forward pass over one training batch records the firing rate of each hidden layer (output layer left out) in `metrics.json` as `initial_firing_rate`; the initialisation is unchanged, and the pass restores the global RNG, the loader's shuffling generator and the neuron state. Seam: `experiment._train_and_evaluate` on a tiny FC network (two hidden layers) with the synthetic loader, read back through `metrics.json`; the "without" run replaces the measurement by a no-op.
+Expected:
+- `PASS metrics.json initial_firing_rate: one value per hidden layer, in [0, 1]`
+- `PASS silent network (threshold very high): 0 for every layer`
+- `PASS training result with and without the measurement, same seed: identical`

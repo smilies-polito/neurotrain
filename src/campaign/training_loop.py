@@ -49,6 +49,55 @@ def _measured(device: torch.device):
         )
 
 
+@torch.no_grad()
+def measure_initial_firing_rate(
+    network: torch.nn.Module,
+    train_loader: DataLoader,
+    device: torch.device,
+) -> list[float]:
+    """Firing rate of each hidden layer on one training batch, before any update (NET5).
+
+    One forward pass over the first batch (all T steps); the rate of a layer is the fraction of
+    (step, sample, neuron) entries that spiked. The output layer (the last spiking layer) is left
+    out. Weights, neuron state, the global RNG and the loader's shuffling generator are restored
+    afterwards, so the training that follows is the same as without this pass.
+    """
+    from snntorch import SpikingNeuron
+
+    layers = [m for m in network.modules() if isinstance(m, SpikingNeuron)][:-1]
+    sums = [0.0] * len(layers)
+    counts = [0] * len(layers)
+
+    def make_hook(i):
+        def hook(_module, _inputs, output):
+            spk = output[0] if isinstance(output, (tuple, list)) else output
+            sums[i] += spk.detach().float().sum().item()
+            counts[i] += spk.numel()
+
+        return hook
+
+    handles = [m.register_forward_hook(make_hook(i)) for i, m in enumerate(layers)]
+    gen = getattr(train_loader, "generator", None)
+    gen_state = gen.get_state() if gen is not None else None
+    was_training = network.training
+    network.eval()
+    try:
+        with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
+            data, _ = next(iter(train_loader))
+            data = data.to(device)
+            network.reset()
+            for t in range(data.size(0)):
+                network(data[t])
+            network.reset()
+    finally:
+        for h in handles:
+            h.remove()
+        if gen_state is not None:
+            gen.set_state(gen_state)
+        network.train(was_training)
+    return [s / c if c else 0.0 for s, c in zip(sums, counts)]
+
+
 def train_one_epoch(
     trainer: BaseTrainer,
     train_loader: DataLoader,
