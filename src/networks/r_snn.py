@@ -75,20 +75,22 @@ class RSNN(BaseSNN):
         prev_features = input_size
         for layer_features in hidden_sizes:
             self.input_layers.append(nn.Linear(prev_features, layer_features, bias=False))
-            self.recurrent_layers.append(
-                snn.RLeaky(
-                    beta=float(beta),
-                    linear_features=int(layer_features),
-                    threshold=float(threshold),
-                    spike_grad=spike_grad,
-                    all_to_all=True,
-                    learn_recurrent=True,
-                    reset_delay=False,
-                    reset_mechanism=reset_mechanism,
-                    init_hidden=True,
-                    output=True,
-                )
+            rlif = snn.RLeaky(
+                beta=float(beta),
+                linear_features=int(layer_features),
+                threshold=float(threshold),
+                spike_grad=spike_grad,
+                all_to_all=True,
+                learn_recurrent=True,
+                reset_delay=False,
+                reset_mechanism=reset_mechanism,
+                init_hidden=True,
+                output=True,
             )
+            # snnTorch builds the recurrent Linear with a bias; drop it (NET3) so no neuron
+            # fires at initialisation without input, like the input and output Linears.
+            rlif.recurrent = nn.Linear(int(layer_features), int(layer_features), bias=False)
+            self.recurrent_layers.append(rlif)
             prev_features = int(layer_features)
 
         # Output head — pure Leaky Integrator when out_integrator=True
