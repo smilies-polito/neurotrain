@@ -3801,7 +3801,6 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
     "gamma": 0.3,
     "lr": {
      "log": true,
@@ -3815,8 +3814,6 @@
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -3898,7 +3895,6 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
     "gamma": 0.3,
     "lr": {
      "log": true,
@@ -3912,8 +3908,6 @@
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -3995,7 +3989,6 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
     "gamma": 0.3,
     "lr": {
      "log": true,
@@ -4009,8 +4002,6 @@
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4088,7 +4079,6 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
     "gamma": 0.3,
     "lr": {
      "log": true,
@@ -4102,8 +4092,6 @@
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4181,7 +4169,6 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
     "gamma": 0.3,
     "lr": {
      "log": true,
@@ -4195,8 +4182,6 @@
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4276,7 +4261,6 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
     "gamma": 0.3,
     "lr": {
      "log": true,
@@ -4290,8 +4274,6 @@
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4367,7 +4349,6 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
     "gamma": 0.3,
     "lr": {
      "log": true,
@@ -4381,8 +4362,6 @@
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4458,7 +4437,6 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
     "gamma": 0.3,
     "lr": {
      "log": true,
@@ -4472,8 +4450,6 @@
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true

@@ -19,6 +19,8 @@ class RSNN(BaseSNN):
     `forward` performs exactly one timestep on `(B, *in_shape)` input.
     State reset is external via `reset()`.
     Returns: (spk_rec, mem_rec) with one entry per spiking layer (hidden rec layers + output).
+    After each step ``pre_reset_mem[i]`` holds hidden layer i's membrane before the reset (subtract
+    reset only; None otherwise). E-prop's pseudo-derivative is taken there.
 
     Args:
         out_integrator: If True, the output layer neuron (lif_out) is configured as a
@@ -146,6 +148,7 @@ class RSNN(BaseSNN):
 
         spk_rec = []
         mem_rec = []
+        self.pre_reset_mem = []
 
         # Recurrent hidden stack
         for fc, rlif in zip(self.input_layers, self.recurrent_layers):
@@ -153,6 +156,13 @@ class RSNN(BaseSNN):
             spk, mem = rlif(cur)
             spk_rec.append(spk)
             mem_rec.append(mem)
+            # snnTorch returns the membrane after this step's reset. Expose the one before it
+            # (the paper's v^t, Eq. 6): add back what the step removed (spike minus the reset
+            # already applied from the previous membrane).
+            if rlif.reset_mechanism_val == 0:  # subtract
+                self.pre_reset_mem.append(mem + (spk.detach() - rlif.reset) * rlif.threshold)
+            else:
+                self.pre_reset_mem.append(None)
 
         # Output layer
         cur_out = self.fc_out(spk)

@@ -7,9 +7,6 @@ lr:
   max: 1.0e-1
   log: true
 gamma: 0.3            # pseudo-derivative dampening γ_pd (Methods): a constant gradient scale under Adam, fixed
-dt: null
-tau_mem: null
-threshold: null
 use_optimizer: true
 update_last: false
 update_every: 1
