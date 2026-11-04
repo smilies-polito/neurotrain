@@ -124,32 +124,6 @@ def _suggest_one(trial: "optuna.Trial", name: str, block: dict) -> object:
 MEDIAN_WARMUP_EPOCHS = 10
 
 
-def default_params(cfg: dict, prefix: str = "") -> dict:
-    """Optuna parameters -> their default ``value``, for every tunable block in ``cfg``.
-
-    Same dotted names and encoding as ``suggest_from_cfg``, so the result can be enqueued as a
-    trial. Blocks with ``type: null`` are not searched and are left out.
-    """
-    out: dict = {}
-    for k, v in cfg.items():
-        name = f"{prefix}.{k}" if prefix else k
-        if is_tunable_block(v):
-            kind = v.get("type")
-            if kind is None:
-                continue
-            val = v["value"]
-            if kind == "float":
-                val = float(val)
-            elif kind == "int":
-                val = int(val)
-            elif kind == "categorical":
-                val = _enc_choice(val)
-            out[name] = val
-        elif isinstance(v, dict):
-            out.update(default_params(v, name))
-    return out
-
-
 # ── Study runner ───────────────────────────────────────────────────────────
 
 _DEFAULT_OPTUNA_CFG: dict = {
@@ -161,6 +135,56 @@ _DEFAULT_OPTUNA_CFG: dict = {
     "timeout": None,
     "storage": None,
 }
+
+
+def open_storage(storage: str):
+    """Turn a ``storage:`` config value into something ``optuna.create_study`` accepts.
+
+    ``journal:<path>`` opens Optuna's journal file storage, the backend meant for several worker
+    processes on a shared filesystem (SQLite is unsafe with concurrent writers on NFS).  Any other
+    string is passed through (an SQLAlchemy URL such as ``sqlite:///...``).
+    """
+    if isinstance(storage, str) and storage.startswith("journal:"):
+        from optuna.storages import JournalStorage
+        from optuna.storages.journal import JournalFileBackend
+
+        path = Path(storage[len("journal:"):]).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return JournalStorage(JournalFileBackend(str(path)))
+    return storage
+
+
+def default_params(cfg: dict, prefix: str = "") -> dict:
+    """Dotted-name -> default ``value`` of every tunable block in ``cfg`` (the walker's names)."""
+    out: dict = {}
+    for k, v in cfg.items():
+        name = f"{prefix}.{k}" if prefix else k
+        if is_tunable_block(v):
+            if v.get("type") is not None:
+                out[name] = _enc_choice(v["value"]) if v["type"] == "categorical" else v["value"]
+        elif isinstance(v, dict):
+            out.update(default_params(v, name))
+    return out
+
+
+def _enqueue_defaults_once(study: "optuna.Study", defaults: dict, journal: Path | None) -> None:
+    """Enqueue ``defaults`` as the first trial, exactly once however many workers join.
+
+    With a journal file the first worker to create a marker file next to it enqueues; the others
+    find it and skip.  Without one (single process) enqueue only into an empty study.
+    """
+    if not defaults:
+        return
+    if journal is not None:
+        import os
+
+        try:
+            os.close(os.open(str(journal) + ".defaults", os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except FileExistsError:
+            return
+    elif study.get_trials(deepcopy=False):
+        return
+    study.enqueue_trial(defaults)
 
 
 def run_study(
@@ -182,15 +206,17 @@ def run_study(
     issues common on HPC clusters, then copied to out_dir/optuna/study.db on
     completion.  Set storage: sqlite:///... in the YAML config to override.
 
+    Parallel workers: start the same command N times with ``storage: journal:<path on the shared
+    filesystem>``.  Every process joins the study named ``spec_name``; ``n_trials`` is the total
+    for the study, not per worker, and each worker stops once the study holds that many trials.
+    ``defaults`` (dotted name -> value) is enqueued once as the first trial.
+
     Args:
         spec_name:   human-readable experiment name (used for the study name).
         optuna_cfg:  dict with n_trials, direction, sampler, pruner, timeout,
                      storage.  Missing keys fall back to _DEFAULT_OPTUNA_CFG.
         out_dir:     experiment output directory.
         objective:   function (trial) -> float to maximise/minimise.
-        defaults:    {optuna param name: default value}; enqueued as trial 0 of a new
-                     study so every study includes the paper configuration (see
-                     ``default_params``).
     """
     import shutil
     import uuid
@@ -207,9 +233,12 @@ def run_study(
     # out_dir once the study finishes.  A user-supplied storage: value bypasses
     # this and is used directly.
     user_storage = cfg["storage"]
+    journal = None
     if user_storage:
         tmp_db  = None
-        storage = user_storage
+        storage = open_storage(user_storage)
+        if isinstance(user_storage, str) and user_storage.startswith("journal:"):
+            journal = Path(user_storage[len("journal:"):]).expanduser()
     else:
         tmp_db  = Path(f"/tmp/optuna_{spec_name}_{uuid.uuid4().hex[:8]}.db")
         storage = f"sqlite:///{tmp_db}"
@@ -223,20 +252,22 @@ def run_study(
         load_if_exists=True,
     )
 
-    # Trial 0 = the defaults. Only on an empty study: workers joining a shared study
-    # (or a resumed one) must not enqueue it again.
-    if defaults and not study.get_trials(deepcopy=False):
-        study.enqueue_trial(defaults, skip_if_exists=True)
+    _enqueue_defaults_once(study, defaults or {}, journal)
 
     log.info(
         "Starting Optuna study '%s': %d trials, direction=%s",
         spec_name, cfg["n_trials"], direction,
     )
 
+    # n_trials is the study's total: with several workers each one stops when the shared study
+    # holds that many trials (running ones included), so no worker overshoots.
+    from optuna.study import MaxTrialsCallback
+
     try:
         study.optimize(
             objective,
-            n_trials=cfg["n_trials"],
+            n_trials=None if journal else cfg["n_trials"],
+            callbacks=[MaxTrialsCallback(cfg["n_trials"], states=None)] if journal else None,
             timeout=cfg["timeout"],
             gc_after_trial=True,  # force gc.collect() between trials to prevent GPU memory accumulation
         )
