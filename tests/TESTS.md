@@ -234,6 +234,13 @@ NET6. The heatmap (Experiment E) configs carry the widths decided on 30 Oct (spe
 Expected:
 - `PASS every heatmap experiment: resolved hidden sizes -> the table above, for every trainer`
 
+### test_report_initial_firing_rate.py  (`make test-initial-firing-rate`)
+NET5 (D9). Before epoch 1, one forward pass over one training batch records the firing rate of each hidden layer (output layer left out) in `metrics.json` as `initial_firing_rate`; the initialisation is unchanged, and the pass restores the global RNG, the loader's shuffling generator and the neuron state. Seam: `experiment._train_and_evaluate` on a tiny FC network (two hidden layers) with the synthetic loader, read back through `metrics.json`; the "without" run replaces the measurement by a no-op.
+Expected:
+- `PASS metrics.json initial_firing_rate: one value per hidden layer, in [0, 1]`
+- `PASS silent network (threshold very high): 0 for every layer`
+- `PASS training result with and without the measurement, same seed: identical`
+
 ### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
 NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
 Expected:
