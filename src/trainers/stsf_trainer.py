@@ -140,13 +140,10 @@ class STSFTrainer(BaseTrainer):
             for p in self.network.parameters():
                 p.grad = None
 
-        spk_sum = None
-
         for t in range(T):
             spks, mems = self.network(data[t])      # spks: list of [B, hidden_l] per layer
-            # Output read: spikes, or the integrator head's membrane.
-            y_out = mems[-1] if self.integrator_head else spks[-1]
-            spk_sum = y_out if spk_sum is None else spk_sum + y_out
+            # Output read: the integrator head's membrane.
+            y_out = mems[-1]
 
             # Output error: δ_o = s_o - s_d   [B, n_classes]
             error = y_out - tgt
@@ -190,16 +187,9 @@ class STSFTrainer(BaseTrainer):
             self.optimizer.step()
         self._count_update()
 
-        # Compare accumulated spike counts against the rate-scaled target (tgt * T).
-        # Without this scaling the loss *increases* as the correctly-firing class
-        # accumulates more spikes than the one-hot 1.0 target.
-        if self.integrator_head:
-            # The head's membrane at the last step is already the running sum: compare it to the one-hot.
-            loss = self.loss_fn(y_out, tgt)
-            pred = self.network.logits().argmax(dim=1, keepdim=True)
-        else:
-            loss = self.loss_fn(spk_sum, tgt * T)
-            pred = spk_sum.argmax(dim=1, keepdim=True)
+        # The head's membrane at the last step is already the running sum: compare it to the one-hot.
+        loss = self.loss_fn(y_out, tgt)
+        pred = self.network.logits().argmax(dim=1, keepdim=True)
         return loss, pred
 
     def reset(self):

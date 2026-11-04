@@ -42,7 +42,6 @@ class ConvSNN(BaseSNN):
         beta: float = 0.95,
         threshold: float = 1.0,
         spike_grad=None,
-        out_integrator: bool = False,
         out_beta: float = 1.0,
         preset: str = "small",
         channels: Sequence[int] | None = None,
@@ -59,7 +58,8 @@ class ConvSNN(BaseSNN):
             raise ValueError("in_shape must be (C, H, W).")
         self.in_shape = tuple(int(v) for v in in_shape)
         self._n_classes = int(num_classes)
-        self.out_integrator = bool(out_integrator)
+        self.out_beta = float(out_beta)
+        self.out_integrator = True  # internal marker read by the trainers; not a config key
 
         if preset not in PRESETS:
             raise ValueError(f"Unknown conv preset {preset!r}. Known presets: {', '.join(PRESETS)}.")
@@ -102,15 +102,11 @@ class ConvSNN(BaseSNN):
 
         # --- Classifier: flat_features -> num_classes ---
         self.fc = nn.Linear(flat_features, self._n_classes, bias=False)
-        if self.out_integrator:
-            # Pure Leaky Integrator: never fires, no decay (matches TP Sec 3.1).
-            # Use mem_rec[-1] at the final timestep for prediction during eval.
-            self.lif_out = snn.Leaky(
-                beta=float(out_beta), threshold=1e9, spike_grad=spike_grad,
-                init_hidden=True, output=True,
-            )
-        else:
-            self.lif_out = snn.Leaky(beta=beta, threshold=threshold, spike_grad=spike_grad, init_hidden=True, output=True)
+        # Integrator head: never fires, decay out_beta (matches TP Sec 3.1).
+        self.lif_out = snn.Leaky(
+            beta=float(out_beta), threshold=1e9, spike_grad=spike_grad,
+            init_hidden=True, output=True,
+        )
 
         # Minimal registry list (synapses + neurons)
         self.layers = nn.ModuleList([*layers, self.fc, self.lif_out])
@@ -127,7 +123,7 @@ class ConvSNN(BaseSNN):
         print(f"  {'Flat Features':<25} {flat_features}")
         print(f"  {'Beta':<25} {beta}")
         print(f"  {'Threshold':<25} {threshold}")
-        print(f"  {'Out Integrator':<25} {self.out_integrator}")
+        print(f"  {'Out Beta':<25} {out_beta}")
         print(f"{'='*60}\n")
 
     def forward(self, x: torch.Tensor):

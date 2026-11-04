@@ -254,7 +254,6 @@ class ETLPTrainer(BaseTrainer):
             for l in range(len(self.linear_layers))
         ]
 
-        spk_sum = torch.zeros(B, self.n_classes, device=device, dtype=dtype)
         total_loss = torch.zeros((), device=device, dtype=dtype)
 
         # -----------------------------------------------------------------------
@@ -263,9 +262,8 @@ class ETLPTrainer(BaseTrainer):
         pending: dict = {}  # param -> gradient of the teaching events not yet applied
         for t in range(T):
             spk_rec, mem_rec = self.network(data[t])
-            # Output read: spikes, or the integrator head's membrane.
-            y_out = mem_rec[-1] if self.integrator_head else spk_rec[-1]
-            spk_sum.add_(y_out)
+            # Output read: the integrator head's membrane.
+            y_out = mem_rec[-1]
             total_loss = total_loss + F.mse_loss(y_out, y_star)
 
             # -------------------------------------------------------------------
@@ -360,10 +358,7 @@ class ETLPTrainer(BaseTrainer):
             self._apply_pending(pending)
 
         loss = total_loss / float(T)
-        if self.integrator_head:
-            pred = self.network.logits().argmax(dim=1, keepdim=True)
-        else:
-            pred = spk_sum.argmax(dim=1, keepdim=True)
+        pred = self.network.logits().argmax(dim=1, keepdim=True)
         return loss.detach(), pred
 
     @staticmethod

@@ -40,7 +40,7 @@ class BaseSNN(nn.Module, ABC):
     def logits(self) -> torch.Tensor:
         """The output head's membrane at the final step, [batch, n_classes].
 
-        With an integrator head (``out_integrator=True``, decay ``out_beta``) the head never fires, so
+        The output head is an integrator (decay ``out_beta``) that never fires, so
         this is the running sum of the output currents. Call it after the last forward step of a sample.
         """
         if self._logits is None:

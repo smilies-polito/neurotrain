@@ -39,8 +39,6 @@ def _spec(name: str, **override):
     model = {"name": "fc_snn", "in_shape": [20], "num_classes": 4, "hidden_sizes": [8]}
     if name == "eprop":
         model["name"] = "r_snn"
-    if name == "tp":
-        model["out_integrator"] = True
     return ExperimentSpec(
         name=f"{name}_adam",
         opt=False,

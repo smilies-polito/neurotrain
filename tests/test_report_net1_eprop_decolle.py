@@ -34,7 +34,6 @@ def _spec(trainer: str, **extra):
         "in_shape": [N_IN],
         "num_classes": C,
         "hidden_sizes": [8],
-        "out_integrator": True,
         "out_beta": OUT_BETA,
     }
     return ExperimentSpec(

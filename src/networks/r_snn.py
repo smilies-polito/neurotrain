@@ -21,13 +21,9 @@ class RSNN(BaseSNN):
     Returns: (spk_rec, mem_rec) with one entry per spiking layer (hidden rec layers + output).
 
     Args:
-        out_integrator: If True, the output layer neuron (lif_out) is configured as a
-            pure Leaky Integrator (beta=1.0, threshold=1e9 so it never fires).
-            The output neuron computes mem += W·spk at each step without spiking.
-            Use mem_rec[-1] at the final timestep for prediction (do not accumulate
-            over timesteps — the membrane already accumulates internally).
-            out_beta is its decay (default 1.0).
-            If False (default), lif_out uses the same beta/threshold as hidden layers.
+        out_beta: Decay of the integrator head (default 1.0, a pure running sum). The output
+            layer (lif_out) is always an integrator head with threshold=1e9, so it never fires;
+            predict with ``logits()``.
     """
     net_tags = frozenset({"fully_connected", "recurrent", "baseline"})
     is_recurrent = True
@@ -41,7 +37,6 @@ class RSNN(BaseSNN):
         threshold: float = 1.0,
         spike_grad=None,
         reset_mechanism: str = "subtract",
-        out_integrator: bool = False,
         out_beta: float = 1.0,
     ) -> None:
         super().__init__()
@@ -54,7 +49,7 @@ class RSNN(BaseSNN):
 
         self.in_shape = tuple(int(v) for v in in_shape)
         self._n_classes = int(num_classes)
-        self.out_integrator = bool(out_integrator)
+        self.out_integrator = True  # internal marker read by the trainers; not a config key
         self.out_beta = float(out_beta)
 
         hidden_sizes = [int(v) for v in hidden_sizes]
@@ -94,28 +89,16 @@ class RSNN(BaseSNN):
             self.recurrent_layers.append(rlif)
             prev_features = int(layer_features)
 
-        # Output head — pure Leaky Integrator when out_integrator=True
+        # Output head: pure Leaky Integrator (decay out_beta, threshold=1e9 so it never fires).
         self.fc_out = nn.Linear(prev_features, self.n_classes, bias=False)
-        if out_integrator:
-            # beta=1.0 (no decay), threshold=1e9 (never fires) → mem += W*spk each step.
-            # Use mem_rec[-1] at the final timestep for prediction during eval.
-            self.lif_out = snn.Leaky(
-                beta=float(out_beta),
-                threshold=1e9,
-                spike_grad=spike_grad,
-                reset_mechanism=reset_mechanism,
-                init_hidden=True,
-                output=True,
-            )
-        else:
-            self.lif_out = snn.Leaky(
-                beta=float(beta),
-                threshold=float(threshold),
-                spike_grad=spike_grad,
-                reset_mechanism=reset_mechanism,
-                init_hidden=True,
-                output=True,
-            )
+        self.lif_out = snn.Leaky(
+            beta=float(out_beta),
+            threshold=1e9,
+            spike_grad=spike_grad,
+            reset_mechanism=reset_mechanism,
+            init_hidden=True,
+            output=True,
+        )
 
         # Minimal alternating list (Linear, RLeaky, ..., Linear, Leaky)
         self.layers = nn.ModuleList()
@@ -135,7 +118,7 @@ class RSNN(BaseSNN):
         print(f"  {'Beta':<25} {beta}")
         print(f"  {'Threshold':<25} {threshold}")
         print(f"  {'Reset Mechanism':<25} {reset_mechanism}")
-        print(f"  {'Out Integrator':<25} {out_integrator}")
+        print(f"  {'Out Beta':<25} {out_beta}")
         print(f"{'='*60}\n")
 
     def forward(self, x: torch.Tensor):
