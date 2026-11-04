@@ -73,7 +73,7 @@ class _LayerInfo:
 
     __slots__ = (
         "synapse", "neuron", "kind", "is_recurrent",
-        "beta", "threshold", "pool", "out_spatial",
+        "beta", "threshold", "pool", "out_spatial", "n_readout",
     )
 
     def __init__(self, synapse, neuron, pool=None):
@@ -283,6 +283,12 @@ class DECOLLETrainer(BaseTrainer):
             [synapse, optional pool, neuron, ...]
         """
         raw = list(network.layers)
+        # Configurable networks keep pool{i} next to conv{i} but not in ``layers``: pair them by index.
+        named_pool = {
+            getattr(network, f"conv{n}"): getattr(network, f"pool{n}")
+            for n in range(1, 64)
+            if hasattr(network, f"conv{n}") and hasattr(network, f"pool{n}")
+        }
         infos: List[_LayerInfo] = []
         i = 0
 
@@ -304,10 +310,10 @@ class DECOLLETrainer(BaseTrainer):
 
             if is_synapse:
                 synapse = module
-                pool = None
+                pool = named_pool.get(module)
                 i += 1
 
-                if i < len(raw) and isinstance(raw[i], POOL_TYPES):
+                if pool is None and i < len(raw) and isinstance(raw[i], POOL_TYPES):
                     pool = raw[i]
                     i += 1
 
@@ -336,6 +342,27 @@ class DECOLLETrainer(BaseTrainer):
     # Readout matrices G and H
     # ══════════════════════════════════════════════════════════════════════
 
+    def _set_readout_sizes(self) -> None:
+        """Give each layer its readout input size: the whole (pooled) feature map for a Conv layer.
+
+        [PAPER Table 2] The local classifiers are dense on the flattened spatial map. The map size
+        comes from one dummy forward pass (no state is kept: the network is reset after it).
+        """
+        for info in self.layer_info:
+            info.n_readout = info.n_output_features
+        if not any(info.kind == "conv" for info in self.layer_info):
+            return
+        net = self.network
+        device = next(net.parameters()).device
+        with torch.no_grad():
+            net.reset()
+            spk_list, _ = net(torch.zeros(1, *net.in_shape, device=device))
+            net.reset()
+        for info, spk in zip(self.layer_info, spk_list):
+            if spk.dim() == 4:
+                info.out_spatial = tuple(spk.shape[-2:])
+                info.n_readout = int(spk[0].numel())
+
     def _build_readout_matrices(self) -> None:
         """
         Create fixed random readout (G) and feedback (H) matrices.
@@ -343,10 +370,11 @@ class DECOLLETrainer(BaseTrainer):
         [PAPER Sec.2.3] Each layer has a fixed random readout G^l.
         [PAPER Sec.2.3.2] Feedback H may be G^T times sign-concordant noise.
         """
+        self._set_readout_sizes()
         for idx, info in enumerate(self.layer_info):
-            n_post = info.n_output_features
+            n_post = info.n_readout
 
-            is_output = (idx == self.n_layers - 1) and (n_post == self.n_classes)
+            is_output = (idx == self.n_layers - 1) and (info.n_output_features == self.n_classes)
 
             if is_output:
                 g = torch.eye(self.n_classes)
@@ -519,19 +547,10 @@ class DECOLLETrainer(BaseTrainer):
         Compute the local classifier output Y^l from the spike/state tensor of layer l.
 
         [PAPER Sec.2.3] Each layer has a fixed random readout Y^l = G^l S^l.
-        [DIVERGENCE — GAP for conv layers] For conv feature maps, this implementation
-        uses Global Average Pooling over spatial dimensions before applying G^l.
-        The paper's DvsGesture architecture (Table 2) uses dense (fully connected)
-        local classifiers that operate on the full flattened spatial feature map.
-        GAP reduces the information available to the readout and changes the
-        effective gradient signal propagated back to the conv weights.
+        [PAPER Table 2] Conv feature maps are read densely over the whole flattened (pooled)
+        spatial map, so G^l is [n_classes, C*H*W] (TR7); no spatial averaging.
         """
-        if spk_k.dim() == 4:
-            spk_flat = spk_k.mean(dim=(2, 3))
-        else:
-            spk_flat = spk_k
-
-        return torch.matmul(spk_flat, self.G[layer_idx].t())
+        return torch.matmul(spk_k.flatten(1), self.G[layer_idx].t())
 
     # ══════════════════════════════════════════════════════════════════════
     # Main training loop
@@ -697,11 +716,7 @@ class DECOLLETrainer(BaseTrainer):
                     dldy = delta_y / float(self.n_classes)
                     err_k = torch.matmul(dldy, self.H[k].t())
 
-                    if info.kind == "conv" and spk_k.dim() == 4:
-                        err_spatial = err_k.unsqueeze(-1).unsqueeze(-1)
-                        supervised_mod = err_spatial * g_k
-                    else:
-                        supervised_mod = err_k * g_k
+                    supervised_mod = err_k.view_as(g_k) * g_k
 
                     mod = supervised_mod + reg_u_grad
 
@@ -718,38 +733,14 @@ class DECOLLETrainer(BaseTrainer):
 
                     kH, kW = weight.shape[2], weight.shape[3]
 
-                    col = F.unfold(
-                        p_k,
-                        kernel_size=(kH, kW),
-                        stride=stride,
-                        padding=padding,
-                        dilation=dilation,
-                    )
-                    expected_positions = col.shape[-1]
-                    got_positions = mod.flatten(2).shape[-1]
-
+                    # The neuron sits after the pool: send mod back through it (exact pool backward).
                     mod_for_conv = mod
-
-                    if got_positions != expected_positions:
-                        H_in, W_in = p_k.shape[2], p_k.shape[3]
-
-                        stride_h, stride_w = stride if isinstance(stride, tuple) else (stride, stride)
-                        pad_h, pad_w = padding if isinstance(padding, tuple) else (padding, padding)
-                        dil_h, dil_w = dilation if isinstance(dilation, tuple) else (dilation, dilation)
-
-                        H_out = (H_in + 2 * pad_h - dil_h * (kH - 1) - 1) // stride_h + 1
-                        W_out = (W_in + 2 * pad_w - dil_w * (kW - 1) - 1) // stride_w + 1
-
-                        if H_out * W_out != expected_positions:
-                            raise RuntimeError(
-                                f"Internal conv shape mismatch: expected_positions={expected_positions}, "
-                                f"but computed H_out={H_out}, W_out={W_out}"
-                            )
-
-                        scale = expected_positions / float(got_positions)
-                        mod_for_conv = F.interpolate(
-                            mod, size=(H_out, W_out), mode="nearest"
-                        ) / scale
+                    if info.pool is not None:
+                        with torch.enable_grad():
+                            cur = F.conv2d(
+                                p_k, weight.detach(), stride=stride, padding=padding, dilation=dilation
+                            ).requires_grad_(True)
+                            mod_for_conv = torch.autograd.grad(info.pool(cur), cur, grad_outputs=mod)[0]
 
                     dw_norm = self._update_conv(
                         weight, mod_for_conv, p_k, B,
