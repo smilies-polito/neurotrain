@@ -210,3 +210,9 @@ NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=F
 Expected:
 - `PASS recurrent Linear bias → None`
 - `PASS hidden spikes over T with zero input, fresh network → 0`
+
+### test_report_parallel_optuna.py  (`make test-parallel-optuna`)
+Ticket 16 (D22). Several processes join one Optuna study by name through a journal file storage (`storage: journal:<path>`); `n_trials` is the study total and each worker stops when the shared study holds that many trials; the defaults trial is enqueued once (marker file next to the journal). SQLite stays the default for single-process runs. Seam: `campaign.optuna_opt.run_study` called by two local worker processes on a temp journal file, synthetic objective, no training.
+Expected:
+- `PASS two workers, 4-trial study: 4 distinct trials, none lost or duplicated`
+- `PASS trial 0 = defaults with two workers: enqueued once`
