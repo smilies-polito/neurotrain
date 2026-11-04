@@ -326,7 +326,7 @@ def _main(spec: ExperimentSpec, out: Path) -> None:
     # ── Optuna run (opt=True) ───────────────────────────────────────────────
     # Each trial resolves tunable blocks to concrete values, then trains.
     # All trials run in the same subprocess; GPU memory is freed between trials.
-    from campaign.optuna_opt import run_study, suggest_from_cfg
+    from campaign.optuna_opt import default_params, run_study, suggest_from_cfg
 
     def objective(trial) -> float:
         trial_dir = out / "trials" / f"trial_{trial.number:04d}"
@@ -356,6 +356,11 @@ def _main(spec: ExperimentSpec, out: Path) -> None:
         optuna_cfg = optuna_cfg,
         out_dir    = out,
         objective  = objective,
+        defaults   = {
+            **default_params(spec.trainer, "trainer"),
+            **default_params(spec.model, "model"),
+            **default_params(spec.dataset, "dataset"),
+        },
     )
 
     # Save the best trial's config and metrics at the experiment root
