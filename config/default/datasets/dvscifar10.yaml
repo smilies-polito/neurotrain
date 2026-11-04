@@ -1,4 +1,5 @@
 name: DVSCIFAR10
+batch_size: 64   # D19: used by every trainer; gradient accumulation only if a cell runs out of memory
 supported_net_types: [fc, rec, conv, vgg9]
 T:
   value: 10

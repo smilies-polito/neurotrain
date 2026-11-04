@@ -26,6 +26,7 @@ class RSNN(BaseSNN):
             The output neuron computes mem += W·spk at each step without spiking.
             Use mem_rec[-1] at the final timestep for prediction (do not accumulate
             over timesteps — the membrane already accumulates internally).
+            out_beta is its decay (default 1.0).
             If False (default), lif_out uses the same beta/threshold as hidden layers.
     """
     net_tags = frozenset({"fully_connected", "recurrent", "baseline"})
@@ -41,6 +42,7 @@ class RSNN(BaseSNN):
         spike_grad=None,
         reset_mechanism: str = "subtract",
         out_integrator: bool = False,
+        out_beta: float = 1.0,
     ) -> None:
         super().__init__()
 
@@ -73,20 +75,22 @@ class RSNN(BaseSNN):
         prev_features = input_size
         for layer_features in hidden_sizes:
             self.input_layers.append(nn.Linear(prev_features, layer_features, bias=False))
-            self.recurrent_layers.append(
-                snn.RLeaky(
-                    beta=float(beta),
-                    linear_features=int(layer_features),
-                    threshold=float(threshold),
-                    spike_grad=spike_grad,
-                    all_to_all=True,
-                    learn_recurrent=True,
-                    reset_delay=False,
-                    reset_mechanism=reset_mechanism,
-                    init_hidden=True,
-                    output=True,
-                )
+            rlif = snn.RLeaky(
+                beta=float(beta),
+                linear_features=int(layer_features),
+                threshold=float(threshold),
+                spike_grad=spike_grad,
+                all_to_all=True,
+                learn_recurrent=True,
+                reset_delay=False,
+                reset_mechanism=reset_mechanism,
+                init_hidden=True,
+                output=True,
             )
+            # snnTorch builds the recurrent Linear with a bias; drop it (NET3) so no neuron
+            # fires at initialisation without input, like the input and output Linears.
+            rlif.recurrent = nn.Linear(int(layer_features), int(layer_features), bias=False)
+            self.recurrent_layers.append(rlif)
             prev_features = int(layer_features)
 
         # Output head — pure Leaky Integrator when out_integrator=True
@@ -95,7 +99,7 @@ class RSNN(BaseSNN):
             # beta=1.0 (no decay), threshold=1e9 (never fires) → mem += W*spk each step.
             # Use mem_rec[-1] at the final timestep for prediction during eval.
             self.lif_out = snn.Leaky(
-                beta=1.0,
+                beta=float(out_beta),
                 threshold=1e9,
                 spike_grad=spike_grad,
                 reset_mechanism=reset_mechanism,

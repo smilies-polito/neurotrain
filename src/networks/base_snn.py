@@ -19,6 +19,26 @@ class BaseSNN(nn.Module, ABC):
     """
     net_tags: frozenset[str] = frozenset()
 
+    def __init__(self) -> None:
+        super().__init__()
+        self._logits = None
+        # Remember the output layer's membrane after every step; logits() returns the last one.
+        self.register_forward_hook(self._remember_logits)
+
+    @staticmethod
+    def _remember_logits(module, inputs, output) -> None:
+        module._logits = output[1][-1]
+
+    def logits(self) -> torch.Tensor:
+        """The output head's membrane at the final step, [batch, n_classes].
+
+        With an integrator head (``out_integrator=True``, decay ``out_beta``) the head never fires, so
+        this is the running sum of the output currents. Call it after the last forward step of a sample.
+        """
+        if self._logits is None:
+            raise RuntimeError("logits() needs a forward pass first.")
+        return self._logits
+
     @property
     def fully_connected(self) -> bool: return "fully_connected" in self.net_tags
 

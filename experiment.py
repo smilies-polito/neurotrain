@@ -54,6 +54,15 @@ from campaign.neurobench_eval import run_neurobench
 # They must be stripped before passing config dicts to constructors.
 _CONFIG_METADATA_KEYS = {"supported_net_types", "net_type"}
 
+def batch_size_of(spec: ExperimentSpec) -> int:
+    """Batch size of the loaders and the trainer: the dataset YAML's `batch_size` (D19),
+    or `runtime.batch_size` when a config sets it explicitly (it wins)."""
+    size = spec.runtime.get("batch_size", spec.dataset.get("batch_size"))
+    if size is None:
+        raise ValueError(f"{spec.name}: no batch_size in the dataset block or in runtime")
+    return int(size)
+
+
 def _strip_metadata(cfg: dict) -> dict:
     """Remove campaign-level metadata keys that are not constructor arguments."""
     return {k: v for k, v in cfg.items() if k not in _CONFIG_METADATA_KEYS}
@@ -118,7 +127,8 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     # ── Dataset ────────────────────────────────────────────────────────────
     ds_cfg = dict(spec.dataset)
     dataset_name = ds_cfg.pop("name")
-    batch_size   = spec.runtime.get("batch_size", 256)
+    batch_size   = batch_size_of(spec)
+    ds_cfg.pop("batch_size", None)
     T            = ds_cfg.get("T", 25)
 
     if dataset_name not in LOADER_REGISTRY:
@@ -338,7 +348,7 @@ def _main(spec: ExperimentSpec, out: Path) -> None:
     # ── Optuna run (opt=True) ───────────────────────────────────────────────
     # Each trial resolves tunable blocks to concrete values, then trains.
     # All trials run in the same subprocess; GPU memory is freed between trials.
-    from campaign.optuna_opt import run_study, suggest_from_cfg
+    from campaign.optuna_opt import default_params, run_study, suggest_from_cfg
 
     def objective(trial) -> float:
         trial_dir = out / "trials" / f"trial_{trial.number:04d}"
@@ -368,6 +378,11 @@ def _main(spec: ExperimentSpec, out: Path) -> None:
         optuna_cfg = optuna_cfg,
         out_dir    = out,
         objective  = objective,
+        defaults   = {
+            **default_params(spec.trainer, "trainer"),
+            **default_params(spec.model, "model"),
+            **default_params(spec.dataset, "dataset"),
+        },
     )
 
     # Save the best trial's config and metrics at the experiment root
