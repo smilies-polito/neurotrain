@@ -18,8 +18,10 @@ Few-shot Learning:
 
 from pathlib import Path
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, Subset
 import numpy as np
+
+from datasets.validation_split import DEFAULT_FRACTION, stratified_split
 
 # NeuroBench dataset imports
 from neurobench.datasets import SpeechCommands, PrimateReaching, MackeyGlass, WISDM
@@ -177,6 +179,18 @@ class MackeyGlassWrapper(Dataset):
         return data[indices]
 
 
+def _holdout(train_wrapped, labels=None):
+    """Fixed validation split of a NeuroBench training set: ``(train, validation)`` subsets.
+
+    Stratified by ``labels`` for the classification sets; ``None`` (regression) gives a fixed random
+    split. 10 percent of train (no published split), independent of the run seed.
+    """
+    if labels is None:
+        labels = [0] * len(train_wrapped)
+    train_idx, val_idx = stratified_split(labels, fraction=DEFAULT_FRACTION)
+    return Subset(train_wrapped, train_idx), Subset(train_wrapped, val_idx)
+
+
 def SpeechCommandsLoader(batch_size: int, T: int, pin_memory: bool = False, seed=None):
     """
     Returns DataLoaders for Google Speech Commands (keyword spotting).
@@ -188,9 +202,12 @@ def SpeechCommandsLoader(batch_size: int, T: int, pin_memory: bool = False, seed
     
     # NeuroBench v2.x uses 'path' parameter, not 'root'
     train_dataset = SpeechCommands(path=DATA_ROOT.as_posix(), subset="training")
+    # The dataset ships its own validation list (Warden 2018): use it instead of carving one.
+    val_dataset = SpeechCommands(path=DATA_ROOT.as_posix(), subset="validation")
     test_dataset = SpeechCommands(path=DATA_ROOT.as_posix(), subset="testing")
     
     train_wrapped = SpeechCommandsWrapper(train_dataset, T)
+    val_wrapped = SpeechCommandsWrapper(val_dataset, T)
     test_wrapped = SpeechCommandsWrapper(test_dataset, T)
     
     trainloader = DataLoader(
@@ -198,6 +215,13 @@ def SpeechCommandsLoader(batch_size: int, T: int, pin_memory: bool = False, seed
         batch_size=batch_size,
         num_workers=4,
         shuffle=True,
+        pin_memory=pin_memory,
+    )
+    valloader = DataLoader(
+        val_wrapped,
+        batch_size=batch_size,
+        num_workers=4,
+        shuffle=False,
         pin_memory=pin_memory,
     )
     testloader = DataLoader(
@@ -208,7 +232,7 @@ def SpeechCommandsLoader(batch_size: int, T: int, pin_memory: bool = False, seed
         pin_memory=pin_memory,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader
 
 
 def WISDMLoader(batch_size: int, T: int, pin_memory: bool = False, seed=None):
@@ -225,12 +249,22 @@ def WISDMLoader(batch_size: int, T: int, pin_memory: bool = False, seed=None):
     
     train_wrapped = WISDMWrapper(train_dataset, T)
     test_wrapped = WISDMWrapper(test_dataset, T)
+    train_wrapped, val_wrapped = _holdout(
+        train_wrapped, [int(torch.as_tensor(train_dataset[i][1]).reshape(-1)[0]) for i in range(len(train_dataset))]
+    )
     
     trainloader = DataLoader(
         train_wrapped,
         batch_size=batch_size,
         num_workers=4,
         shuffle=True,
+        pin_memory=pin_memory,
+    )
+    valloader = DataLoader(
+        val_wrapped,
+        batch_size=batch_size,
+        num_workers=4,
+        shuffle=False,
         pin_memory=pin_memory,
     )
     testloader = DataLoader(
@@ -241,7 +275,7 @@ def WISDMLoader(batch_size: int, T: int, pin_memory: bool = False, seed=None):
         pin_memory=pin_memory,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader
 
 
 def PrimateReachingLoader(batch_size: int, T: int, pin_memory: bool = False, seed=None):
@@ -269,12 +303,20 @@ def PrimateReachingLoader(batch_size: int, T: int, pin_memory: bool = False, see
     
     train_wrapped = PrimateReachingWrapper(train_dataset, T)
     test_wrapped = PrimateReachingWrapper(test_dataset, T)
+    train_wrapped, val_wrapped = _holdout(train_wrapped)
     
     trainloader = DataLoader(
         train_wrapped,
         batch_size=batch_size,
         num_workers=4,
         shuffle=True,
+        pin_memory=pin_memory,
+    )
+    valloader = DataLoader(
+        val_wrapped,
+        batch_size=batch_size,
+        num_workers=4,
+        shuffle=False,
         pin_memory=pin_memory,
     )
     testloader = DataLoader(
@@ -285,7 +327,7 @@ def PrimateReachingLoader(batch_size: int, T: int, pin_memory: bool = False, see
         pin_memory=pin_memory,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader
 
 
 def MackeyGlassLoader(batch_size: int, T: int, pin_memory: bool = False, seed=None):
@@ -313,12 +355,20 @@ def MackeyGlassLoader(batch_size: int, T: int, pin_memory: bool = False, seed=No
     
     train_wrapped = MackeyGlassWrapper(train_dataset, T)
     test_wrapped = MackeyGlassWrapper(test_dataset, T)
+    train_wrapped, val_wrapped = _holdout(train_wrapped)
     
     trainloader = DataLoader(
         train_wrapped,
         batch_size=batch_size,
         num_workers=4,
         shuffle=True,
+        pin_memory=pin_memory,
+    )
+    valloader = DataLoader(
+        val_wrapped,
+        batch_size=batch_size,
+        num_workers=4,
+        shuffle=False,
         pin_memory=pin_memory,
     )
     testloader = DataLoader(
@@ -329,7 +379,7 @@ def MackeyGlassLoader(batch_size: int, T: int, pin_memory: bool = False, seed=No
         pin_memory=pin_memory,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader
 
 
 # Dataset metadata for automatic configuration

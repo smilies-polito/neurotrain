@@ -277,7 +277,7 @@ The `default:` section provides universal defaults. Dataset-specific sections (e
 
 ### New dataset
 
-1. Create `src/datasets/my_dataset_loader.py` implementing the standard loader interface (returns a `(train_loader, test_loader)` tuple)
+1. Create `src/datasets/my_dataset_loader.py` implementing the standard loader interface (returns a `(train_loader, val_loader, test_loader)` tuple; carve the validation set from train with `datasets.validation_split`, fixed and stratified)
 2. Register it in the dataset factory
 3. Create `config/default/datasets/my_dataset.yaml`:
 

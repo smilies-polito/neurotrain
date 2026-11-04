@@ -39,6 +39,7 @@ def _fake_shd():
 
         def __init__(self, save_to=None, train=True, transform=None):
             self.transform = transform
+            self.targets = [0] * len(NAMES)  # the loader reads the classes to split off validation
 
         def __len__(self):
             return len(NAMES)
@@ -55,7 +56,7 @@ def _fake_shd():
 
 
 def _frames(mod, root, T=100, **kw):
-    _, test = mod.SHDLoader(
+    _, _, test = mod.SHDLoader(
         batch_size=1, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=False, **kw
     )
     return torch.cat([x for x, _ in test], dim=1)  # [T, N, 700]
@@ -91,7 +92,7 @@ def test_shd_bins_report(monkeypatch, tmp_path):
     # cache folders on disk, one per (bin width, duration)
     for key, kw in {"10ms": dict(T=100), "20ms": dict(T=50, bin_width=0.02), "2s": dict(T=200, duration=2.0)}.items():
         # tonic's DiskCachedDataset creates the folder when the first sample is read
-        _, test = mod.SHDLoader(
+        _, _, test = mod.SHDLoader(
             batch_size=1, num_workers=0, data_root=str(tmp_path / key), use_cache=True, **kw
         )
         next(iter(test))

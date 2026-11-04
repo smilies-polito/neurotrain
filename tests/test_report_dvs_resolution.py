@@ -51,6 +51,7 @@ def _fake_class():
         def __init__(self, save_to=None, train=True, transform=None):
             self.transform = transform
             self.data = [f"r{i}" for i in range(10)]
+            self.targets = [i % 3 for i in range(10)]  # the loaders read the classes to split off validation
 
         def __len__(self):
             return 10
@@ -67,10 +68,10 @@ def _batch(monkeypatch, name, root, **kw):
     with monkeypatch.context() as mp:
         mod = importlib.import_module(module)
         mp.setattr(mod, attr, _fake_class())
-        if name == "dvscifar10":  # the split (DS4) is not under test here: 8 train / 2 test
+        if name == "dvscifar10":  # the split (DS4) is not under test here: 7 train / 1 val / 2 test
             mp.setattr(mod, "read_split_file", lambda: None)
-            mp.setattr(mod, "split_indices", lambda data, split: (list(range(8)), [8, 9]))
-        _, test = getattr(mod, fn)(
+            mp.setattr(mod, "split_indices", lambda data, split: (list(range(7)), [7], [8, 9]))
+        _, _, test = getattr(mod, fn)(
             batch_size=2, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=False, **kw
         )
         return next(iter(test))[0]

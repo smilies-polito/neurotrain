@@ -6,7 +6,7 @@ import random
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 
 import h5py
 from tonic import transforms as tonic_transforms
@@ -15,6 +15,7 @@ from tonic.io import make_structured_array
 
 from datasets.event_cache import cache_location, with_cache
 from datasets.rate import time_major_collate
+from datasets.validation_split import eval_loader, policy_split
 
 
 class _SHDFixed(SHD):
@@ -50,6 +51,12 @@ class _SHDFixed(SHD):
         if self.target_transform is not None:
             target = self.target_transform(target)
         return events, target
+
+    @property
+    def targets(self) -> list[int]:
+        """Class of every recording, read from the HDF5 file (tonic's SHD has no ``targets``)."""
+        with h5py.File(os.path.join(self.location_on_system, self.data_filename), "r") as f:
+            return f["labels"][:].astype(int).tolist()
 
 
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
@@ -88,9 +95,10 @@ def SHDLoader(
     use_cache: bool = True,  # cache preprocessed frames alongside the dataset
     bin_width: float = 0.01,  # seconds per bin
     duration: float = 1.0,  # seconds kept from the start of each recording
+    val_fraction: float | None = None,  # share of each class moved from train to validation; None = standard split
 ):
     """
-    Build train/test DataLoaders for SHD with fixed-bin spike-count frames.
+    Build train/validation/test DataLoaders for SHD with fixed-bin spike-count frames.
 
     Output batch shapes:
       - data:   [T, B, 700]
@@ -143,6 +151,8 @@ def SHDLoader(
     train_ds = _SHDFixed(save_to=str(Path(data_root) / "SHD"), train=True, transform=transform)
     test_ds = _SHDFixed(save_to=str(Path(data_root) / "SHD"), train=False, transform=transform)
 
+    labels = list(train_ds.targets)  # read before the cache wrapper hides the dataset's attributes
+
     # Wrap with disk cache to avoid re-processing raw events on every access.
     # The cache folder is named from every preprocessing setting (see datasets/event_cache.py).
     dataset_dir = Path(data_root) / "SHD"
@@ -156,6 +166,11 @@ def SHDLoader(
     )
     train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
     test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
+
+    # Validation = held-out part of train (fixed, stratified, independent of the run seed); same frames as test.
+    train_idx, val_idx = policy_split("shd", labels, val_fraction)
+    val_ds = Subset(train_ds, val_idx)
+    train_ds = Subset(train_ds, train_idx)
 
     g = None
     worker_init_fn = None
@@ -175,6 +190,8 @@ def SHDLoader(
         collate_fn=time_major_collate,
     )
 
+    valloader = eval_loader(val_ds, batch_size, num_workers, pin_memory, worker_init_fn)
+
     testloader = DataLoader(
         test_ds,
         batch_size=batch_size,
@@ -187,4 +204,4 @@ def SHDLoader(
         collate_fn=time_major_collate,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader

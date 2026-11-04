@@ -13,18 +13,20 @@ from tonic.datasets import CIFAR10DVS
 from datasets.event_cache import cache_location, with_cache
 from datasets.event_frames import cache_settings, frame_transform, resolve_resolution, DENOISE_US
 from datasets.rate import time_major_collate
+from datasets.validation_split import eval_loader
 
 
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
 
 # Standard split (DS4, D7-D9): per class, recordings in numeric index order (_0, _1, ... _999, not string
-# order), first 900 train / last 100 test (indices 900-999),
-# as in SpikingJelly's CIFAR10DVS example (https://github.com/fangwei123456/spikingjelly) and Fang et al. 2021.
+# order), first 900 train / last 100 test (indices 900-999), as in SpikingJelly's CIFAR10DVS example
+# (https://github.com/fangwei123456/spikingjelly) and Fang et al. 2021. FW3 carves the validation split from
+# train in the same file: indices 810-899 of every class (10% of train; no published validation split exists).
 SPLIT_FILE = Path(__file__).resolve().parent / "splits" / "dvscifar10_split.txt"
 
 
 def read_split_file(path: str | Path | None = None) -> dict[str, list[str]]:
-    """Read the split file: {"train": [...], "test": [...]} of "<class>/<file>" names, in file order."""
+    """Read the split file: {"train": [...], "val": [...], "test": [...]} of "<class>/<file>" names, in file order."""
     split: dict[str, list[str]] = {}
     for line in Path(path or SPLIT_FILE).read_text().splitlines():
         if line.strip() and not line.startswith("#"):
@@ -33,13 +35,15 @@ def read_split_file(path: str | Path | None = None) -> dict[str, list[str]]:
     return split
 
 
-def split_indices(recordings: list[str], split: dict[str, list[str]]) -> tuple[list[int], list[int]]:
-    """Indices of the train and test recordings in ``recordings`` (paths on disk), in split-file order.
+def split_indices(
+    recordings: list[str], split: dict[str, list[str]]
+) -> tuple[list[int], list[int], list[int]]:
+    """Indices of the train, validation and test recordings in ``recordings`` (paths on disk), in split-file order.
 
     Raises ValueError naming recordings that are listed but missing, or on disk but not listed.
     """
     pos = {"/".join(Path(r).parts[-2:]): i for i, r in enumerate(recordings)}
-    listed = set(split["train"]) | set(split["test"])
+    listed = set(split["train"]) | set(split["val"]) | set(split["test"])
     missing = sorted(listed - pos.keys())
     extra = sorted(pos.keys() - listed)
     if missing or extra:
@@ -48,7 +52,7 @@ def split_indices(recordings: list[str], split: dict[str, list[str]]) -> tuple[l
             f"{len(missing)} listed but missing (first: {missing[:3]}), "
             f"{len(extra)} on disk but not listed (first: {extra[:3]})"
         )
-    return [pos[n] for n in split["train"]], [pos[n] for n in split["test"]]
+    return [pos[n] for n in split["train"]], [pos[n] for n in split["val"]], [pos[n] for n in split["test"]]
 
 
 def _seed_worker(worker_id: int) -> None:
@@ -85,14 +89,14 @@ def DVSCifar10Loader(
     resolution: int | list[int] | None = 48,  # frame side (int) or [H, W]; 128 = native sensor
 ):
     """
-    Build train/test DataLoaders for DVS-CIFAR10 (CIFAR10-DVS) with binned event frames.
+    Build train/validation/test DataLoaders for DVS-CIFAR10 (CIFAR10-DVS) with binned event frames.
 
     Output batch shapes:
       - data:   [T, B, 2, 48, 48]   (2 channels = ON/OFF polarities; `resolution` sets the size)
       - target: [B]
 
     Notes:
-      - The split file lists, per class, recordings in numeric index order (test = indices 900-999),
+      - The split file lists, per class, recordings in numeric index order (validation = indices 810-899, test = indices 900-999),
         matching SpikingJelly/Fang et al.; its file names (cifar10_<class>_<index>.aedat4) were written
         from that convention and MUST be verified against the real dataset on the server
         (split_indices fails if they do not match the recordings on disk).
@@ -119,7 +123,7 @@ def DVSCifar10Loader(
     )
 
     # Standard split from the committed file; fails if it does not match the recordings on disk.
-    train_idx, test_idx = split_indices(full_ds.data, read_split_file())
+    train_idx, val_idx, test_idx = split_indices(full_ds.data, read_split_file())
 
     # Cache the whole dataset (split "all") so both subsets share it; the split does not depend on it.
     full_ds = with_cache(
@@ -132,7 +136,7 @@ def DVSCifar10Loader(
         use_cache,
     )
 
-    train_ds, test_ds = Subset(full_ds, train_idx), Subset(full_ds, test_idx)
+    train_ds, val_ds, test_ds = (Subset(full_ds, i) for i in (train_idx, val_idx, test_idx))
 
     g = None
     worker_init_fn = None
@@ -153,6 +157,8 @@ def DVSCifar10Loader(
         collate_fn=time_major_collate,
     )
 
+    valloader = eval_loader(val_ds, batch_size, num_workers, pin_memory, worker_init_fn)
+
     testloader = DataLoader(
         test_ds,
         batch_size=batch_size,
@@ -164,4 +170,4 @@ def DVSCifar10Loader(
         collate_fn=time_major_collate,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader

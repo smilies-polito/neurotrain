@@ -186,10 +186,10 @@ Expected:
 - `PASS MNIST and F-MNIST rate paths, same image: same transform chain`
 
 ### test_report_dvscifar10_split.py  (`make test-dvscifar10-split`)
-DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings in numeric index order: indices 0-899 train, 900-999 test, as in SpikingJelly; file names to be verified on the server), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
+DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings in numeric index order: indices 0-809 train, 810-899 validation (FW3), 900-999 test, as in SpikingJelly; file names to be verified on the server), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
 Expected:
-- `PASS split file: 9000 train, 1000 test, 100 test per class, no overlap`
-- `PASS loader built from the file: 9000 train, 1000 test`
+- `PASS split file: 8100 train, 900 val, 1000 test, 100 test per class, no overlap`
+- `PASS loader built from the file: 8100 train, 900 val, 1000 test`
 - `PASS run seeds 42 and 43: identical test set`
 - `PASS fake folder listed in shuffled order: identical test set`
 - `PASS one recording missing on disk: fails, naming the recording`
@@ -204,3 +204,13 @@ Expected:
 - `PASS same test sample, run seeds 42 and 43: identical`
 - `PASS train sample, run seeds 42 and 43: different`
 - `PASS with and without worker processes: identical`
+
+### test_report_validation_split.py  (`make test-validation-split`)
+FW3 (D13, D14). Every loader returns `(train, validation, test)`; the validation split is carved from train, per class, with a fixed constant seed (`datasets.validation_split.VALIDATION_SPLIT_SEED`), so it does not depend on the run seed. Size per dataset is the most standard one in the literature, cited in `src/datasets/validation_split.py` (`VALIDATION_POLICY`): MNIST 5,000, CIFAR-10 500 per class, SVHN 400 per class, SHD 20 percent, others 10 percent; DVS-CIFAR10 lists its validation recordings in the split file. An HPO trial evaluates validation each epoch, reports it to the pruner, returns the best one as objective, and never evaluates test (nor runs NeuroBench). Seams: `MNISTLoader` on a 200-train / 56-test MNIST written as idx files in a temp folder (image i has grey level i, so sample ids are read back from the batches); `experiment._train_and_evaluate` with a `FakeTrial` and `experiment.main` with a one-trial Optuna study, both on the synthetic loader with `experiment.evaluate` replaced by a recorder that returns scripted validation accuracies 0.2, 0.6, 0.4 (and 0.99 if test is ever evaluated).
+Expected:
+- `PASS train / validation / test sample ids: disjoint, train + validation = the 200 train images`
+- `PASS validation class counts: stratified (within one sample of 10 percent of each class)`
+- `PASS validation ids for seeds 42 and 43: identical`
+- `PASS one HPO trial: calls to evaluate on test: 0`
+- `PASS values reported to the pruner: validation accuracy, one per epoch`
+- `PASS trial objective: best validation accuracy`
