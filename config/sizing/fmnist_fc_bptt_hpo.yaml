@@ -10,6 +10,7 @@ bptt_fc_fmnist_hpo:
     n_startup_trials: 10
     sampler: tpe
     pruner: median
+    storage: journal:logs/repro.journal   # two workers share this study (ticket 16)
   trainer: {name: bptt}
   model: {name: fc_snn, hidden_sizes: [800]}
   dataset: {name: FashionMNIST}
