@@ -293,14 +293,19 @@ def _print_summary(
     print(f"Campaign results — {len(all_metrics)} succeeded, {len(failed)} failed")
     print(f"{'='*70}")
     if all_metrics:
-        header = f"{'Name':<40} {'Test Acc':>9} {'Train Loss':>11}"
+        header = f"{'Name':<40} {'Val Acc':>9} {'Test Acc':>9} {'Train Loss':>11}"
         print(header)
-        print("-" * 65)
+        print("-" * 75)
+
+        def _fmt(v) -> str:  # HPO studies have no test number (FW3): print n/a instead of crashing
+            return f"{v:.4f}" if isinstance(v, (int, float)) else "n/a"
+
         for m in all_metrics:
             print(
                 f"{m.get('name', '?'):<40} "
-                f"{m.get('test_accuracy', 0.0):>9.4f} "
-                f"{m.get('train_loss', 0.0):>11.4f}"
+                f"{_fmt(m.get('val_accuracy')):>9} "
+                f"{_fmt(m.get('test_accuracy')):>9} "
+                f"{_fmt(m.get('train_loss')):>11}"
             )
     if failed:
         print("\nFailed experiments:")
