@@ -35,9 +35,9 @@ def _batches():
 
 
 def _same_loader():
-    """Registry-style loader whose train and test batches are the same ones."""
+    """Registry-style loader whose train, validation and test batches are the same ones."""
     data = _batches()
-    return lambda batch_size=B, T=T, **_kw: (data, data)
+    return lambda batch_size=B, T=T, **_kw: (data, data, data)
 
 
 def _spec(trainer: str, lr: float, head: str):
