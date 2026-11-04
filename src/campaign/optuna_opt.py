@@ -120,10 +120,16 @@ def _suggest_one(trial: "optuna.Trial", name: str, block: dict) -> object:
     )
 
 
+# MedianPruner never prunes before this epoch unless the config says otherwise
+# (``pruner: {type: median, n_warmup_steps: N}``).
+MEDIAN_WARMUP_EPOCHS = 10
+
+
 # ── Study runner ───────────────────────────────────────────────────────────
 
 _DEFAULT_OPTUNA_CFG: dict = {
-    "n_trials": 20,
+    "n_trials": 40,
+    "n_startup_trials": 10,   # TPE start-up trials (random sampling before the model is used)
     "direction": "maximize",
     "sampler": "tpe",
     "pruner": None,
@@ -220,7 +226,7 @@ def run_study(
 
     cfg = {**_DEFAULT_OPTUNA_CFG, **optuna_cfg}
 
-    sampler   = _build_sampler(cfg["sampler"], cfg.get("seed"))
+    sampler   = _build_sampler(cfg["sampler"], cfg.get("seed"), cfg["n_startup_trials"])
     pruner    = _build_pruner(cfg["pruner"])
     direction = cfg["direction"]
 
@@ -283,12 +289,14 @@ def run_study(
     return study
 
 
-def _build_sampler(name: str | None, seed: int | None) -> "optuna.samplers.BaseSampler":
+def _build_sampler(
+    name: str | None, seed: int | None, n_startup_trials: int = 10
+) -> "optuna.samplers.BaseSampler":
     import optuna.samplers as s
 
     name = (name or "tpe").lower()
     if name == "tpe":
-        return s.TPESampler(seed=seed)
+        return s.TPESampler(seed=seed, n_startup_trials=n_startup_trials)
     if name == "random":
         return s.RandomSampler(seed=seed)
     if name in ("cmaes", "cma-es"):
@@ -321,6 +329,7 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
             raise ValueError("Pruner dict config must include a 'type' key.")
         ptype = ptype.lower()
         if ptype == "median":
+            cfg.setdefault("n_warmup_steps", MEDIAN_WARMUP_EPOCHS)
             return p.MedianPruner(**cfg)
         if ptype in ("hyperband", "hb"):
             return p.HyperbandPruner(**cfg)
@@ -346,7 +355,7 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
     # ---------------------------------------------------------------- string
     name = cfg.lower()
     if name == "median":
-        return p.MedianPruner()
+        return p.MedianPruner(n_warmup_steps=MEDIAN_WARMUP_EPOCHS)
     if name in ("hyperband", "hb"):
         return p.HyperbandPruner()
     if name == "threshold":

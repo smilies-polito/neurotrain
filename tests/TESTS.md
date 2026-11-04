@@ -250,6 +250,15 @@ Expected:
 - `PASS OTTT with optimizer: sgd in the config: SGD with momentum, as before`
 - `PASS OSTL with use_optimizer: false: hand-written SGD, no optimizer, weights still move`
 
+### test_report_trial_budget.py  (`make test-trial-budget`)
+FW4 (D17). The trial count comes from `optuna.n_trials` (table: 40, same for every trainer), TPE uses `optuna.n_startup_trials` (default 10), trial 0 of a new study is enqueued with each tunable's default `value`, and the MedianPruner warm-up is configurable (`pruner: {type: median, n_warmup_steps: N}`; a bare `median` warms up for 10 epochs). Seam: `build_campaign` and `experiment.main` for a 6-trial synthetic study on a minimal FC network; the sampler and pruner are read from the study that `run_study` returns.
+Expected:
+- `PASS trial 0 parameters → equal to the defaults`
+- `PASS later trials → not all equal to the defaults`
+- `PASS study trial count → the configured number (6)`
+- `PASS TPE n_startup_trials → 10`
+- `PASS pruner warm-up → as configured (10)`
+
 ### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
 NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
 Expected:
