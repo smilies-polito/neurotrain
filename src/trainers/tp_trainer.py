@@ -554,6 +554,9 @@ class TPTrainer(BaseTrainer):
 
         # Output integrator (Sec 3.1): pure accumulator, no decay/threshold
         mem_out = torch.zeros(B, self.n_classes, device=device)
+        # Undecayed sum of the last hidden layer's spikes: the output update is the exact CE
+        # gradient of the integrator head, err x sum_tau s_tau (not the beta-decayed eps).
+        out_trace = None
 
         if self.optimizer:
             self.optimizer.zero_grad()
@@ -615,6 +618,11 @@ class TPTrainer(BaseTrainer):
                 v_prev_t = v_t[l] if v_t[l] is not None else torch.zeros_like(linear_t)
                 s_prev_raw = s_t_raw[l] if s_t_raw[l] is not None else torch.zeros_like(linear_t)
 
+                # RC: the target path carries the layer's recurrent term, like the student's
+                # RLeaky: + W_rec s~_l^{t-1} (previous target spike, detached: no TBPTT).
+                if self.recurrent_weights and l < len(self.recurrent_weights):
+                    linear_t = linear_t + self.recurrent_weights[l](s_prev_raw.detach())
+
                 v_t[l] = (
                     self.alpha * v_prev_t.detach()
                     + linear_t
@@ -640,7 +648,9 @@ class TPTrainer(BaseTrainer):
             # mem_out^t = mem_out^{t-1} + W_out · s_{L-1}^t
             # Uses the last hidden block's student spike from network.forward().
             # .flatten(1) is needed for VGG9 where the last conv output is spatial.
+            h_last = spk_rec[self.n_blocks - 1].flatten(1).detach()
             mem_out = mem_out + self.output_layer(spk_rec[self.n_blocks - 1].flatten(1))
+            out_trace = h_last if out_trace is None else out_trace + h_last
 
             # ==============================================================
             # Contrastive loss + gradient accumulation — Alg 1 lines 22-27
@@ -729,10 +739,10 @@ class TPTrainer(BaseTrainer):
 
             # ==============================================================
             # Output layer: delta rule (Sec 3.1)
-            # ΔW_out = (softmax(mem_out^t) - c*) ⊗ ε_{L-1}^t  / B
+            # ΔW_out = (softmax(mem_out^t) - c*) ⊗ Σ_τ≤t s_{L-1}^τ  / B   (undecayed trace)
             # ==============================================================
             err = F.softmax(mem_out, dim=1) - c_star                 # [B, C]
-            grad_out = err.t() @ eps_s[-1].flatten(1) / B            # [C, H_{L-1}]
+            grad_out = err.t() @ out_trace / B                       # [C, H_{L-1}]
 
             if self.output_layer.weight.grad is None:
                 self.output_layer.weight.grad = grad_out
