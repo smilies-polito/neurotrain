@@ -30,6 +30,7 @@ class _FakeDataset(torch.utils.data.Dataset):
     def __init__(self, root, train=True, download=False, transform=None):
         self.transform = transform
         self.grey = [60 + 20 * i for i in range(N)]
+        self.targets = list(range(N))  # one sample per class: nothing to split off
 
     def __len__(self):
         return N
@@ -59,42 +60,42 @@ def test_test_encoding_report(monkeypatch):
     asked = "make test-test-encoding\npytest tests/test_report_test_encoding.py -s"
 
     seed(42)
-    _, test = _loaders(monkeypatch, 42)
+    _, _, test = _loaders(monkeypatch, 42)
     first = _first(test)
     second = _first(test)  # next epoch of the same loader
     epochs_same = bool(torch.equal(first, second))
 
     seed(1)
-    _, test_a = _loaders(monkeypatch, 42)
+    _, _, test_a = _loaders(monkeypatch, 42)
     torch.rand(1000)  # trainer A consumes global randomness before evaluating
     a = _first(test_a)
     seed(1)
-    _, test_b = _loaders(monkeypatch, 42)
+    _, _, test_b = _loaders(monkeypatch, 42)
     torch.rand(7)  # trainer B consumes a different amount
     b = _first(test_b)
     trainers_same = bool(torch.equal(a, b))
 
     seed(42)
-    _, t42 = _loaders(monkeypatch, 42)
+    _, _, t42 = _loaders(monkeypatch, 42)
     x42 = _first(t42)
     seed(43)
-    _, t43 = _loaders(monkeypatch, 43)
+    _, _, t43 = _loaders(monkeypatch, 43)
     x43 = _first(t43)
     seeds_same = bool(torch.equal(x42, x43))
 
     seed(42)
-    tr42, _ = _loaders(monkeypatch, 42)
+    tr42, _, _ = _loaders(monkeypatch, 42)
     y42 = _first(tr42)
     seed(43)
-    tr43, _ = _loaders(monkeypatch, 43)
+    tr43, _, _ = _loaders(monkeypatch, 43)
     y43 = _first(tr43)
     train_diff = not bool(torch.equal(y42, y43))
 
     seed(42)
-    _, t_w0 = _loaders(monkeypatch, 42, num_workers=0)
+    _, _, t_w0 = _loaders(monkeypatch, 42, num_workers=0)
     w0 = _first(t_w0)
     seed(42)
-    _, t_w2 = _loaders(monkeypatch, 42, num_workers=2)
+    _, _, t_w2 = _loaders(monkeypatch, 42, num_workers=2)
     w2 = _first(t_w2)
     workers_same = bool(torch.equal(w0, w2))
 

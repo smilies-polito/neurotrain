@@ -11,6 +11,14 @@ import torch
 import torch.nn as nn
 
 
+def predictions(logits: torch.Tensor) -> torch.Tensor:
+    """Predicted class per sample, [batch]. An exact tie for the maximum is -1 (always wrong), so a
+    silent network is not rewarded by ``argmax`` picking class 0. Shared by evaluate() and the trainers."""
+    top = logits.max(dim=1, keepdim=True).values
+    unique = (logits == top).sum(dim=1) == 1
+    return logits.argmax(dim=1).masked_fill(~unique, -1)
+
+
 class BaseSNN(nn.Module, ABC):
     """
     Abstract base class for SNN models.
@@ -18,6 +26,28 @@ class BaseSNN(nn.Module, ABC):
     All networks must implement forward(x), reset(), and n_classes.
     """
     net_tags: frozenset[str] = frozenset()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._logits = None
+        # Remember the output layer's membrane after every step; logits() returns the last one.
+        self.register_forward_hook(self._remember_logits)
+
+    @staticmethod
+    def _remember_logits(module, inputs, output) -> None:
+        module._logits = output[1][-1]
+
+    def logits(self) -> torch.Tensor:
+        """The output head's membrane at the final step, [batch, n_classes].
+
+        The output head is an integrator (decay ``out_beta``) that never fires, so
+        this is the running sum of the output currents. Call it after the last forward step of a sample.
+        """
+        if self._logits is None:
+            raise RuntimeError("logits() needs a forward pass first.")
+        return self._logits
+
+    predictions = staticmethod(predictions)  # same function as the module-level one
 
     @property
     def fully_connected(self) -> bool: return "fully_connected" in self.net_tags

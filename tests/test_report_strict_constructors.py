@@ -39,7 +39,7 @@ def _network_for(trainer: str):
     if trainer == "eprop":
         return NETWORK_REGISTRY["r_snn"](**_NET_ARGS["r_snn"])
     if trainer == "tp":
-        return NETWORK_REGISTRY["fc_snn"](**_NET_ARGS["fc_snn"], out_integrator=True)
+        return NETWORK_REGISTRY["fc_snn"](**_NET_ARGS["fc_snn"])
     return NETWORK_REGISTRY["fc_snn"](**_NET_ARGS["fc_snn"])
 
 

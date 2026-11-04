@@ -6,13 +6,14 @@ import random
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 
 from tonic.datasets import DVSGesture
 
 from datasets.event_cache import cache_location, with_cache
 from datasets.event_frames import cache_settings, frame_transform, resolve_resolution, DENOISE_US
 from datasets.rate import time_major_collate
+from datasets.validation_split import eval_loader, policy_split
 
 
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
@@ -42,9 +43,10 @@ def DVSGestureLoader(
     binning: str = "n_time_bins",  # or "time_window" (fixed delta)
     time_window: int | None = None,  # bin duration in microseconds, with binning="time_window"
     resolution: int | list[int] | None = 32,  # frame side (int) or [H, W]; 128 = native sensor
+    val_fraction: float | None = None,  # share of each class moved from train to validation; None = standard split
 ):
     """
-    Build train/test DataLoaders for DVS Gesture with binned event frames (2 polarities, raw event counts).
+    Build train/validation/test DataLoaders for DVS Gesture with binned event frames (2 polarities, raw event counts).
 
     Output batch shapes:
       - data:   [T, B, 2, 32, 32]   (2 channels = ON/OFF polarities; `resolution` sets the size)
@@ -82,6 +84,8 @@ def DVSGestureLoader(
         transform=transform,
     )
 
+    labels = list(train_ds.targets)  # read before the cache wrapper hides the dataset's attributes
+
     # Wrap with disk cache to avoid re-processing raw events on every access.
     # On first pass each sample is transformed and saved; subsequent reads load
     # the cached tensor directly, which is much faster than replaying the events.
@@ -90,6 +94,11 @@ def DVSGestureLoader(
     settings = cache_settings(T, resolution, DENOISE_US, binning, time_window)
     train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
     test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
+
+    # Validation = held-out part of train (fixed, stratified, independent of the run seed); same frames as test.
+    train_idx, val_idx = policy_split("dvsgesture", labels, val_fraction)
+    val_ds = Subset(train_ds, val_idx)
+    train_ds = Subset(train_ds, train_idx)
 
     g = None
     worker_init_fn = None
@@ -110,6 +119,8 @@ def DVSGestureLoader(
         collate_fn=time_major_collate,
     )
 
+    valloader = eval_loader(val_ds, batch_size, num_workers, pin_memory, worker_init_fn)
+
     testloader = DataLoader(
         test_ds,
         batch_size=batch_size,
@@ -121,4 +132,4 @@ def DVSGestureLoader(
         collate_fn=time_major_collate,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader

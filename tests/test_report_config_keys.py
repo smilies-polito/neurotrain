@@ -156,12 +156,11 @@ def test_metadata_and_framework_keys_stay_allowed(tmp_campaign):
         ("trainer", "network"),
         ("trainer", "seed"),
         ("trainer", "feedback_seed"),
-        ("dataset", "batch_size"),
         ("dataset", "seed"),
     ],
 )
 def test_framework_supplied_args_are_rejected(tmp_campaign, block, key):
-    """`runtime` owns batch_size and seed; the framework builds the network: a user value would clash or be ignored."""
+    """`runtime` owns the seed and the framework passes the trainer batch size (the dataset block owns batch_size, FW6); the framework builds the network: a user value would clash or be ignored."""
     msg = _error(tmp_campaign, _exp(**{f"{block}_extra": f"        {key}: 1"}))
     assert block in msg and key in msg
 
@@ -198,7 +197,7 @@ def test_benchmarking_mode_goes_through_the_check(tmp_campaign):
 
 
 def test_tp_with_global_linear_vgg9_head_is_rejected(tmp_campaign):
-    """TP needs the leaky-integrator head (out_integrator=True); global_linear is N9, not runnable."""
+    """TP needs the leaky-integrator head (the always-on integrator head); global_linear is N9, not runnable."""
     msg = _error(
         tmp_campaign,
         _exp(

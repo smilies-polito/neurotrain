@@ -17,10 +17,10 @@
 #   • loss_lambda range narrowed: old [1e-4, 0.5] → new [1e-3, 0.2]; the
 #     paper uses 0.05 and the previous HPO found 0.062, so the narrow range
 #     focuses exploration around the meaningful region.
-#   • grad_clip and sanitize_grads are now FIXED (not searched) at the values
+#   • grad_clip is now FIXED (not searched) at the values
 #     that improved stability in the 100-epoch run.  Both are "general
 #     training hygiene" settings; their paper-recommended counterparts are
-#     grad_clip=0 / sanitize_grads=false, but the runs showed they help here.
+#     grad_clip=0, but the runs showed they help here.
 #   • scale_after_lif, β, θ retain the same search ranges (already reasonable
 #     and the default is anchored on the previous HPO best).
 # ────────────────────────────────────────────────────────────────────────────
@@ -39,7 +39,6 @@ ottt_vgg9v1_cifar10:
     # ── fixed (paper / stability) ────────────────────────────────────────────
     online_updates: true
     grad_clip: 0.2        # not in OTTT paper; kept fixed — prevents gradient spikes
-    sanitize_grads: true  # same; filters NaN/inf gradients
     # ── searched ─────────────────────────────────────────────────────────────
     lr:                              # paper: SGD 0.1 + cosine; without scheduler use constant ≪ 0.1
       value: 2.0e-3

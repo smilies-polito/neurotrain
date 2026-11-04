@@ -11,6 +11,8 @@ from contextlib import contextmanager
 import torch
 from torch.utils.data import DataLoader
 
+from networks.base_snn import predictions
+
 try:
     from tqdm import tqdm as _tqdm
 except ImportError:
@@ -47,6 +49,55 @@ def _measured(device: torch.device):
         result["peak_memory_mb"] = (
             torch.cuda.max_memory_allocated(device) / 2**20 if cuda else None
         )
+
+
+@torch.no_grad()
+def measure_initial_firing_rate(
+    network: torch.nn.Module,
+    train_loader: DataLoader,
+    device: torch.device,
+) -> list[float]:
+    """Firing rate of each hidden layer on one training batch, before any update (NET5).
+
+    One forward pass over the first batch (all T steps); the rate of a layer is the fraction of
+    (step, sample, neuron) entries that spiked. The output layer (the last spiking layer) is left
+    out. Weights, neuron state, the global RNG and the loader's shuffling generator are restored
+    afterwards, so the training that follows is the same as without this pass.
+    """
+    from snntorch import SpikingNeuron
+
+    layers = [m for m in network.modules() if isinstance(m, SpikingNeuron)][:-1]
+    sums = [0.0] * len(layers)
+    counts = [0] * len(layers)
+
+    def make_hook(i):
+        def hook(_module, _inputs, output):
+            spk = output[0] if isinstance(output, (tuple, list)) else output
+            sums[i] += spk.detach().float().sum().item()
+            counts[i] += spk.numel()
+
+        return hook
+
+    handles = [m.register_forward_hook(make_hook(i)) for i, m in enumerate(layers)]
+    gen = getattr(train_loader, "generator", None)
+    gen_state = gen.get_state() if gen is not None else None
+    was_training = network.training
+    network.eval()
+    try:
+        with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
+            data, _ = next(iter(train_loader))
+            data = data.to(device)
+            network.reset()
+            for t in range(data.size(0)):
+                network(data[t])
+            network.reset()
+    finally:
+        for h in handles:
+            h.remove()
+        if gen_state is not None:
+            gen.set_state(gen_state)
+        network.train(was_training)
+    return [s / c if c else 0.0 for s, c in zip(sums, counts)]
 
 
 def train_one_epoch(
@@ -136,48 +187,25 @@ def _evaluate(
         Test accuracy as a float in [0, 1].
 
     Note:
-        For networks with out_integrator=True (TP-style LI head), the readout is
-        the membrane potential at the FINAL timestep only — the integrator already
-        accumulates across time, so summing over T would over-count. For spike-output
-        networks (out_integrator=False or absent), output spikes are summed across T.
+        The prediction is ``network.logits()`` (the head's membrane at the final step) for every
+        network. An exact tie for the maximum (in practice an all-zero membrane) counts as wrong.
     """
     network.eval()
     correct = 0
     total   = 0
 
-    non_blocking   = device.type == "cuda"
-    use_integrator = bool(getattr(network, "out_integrator", False))
+    non_blocking = device.type == "cuda"
 
     for data, target in _wrap(test_loader, "eval", progress):
         data   = data.to(device, non_blocking=non_blocking)
         target = target.to(device, non_blocking=non_blocking)
 
         network.reset()
-        spk_sum  = None
-        last_mem = None
-        T = data.size(0)
+        for t in range(data.size(0)):
+            network(data[t])
 
-        for t in range(T):
-            x_t = data[t]
-            out = network(x_t)
-
-            # Networks return (spk_rec, mem_rec)
-            if isinstance(out, (tuple, list)):
-                spk_rec, mem_rec = out[0], out[1]
-                spk_readout = spk_rec[-1] if isinstance(spk_rec, (list, tuple)) else spk_rec
-                mem_readout = mem_rec[-1] if isinstance(mem_rec, (list, tuple)) else mem_rec
-            else:
-                spk_readout = out
-                mem_readout = out
-
-            if use_integrator:
-                last_mem = mem_readout   # only the final timestep matters
-            else:
-                spk_sum = spk_readout if spk_sum is None else spk_sum + spk_readout
-
-        readout = last_mem if use_integrator else spk_sum
-        preds   = readout.argmax(dim=1)
-        correct += preds.eq(target).sum().item()
+        logits = network.logits()
+        correct += predictions(logits).eq(target).sum().item()
         total   += target.size(0)
 
     return correct / total if total > 0 else 0.0

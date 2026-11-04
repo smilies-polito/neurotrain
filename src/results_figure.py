@@ -123,6 +123,9 @@ def load_runs(root: Path) -> list[Run]:
         m = d / "metrics.json"
         if m.is_file():  # a run folder: its sub-folders (trials, optuna) are not runs
             rec = json.loads(m.read_text())
+            if rec.get("test_accuracy") is None:  # an HPO record: no test number (FW3, FW9)
+                log.warning("%s has no test_accuracy (HPO record); skipped", m)
+                return
             runs.append(
                 Run(
                     folder=d,

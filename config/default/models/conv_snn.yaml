@@ -1,5 +1,5 @@
 # Convolutional SNN with LIF neurons.
-# Fixed architecture: 12C5-MP2 -> 32C5-MP2 -> FC -> LIF(out)
+# Configurable stack (preset: small | medium, or channels / kernel_sizes / pool_sizes / paddings per block); default 12C5-MP2 -> 32C5-MP2 -> FC -> LIF(out)
 # Works with spatial (image) datasets.
 
 default:
@@ -45,15 +45,3 @@ dvsgesture:
 dvscifar10:
   in_shape: [2, 48, 48]  # 2 polarities, 48x48 (dataset resolution)
   num_classes: 10
-
-# TP trainer section — enforces integrator-style output for eval consistency
-tp:
-  out_integrator: true
-
-# DECOLLE applies CE loss to output membrane directly → integrator head matches training readout
-decolle:
-  out_integrator: true
-
-# ES-D-RTRL predicts from final timestep membrane → integrator head avoids spike-reset noise
-esd_rtrl:
-  out_integrator: true

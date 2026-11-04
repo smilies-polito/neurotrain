@@ -1,4 +1,5 @@
 name: FashionMNIST
+batch_size: 128   # D19: used by every trainer; gradient accumulation only if a cell runs out of memory
 supported_net_types: [fc, rec, conv]
 T:
   value: 10

@@ -69,18 +69,15 @@ class ETLPTrainer(BaseTrainer):
         dt_ms: float = 1.0,
         feedback_distribution: str = "normal",
         feedback_scale: float = 1.0,
-        use_optimizer: bool = False,
+        use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
         grad_clip: float = 0.0,
     ) -> None:
         super().__init__()
         self._init_schedule(update_schedule)
 
-        if getattr(network, "out_integrator", False):
-            raise ValueError(
-                f"{self.__class__.__name__} requires a spiking output layer; "
-                "out_integrator=True is not supported."
-            )
+        # NET1: with an integrator head the output error and the prediction read its membrane.
+        self.integrator_head = bool(getattr(network, "out_integrator", False))
 
         self.network = network
         self.lr = float(lr)
@@ -257,7 +254,6 @@ class ETLPTrainer(BaseTrainer):
             for l in range(len(self.linear_layers))
         ]
 
-        spk_sum = torch.zeros(B, self.n_classes, device=device, dtype=dtype)
         total_loss = torch.zeros((), device=device, dtype=dtype)
 
         # -----------------------------------------------------------------------
@@ -266,8 +262,9 @@ class ETLPTrainer(BaseTrainer):
         pending: dict = {}  # param -> gradient of the teaching events not yet applied
         for t in range(T):
             spk_rec, mem_rec = self.network(data[t])
-            spk_sum.add_(spk_rec[-1])
-            total_loss = total_loss + F.mse_loss(spk_rec[-1], y_star)
+            # Output read: the integrator head's membrane.
+            y_out = mem_rec[-1]
+            total_loss = total_loss + F.mse_loss(y_out, y_star)
 
             # -------------------------------------------------------------------
             # Eq. 7: update pre-synaptic traces  ε_pre ← β · ε_pre + x
@@ -304,7 +301,10 @@ class ETLPTrainer(BaseTrainer):
                 thresh = self.layer_threshold[l]
 
                 # Eq. 8: surrogate derivative  φ_l = scale · max(1 − |(v−θ)/θ|, 0)
-                psi = self._surrogate(mem_rec[l], thresh)             # [B, n_out_l]
+                if self.integrator_head and l == len(self.linear_layers) - 1:
+                    psi = torch.ones_like(mem_rec[l])                 # identity activation (never fires)
+                else:
+                    psi = self._surrogate(mem_rec[l], thresh)         # [B, n_out_l]
 
                 # Eq. 10 (LIF): eligibility trace  e = φ · ε_pre
                 # (ε_adapt = 0 for standard snnTorch Leaky)
@@ -323,7 +323,7 @@ class ETLPTrainer(BaseTrainer):
                     L = torch.mm(-y_star, self.feedback[l].T)         # [B, n_out_l]
                 else:
                     # Output layer: analytic MSE gradient  L_K = y_out − y*
-                    L = spk_rec[-1] - y_star                          # [B, n_out_K]
+                    L = y_out - y_star                          # [B, n_out_K]
 
                 # ΔW = (1/B) Σ_b L_b · e_b  →  shape [n_out_l, n_in_l] = weight shape
                 g = torch.einsum("bi,bij->ij", L, e_trace) / float(max(B, 1))
@@ -358,7 +358,7 @@ class ETLPTrainer(BaseTrainer):
             self._apply_pending(pending)
 
         loss = total_loss / float(T)
-        pred = spk_sum.argmax(dim=1, keepdim=True)
+        pred = self.network.logits().argmax(dim=1, keepdim=True)
         return loss.detach(), pred
 
     @staticmethod

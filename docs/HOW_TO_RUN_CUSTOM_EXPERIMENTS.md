@@ -146,7 +146,7 @@ bptt_low_lr:
   trainer:
     name: bptt
     lr: 1.0e-5          # override: lower learning rate
-    loss_type: mse_count # override: different loss
+    grad_clip: 1.0       # override: clip gradients
   model:
     name: fc_snn
   dataset:
@@ -277,7 +277,7 @@ The `default:` section provides universal defaults. Dataset-specific sections (e
 
 ### New dataset
 
-1. Create `src/datasets/my_dataset_loader.py` implementing the standard loader interface (returns a `(train_loader, test_loader)` tuple)
+1. Create `src/datasets/my_dataset_loader.py` implementing the standard loader interface (returns a `(train_loader, val_loader, test_loader)` tuple; carve the validation set from train with `datasets.validation_split`, fixed and stratified)
 2. Register it in the dataset factory
 3. Create `config/default/datasets/my_dataset.yaml`:
 
@@ -473,10 +473,10 @@ T:
   step: 5
 
 # Categorical
-loss_type:
-  value: ce_rate
+grad_clip:
+  value: 1.0
   type: categorical
-  list: [ce_rate, mse_count, ce_count]
+  list: [null, 1.0, 5.0]
 
 # Fixed (not tunable — documents intent without enabling search)
 hidden_sizes:

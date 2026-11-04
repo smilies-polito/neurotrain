@@ -73,7 +73,7 @@ class _LayerInfo:
 
     __slots__ = (
         "synapse", "neuron", "kind", "is_recurrent",
-        "beta", "threshold", "pool", "out_spatial",
+        "beta", "threshold", "pool", "out_spatial", "n_readout",
     )
 
     def __init__(self, synapse, neuron, pool=None):
@@ -139,10 +139,9 @@ class DECOLLETrainer(BaseTrainer):
     [IMPLEMENTATION] This trainer keeps DECOLLE logic outside the network.
 
     [DIVERGENCE — Optimizer] The paper (Sec. 2.3.4) uses AdaMax with
-    β₁=0, β₂=0.95 and lr=1e-9. This implementation applies vanilla SGD
-    (direct weight.data.add_) with no adaptive moment estimation. This
-    significantly changes the optimization dynamics and may require
-    different learning rates to reproduce paper results.
+    β₁=0, β₂=0.95 and lr=1e-9. This implementation writes the local gradient
+    estimates into ``p.grad`` and steps Adam (FW7, the same optimizer as every
+    other trainer), not AdaMax.
 
     [DIVERGENCE — Dropout] The paper (Table 2, Sec. 3.3) applies dropout
     (p=0.5) after every spiking layer, kept active even during testing.
@@ -177,7 +176,6 @@ class DECOLLETrainer(BaseTrainer):
     ):
         super().__init__()
         self._init_schedule(update_schedule)
-        self._pending: dict = {}  # batch: param -> summed update, applied after the sequence
 
         self.network = network
         self.lr = lr
@@ -210,6 +208,24 @@ class DECOLLETrainer(BaseTrainer):
         self.S_prev: List[Optional[torch.Tensor]] = []
 
         self._diag: dict = {}
+
+        self.optimizer = self._make_optimizer()
+
+    def _make_optimizer(self) -> torch.optim.Optimizer:
+        """Adam over the weights, biases and recurrent weights the local rule updates (FW7).
+
+        One parameter group per layer, so ``lr_scale_per_layer`` can give layer k the rate lr * 10**k.
+        """
+        groups = []
+        for k, info in enumerate(self.layer_info):
+            params = [self._get_syn_weight(info.synapse)]
+            if self._get_syn_bias(info.synapse) is not None:
+                params.append(self._get_syn_bias(info.synapse))
+            if info.is_recurrent:
+                params.append(info.neuron.recurrent.weight)
+            lr = self.lr * (10**k) if self.lr_scale_per_layer else self.lr
+            groups.append({"params": params, "lr": lr})
+        return torch.optim.Adam(groups)
 
     def _get_syn_weight(self, syn):
         if hasattr(syn, "weight"):
@@ -267,6 +283,12 @@ class DECOLLETrainer(BaseTrainer):
             [synapse, optional pool, neuron, ...]
         """
         raw = list(network.layers)
+        # Configurable networks keep pool{i} next to conv{i} but not in ``layers``: pair them by index.
+        named_pool = {
+            getattr(network, f"conv{n}"): getattr(network, f"pool{n}")
+            for n in range(1, 64)
+            if hasattr(network, f"conv{n}") and hasattr(network, f"pool{n}")
+        }
         infos: List[_LayerInfo] = []
         i = 0
 
@@ -288,10 +310,10 @@ class DECOLLETrainer(BaseTrainer):
 
             if is_synapse:
                 synapse = module
-                pool = None
+                pool = named_pool.get(module)
                 i += 1
 
-                if i < len(raw) and isinstance(raw[i], POOL_TYPES):
+                if pool is None and i < len(raw) and isinstance(raw[i], POOL_TYPES):
                     pool = raw[i]
                     i += 1
 
@@ -320,6 +342,27 @@ class DECOLLETrainer(BaseTrainer):
     # Readout matrices G and H
     # ══════════════════════════════════════════════════════════════════════
 
+    def _set_readout_sizes(self) -> None:
+        """Give each layer its readout input size: the whole (pooled) feature map for a Conv layer.
+
+        [PAPER Table 2] The local classifiers are dense on the flattened spatial map. The map size
+        comes from one dummy forward pass (no state is kept: the network is reset after it).
+        """
+        for info in self.layer_info:
+            info.n_readout = info.n_output_features
+        if not any(info.kind == "conv" for info in self.layer_info):
+            return
+        net = self.network
+        device = next(net.parameters()).device
+        with torch.no_grad():
+            net.reset()
+            spk_list, _ = net(torch.zeros(1, *net.in_shape, device=device))
+            net.reset()
+        for info, spk in zip(self.layer_info, spk_list):
+            if spk.dim() == 4:
+                info.out_spatial = tuple(spk.shape[-2:])
+                info.n_readout = int(spk[0].numel())
+
     def _build_readout_matrices(self) -> None:
         """
         Create fixed random readout (G) and feedback (H) matrices.
@@ -327,10 +370,11 @@ class DECOLLETrainer(BaseTrainer):
         [PAPER Sec.2.3] Each layer has a fixed random readout G^l.
         [PAPER Sec.2.3.2] Feedback H may be G^T times sign-concordant noise.
         """
+        self._set_readout_sizes()
         for idx, info in enumerate(self.layer_info):
-            n_post = info.n_output_features
+            n_post = info.n_readout
 
-            is_output = (idx == self.n_layers - 1) and (n_post == self.n_classes)
+            is_output = (idx == self.n_layers - 1) and (info.n_output_features == self.n_classes)
 
             if is_output:
                 g = torch.eye(self.n_classes)
@@ -426,40 +470,33 @@ class DECOLLETrainer(BaseTrainer):
     # Weight and bias update primitives
     # ══════════════════════════════════════════════════════════════════════
 
-    def _add_to(self, param: torch.Tensor, delta: torch.Tensor) -> None:
-        """`step`: apply the update now. `batch`: add it to the pending sum (FW8b)."""
-        if self.update_schedule == "step":
-            param.data.add_(delta)
-        else:
-            prev = self._pending.get(param)
-            self._pending[param] = delta if prev is None else prev + delta
+    def _add_to(self, param: torch.Tensor, grad: torch.Tensor) -> None:
+        """Add the local gradient estimate to ``param.grad``; the optimizer applies it (FW7)."""
+        grad = grad.detach()
+        param.grad = grad.clone() if param.grad is None else param.grad.add_(grad)
 
-    def _flush_pending(self) -> None:
-        """Apply the summed updates of the sequence: one weight update of the whole network."""
-        if self._pending:
-            for param, delta in self._pending.items():
-                param.data.add_(delta)
-            self._pending = {}
-            self._count_update()
+    def _optimizer_step(self) -> None:
+        """One weight update of the whole network on the gradients accumulated so far."""
+        self.optimizer.step()
+        self.optimizer.zero_grad(set_to_none=True)
+        self._count_update()
 
     def _update_linear(self, weight: torch.Tensor, mod: torch.Tensor,
-                       p: torch.Tensor, lr: float, bs: int) -> float:
+                       p: torch.Tensor, bs: int) -> float:
         """
-        [DIVERGENCE — Optimizer] Applies vanilla SGD: W -= lr * dW.
-        The paper (Sec. 2.3.4) uses AdaMax (β₁=0, β₂=0.95, lr=1e-9),
-        which provides per-parameter adaptive scaling. This difference
-        may require substantial learning rate tuning to match paper results.
+        Accumulates dW into ``weight.grad`` (the optimizer applies it, FW7); returns its norm.
+        The paper (Sec. 2.3.4) uses AdaMax (β₁=0, β₂=0.95, lr=1e-9); we use Adam.
         """
         dw = torch.einsum("bi,bj->ij", mod, p) / bs
-        self._add_to(weight, -lr * dw)
-        return lr * dw.norm().item()
+        self._add_to(weight, dw)
+        return dw.norm().item()
 
     def _update_conv(self, weight: torch.Tensor, mod_map: torch.Tensor,
-                     p_map: torch.Tensor, lr: float, bs: int,
+                     p_map: torch.Tensor, bs: int,
                      stride: Tuple[int, ...], padding: Tuple[int, ...],
                      dilation: Tuple[int, ...] = (1, 1)) -> float:
         """
-        [DIVERGENCE — Optimizer] Same vanilla SGD note as _update_linear.
+        Same as _update_linear for a conv weight.
         """
         C_out, C_in, kH, kW = weight.shape
 
@@ -486,20 +523,20 @@ class DECOLLETrainer(BaseTrainer):
         dw_flat = torch.einsum("bcl,bkl->ck", mod_flat, col) / bs
         dw = dw_flat.view(C_out, C_in, kH, kW)
 
-        self._add_to(weight, -lr * dw)
-        return lr * dw.norm().item()
+        self._add_to(weight, dw)
+        return dw.norm().item()
 
     def _update_linear_bias(self, bias: torch.Tensor, mod: torch.Tensor,
-                            lr: float, bs: int) -> float:
+                            bs: int) -> float:
         db = mod.sum(dim=0) / bs
-        self._add_to(bias, -lr * db)
-        return lr * db.norm().item()
+        self._add_to(bias, db)
+        return db.norm().item()
 
     def _update_conv_bias(self, bias: torch.Tensor, mod_map: torch.Tensor,
-                          lr: float, bs: int) -> float:
+                          bs: int) -> float:
         db = mod_map.sum(dim=(0, 2, 3)) / bs
-        self._add_to(bias, -lr * db)
-        return lr * db.norm().item()
+        self._add_to(bias, db)
+        return db.norm().item()
 
     # ══════════════════════════════════════════════════════════════════════
     # Local readout helper
@@ -510,19 +547,10 @@ class DECOLLETrainer(BaseTrainer):
         Compute the local classifier output Y^l from the spike/state tensor of layer l.
 
         [PAPER Sec.2.3] Each layer has a fixed random readout Y^l = G^l S^l.
-        [DIVERGENCE — GAP for conv layers] For conv feature maps, this implementation
-        uses Global Average Pooling over spatial dimensions before applying G^l.
-        The paper's DvsGesture architecture (Table 2) uses dense (fully connected)
-        local classifiers that operate on the full flattened spatial feature map.
-        GAP reduces the information available to the readout and changes the
-        effective gradient signal propagated back to the conv weights.
+        [PAPER Table 2] Conv feature maps are read densely over the whole flattened (pooled)
+        spatial map, so G^l is [n_classes, C*H*W] (TR7); no spatial averaging.
         """
-        if spk_k.dim() == 4:
-            spk_flat = spk_k.mean(dim=(2, 3))
-        else:
-            spk_flat = spk_k
-
-        return torch.matmul(spk_flat, self.G[layer_idx].t())
+        return torch.matmul(spk_k.flatten(1), self.G[layer_idx].t())
 
     # ══════════════════════════════════════════════════════════════════════
     # Main training loop
@@ -688,20 +716,12 @@ class DECOLLETrainer(BaseTrainer):
                     dldy = delta_y / float(self.n_classes)
                     err_k = torch.matmul(dldy, self.H[k].t())
 
-                    if info.kind == "conv" and spk_k.dim() == 4:
-                        err_spatial = err_k.unsqueeze(-1).unsqueeze(-1)
-                        supervised_mod = err_spatial * g_k
-                    else:
-                        supervised_mod = err_k * g_k
+                    supervised_mod = err_k.view_as(g_k) * g_k
 
                     mod = supervised_mod + reg_u_grad
 
-                # (f-i) Effective learning rate
-                layer_lr = self.lr * (10 ** k) if self.lr_scale_per_layer else self.lr
-
                 # (f-ii) Weight and bias update
-                # [DIVERGENCE — Optimizer] Vanilla SGD applied here.
-                # See class docstring and _update_linear docstring for details.
+                # Gradients go to .grad; Adam applies them (see the class docstring).
                 syn = info.synapse
                 weight = self._get_syn_weight(syn)
                 bias = self._get_syn_bias(syn)
@@ -713,60 +733,36 @@ class DECOLLETrainer(BaseTrainer):
 
                     kH, kW = weight.shape[2], weight.shape[3]
 
-                    col = F.unfold(
-                        p_k,
-                        kernel_size=(kH, kW),
-                        stride=stride,
-                        padding=padding,
-                        dilation=dilation,
-                    )
-                    expected_positions = col.shape[-1]
-                    got_positions = mod.flatten(2).shape[-1]
-
+                    # The neuron sits after the pool: send mod back through it (exact pool backward).
                     mod_for_conv = mod
-
-                    if got_positions != expected_positions:
-                        H_in, W_in = p_k.shape[2], p_k.shape[3]
-
-                        stride_h, stride_w = stride if isinstance(stride, tuple) else (stride, stride)
-                        pad_h, pad_w = padding if isinstance(padding, tuple) else (padding, padding)
-                        dil_h, dil_w = dilation if isinstance(dilation, tuple) else (dilation, dilation)
-
-                        H_out = (H_in + 2 * pad_h - dil_h * (kH - 1) - 1) // stride_h + 1
-                        W_out = (W_in + 2 * pad_w - dil_w * (kW - 1) - 1) // stride_w + 1
-
-                        if H_out * W_out != expected_positions:
-                            raise RuntimeError(
-                                f"Internal conv shape mismatch: expected_positions={expected_positions}, "
-                                f"but computed H_out={H_out}, W_out={W_out}"
-                            )
-
-                        scale = expected_positions / float(got_positions)
-                        mod_for_conv = F.interpolate(
-                            mod, size=(H_out, W_out), mode="nearest"
-                        ) / scale
+                    if info.pool is not None:
+                        with torch.enable_grad():
+                            cur = F.conv2d(
+                                p_k, weight.detach(), stride=stride, padding=padding, dilation=dilation
+                            ).requires_grad_(True)
+                            mod_for_conv = torch.autograd.grad(info.pool(cur), cur, grad_outputs=mod)[0]
 
                     dw_norm = self._update_conv(
-                        weight, mod_for_conv, p_k, layer_lr, B,
+                        weight, mod_for_conv, p_k, B,
                         stride=stride, padding=padding, dilation=dilation,
                     )
                     diag_dw[k] += dw_norm / T
 
                     if bias is not None:
                         db_norm = self._update_conv_bias(
-                            bias, mod_for_conv, layer_lr, B
+                            bias, mod_for_conv, B
                         )
                         diag_db[k] += db_norm / T
 
                 else:
                     dw_norm = self._update_linear(
-                        weight, mod, p_k, layer_lr, B,
+                        weight, mod, p_k, B,
                     )
                     diag_dw[k] += dw_norm / T
 
                     if bias is not None:
                         db_norm = self._update_linear_bias(
-                            bias, mod, layer_lr, B
+                            bias, mod, B
                         )
                         diag_db[k] += db_norm / T
 
@@ -775,16 +771,17 @@ class DECOLLETrainer(BaseTrainer):
                     rec_weight = info.neuron.recurrent.weight
                     mod_flat = mod.flatten(1) if mod.dim() > 2 else mod
                     self._update_linear(
-                        rec_weight, mod_flat, self.P_rec[k], layer_lr, B,
+                        rec_weight, mod_flat, self.P_rec[k], B,
                     )
 
             if do_update and self.update_schedule == "step":
-                self._count_update()  # one count per time step, all layers
+                self._optimizer_step()  # one step per time step, all layers
 
-        self._flush_pending()  # batch: one step on the sum (no-op under step)
+        if self.update_schedule == "batch":
+            self._optimizer_step()  # one step on the gradients summed over the sequence
 
         loss = total_loss / max(n_loss, 1)
-        pred = local_accum.argmax(dim=1, keepdim=True)
+        pred = self.network.predictions(self.network.logits()).unsqueeze(1)
 
         self._diag = {
             "spike_rates": diag_spike,
@@ -806,31 +803,13 @@ class DECOLLETrainer(BaseTrainer):
         Inference only.
 
         [PAPER-compatible] Forward dynamics only, no learning update.
-        [IMPLEMENTATION] Prediction uses the accumulated local readout of the
-        last detected DECOLLE layer, which is appropriate for conv networks
-        where the final spiking layer is a feature map rather than class logits.
+        [IMPLEMENTATION] Prediction is ``network.logits()``: the head is DECOLLE's top local
+        readout, so training and ``evaluate()`` predict the same way.
         """
-        T, B = data.shape[0], data.shape[1]
         self.network.reset()
-
-        local_accum = torch.zeros(B, self.n_classes, device=data.device)
-
-        for t in range(T):
-            spk_list, mem_list = self.network(data[t])
-
-            last_idx = self.n_layers - 1
-            last_info = self.layer_info[last_idx]
-            spk_k = spk_list[last_idx]
-            mem_k = mem_list[last_idx]
-
-            is_output = (last_idx == self.n_layers - 1) and (last_info.n_output_features == self.n_classes)
-
-            if is_output:
-                local_accum += mem_k
-            else:
-                local_accum += self._local_readout(spk_k, last_idx)
-
-        return local_accum.argmax(dim=1, keepdim=True)
+        for t in range(data.shape[0]):
+            self.network(data[t])
+        return self.network.predictions(self.network.logits()).unsqueeze(1)
 
     # ══════════════════════════════════════════════════════════════════════
     # Utilities

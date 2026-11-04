@@ -17,10 +17,11 @@ EXPERIMENT_KEYS = {"name", "opt", "optuna", "trainer", "model", "dataset", "runt
 # "progress" is set by run_exp_campaign.py; the *_version keys are written by save_experiment_config.
 RUNTIME_KEYS = {
     "epochs", "batch_size", "device", "seed", "log_level", "neurobench", "progress",
+    "lr_schedule", "select_best_epoch", "n_seeds",
     "snntorch_version", "tonic_version",
 }
 # The keys run_study reads.
-OPTUNA_KEYS = {"n_trials", "direction", "sampler", "pruner", "timeout", "storage"}
+OPTUNA_KEYS = {"n_trials", "n_startup_trials", "direction", "sampler", "pruner", "timeout", "storage"}
 # Used by the framework itself; allowed in every component block.
 METADATA_KEYS = {"name", "net_type", "supported_net_types", "algorithm_name"}
 # Arguments the framework passes itself, so a user value would clash (batch_size, network) or be
@@ -28,7 +29,7 @@ METADATA_KEYS = {"name", "net_type", "supported_net_types", "algorithm_name"}
 # here: the framework only supplies a default, and the shipped trainer/dataset YAMLs set them.
 FRAMEWORK_SUPPLIED = {
     "trainer": {"network", "batch_size", "seed"},
-    "dataset": {"batch_size", "seed"},
+    "dataset": {"seed"},  # batch_size is the dataset YAML's own key (FW6)
 }
 
 
@@ -124,7 +125,7 @@ def _check_tp_head(spec: ExperimentSpec) -> list[str]:
     return [
         f"experiment '{spec.name}', model: key 'head_type'/'use_tp_pool': head_type is '{head}', "
         f"use_tp_pool is {pool}, but trainer tp on vgg9 requires head_type: leaky_integrator "
-        "(TP needs out_integrator=True) and use_tp_pool: true (the head is sized for the TP "
+        "(TP needs the integrator head) and use_tp_pool: true (the head is sized for the TP "
         "pooling). TP with this head is N9: it builds but is not runnable."
     ]
 

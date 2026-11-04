@@ -30,6 +30,7 @@ class _FakeDataset(torch.utils.data.Dataset):
     def __init__(self, root, train=True, download=False, transform=None):
         self.transform = transform
         self.grey = [round(v * 255) for v in LEVELS]
+        self.targets = list(range(len(self.grey)))  # one sample per class: nothing to split off
 
     def __len__(self):
         return len(self.grey)
@@ -43,7 +44,7 @@ def _test_batch(monkeypatch, module, loader_name, dataset_attr, **kw):
     """One test batch [T, 11, 1, SIDE, SIDE] from the real loader on synthetic images."""
     mod = importlib.import_module(module)
     monkeypatch.setattr(mod, dataset_attr, _FakeDataset)
-    _, test = getattr(mod, loader_name)(
+    _, _, test = getattr(mod, loader_name)(
         batch_size=len(LEVELS), T=T, num_workers=0, download=False, **kw
     )
     seed(0)

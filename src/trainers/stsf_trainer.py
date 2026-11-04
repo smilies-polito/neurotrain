@@ -62,17 +62,14 @@ class STSFTrainer(BaseTrainer):
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
         update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
-        use_optimizer: bool = False,
+        use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
     ):
         super().__init__()
         self._init_schedule(update_schedule)
 
-        if getattr(network, "out_integrator", False):
-            raise ValueError(
-                f"{self.__class__.__name__} requires a spiking output layer; "
-                "out_integrator=True is not supported."
-            )
+        # NET1: with an integrator head the output error and the prediction read its membrane.
+        self.integrator_head = bool(getattr(network, "out_integrator", False))
 
         self.network       = network
         self.lr            = float(lr)
@@ -143,14 +140,13 @@ class STSFTrainer(BaseTrainer):
             for p in self.network.parameters():
                 p.grad = None
 
-        spk_sum = None
-
         for t in range(T):
-            spks, _ = self.network(data[t])         # spks: list of [B, hidden_l] per layer
-            spk_sum = spks[-1] if spk_sum is None else spk_sum + spks[-1]
+            spks, mems = self.network(data[t])      # spks: list of [B, hidden_l] per layer
+            # Output read: the integrator head's membrane.
+            y_out = mems[-1]
 
             # Output error: δ_o = s_o - s_d   [B, n_classes]
-            error = spks[-1] - tgt
+            error = y_out - tgt
 
             # --- Hidden layer updates ---
             for l in range(len(self.network.hidden_size)):
@@ -191,11 +187,9 @@ class STSFTrainer(BaseTrainer):
             self.optimizer.step()
         self._count_update()
 
-        # Compare accumulated spike counts against the rate-scaled target (tgt * T).
-        # Without this scaling the loss *increases* as the correctly-firing class
-        # accumulates more spikes than the one-hot 1.0 target.
-        loss = self.loss_fn(spk_sum, tgt * T)
-        pred = spk_sum.argmax(dim=1, keepdim=True)
+        # The head's membrane at the last step is already the running sum: compare it to the one-hot.
+        loss = self.loss_fn(y_out, tgt)
+        pred = self.network.logits().argmax(dim=1, keepdim=True)
         return loss, pred
 
     def reset(self):

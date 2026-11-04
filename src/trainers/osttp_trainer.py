@@ -94,6 +94,8 @@ class OSTTPTrainer(BaseTrainer):
 
         self.num_layers = len(self.linear_layers)
         self.n_classes = int(getattr(network, "n_classes"))
+        # NET1: with an integrator head the output layer has identity activation and no reset.
+        self.integrator_head = bool(getattr(network, "out_integrator", False))
 
         # Per-layer metadata
         self.layer_reset = [
@@ -392,9 +394,7 @@ class OSTTPTrainer(BaseTrainer):
 
             # Output readout: membrane of the last spiking layer
             y_out = mem_rec[-1]
-            spk_out = spk_rec[-1]  # Extract the actual spikes
             last_mem_out = y_out   # Track final-timestep membrane for integrator predictions
-            output_sum.add_(spk_out)  # Accumulate spikes for the prediction metric
             total_loss = total_loss + self._loss_value(y_out, y_star) # Keep using membrane for the loss
 
             # -------------------------------------------------------------------
@@ -414,13 +414,14 @@ class OSTTPTrainer(BaseTrainer):
                 x_t = x_t.to(dtype=dtype)
 
                 # Surrogate derivative ψ_t = ∂y_t/∂s_t
-                psi_t = self._psi(s_t, thresh)     # [B, n_out]
+                is_head = self.integrator_head and l == self.num_layers - 1
+                psi_t = torch.ones_like(s_t) if is_head else self._psi(s_t, thresh)  # [B, n_out]
 
                 # Jacobian components (split form, Eq. 8):
                 #   j_s: diagonal ∂s_t/∂s_{t-1}  [B, n_out]
                 #   diag_y: diagonal part of ∂s_t/∂y_{t-1}  [B, n_out]
                 #   H: recurrent weight matrix [n_out, n_out] (RLeaky only)
-                rm = self.layer_reset[l]
+                rm = "none" if is_head else self.layer_reset[l]  # the head never fires: no reset terms
                 if rm == "zero":
                     j_s = beta * (1.0 - y_prev)        # [B, n_out]
                     diag_y = -beta * s_prev             # [B, n_out]
@@ -494,8 +495,7 @@ class OSTTPTrainer(BaseTrainer):
         self._count_update()
 
         loss = total_loss / float(T)
-        use_mem_pred = bool(getattr(self.network, "out_integrator", False))
-        pred = last_mem_out.argmax(dim=1, keepdim=True) if use_mem_pred else output_sum.argmax(dim=1, keepdim=True)
+        pred = self.network.logits().argmax(dim=1, keepdim=True)
         return loss.detach(), pred
 
     def reset(self) -> None:

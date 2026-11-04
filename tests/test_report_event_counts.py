@@ -45,6 +45,7 @@ def _fake_class():
         def __init__(self, save_to=None, train=True, transform=None):
             self.transform = transform
             self.data = [f"cls/r{i}.aedat4" for i in range(10)]  # DVS-CIFAR10 reads its recording list
+            self.targets = [i % 3 for i in range(10)]  # the loaders read the classes to split off validation
 
         def __len__(self):
             return 10
@@ -60,7 +61,7 @@ def _fake_class():
 def _first_batch(loader_fn, root):
     # the fake sensors are tiny: keep their own size (DS3's DVS defaults would be an upscale)
     extra = {"resolution": None} if "resolution" in inspect.signature(loader_fn).parameters else {}
-    _, test = loader_fn(batch_size=2, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=False, **extra)
+    _, _, test = loader_fn(batch_size=2, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=False, **extra)
     return next(iter(test))[0]
 
 
@@ -115,9 +116,9 @@ def test_event_counts_report(monkeypatch, tmp_path):
         with monkeypatch.context() as mp:
             mod = importlib.import_module(module)
             mp.setattr(mod, attr, _fake_class())
-            if name == "dvscifar10":  # tiny split file: 9 train, 1 test (DS4 reads the split from a file)
+            if name == "dvscifar10":  # tiny split file: 8 train, 1 val, 1 test (DS4 reads the split from a file)
                 tiny = tmp_path / "tiny_split.txt"
-                tiny.write_text("".join(f"{'train' if i < 9 else 'test'} cls/r{i}.aedat4\n" for i in range(10)))
+                tiny.write_text("".join(f"{'train' if i < 8 else 'val' if i == 8 else 'test'} cls/r{i}.aedat4\n" for i in range(10)))
                 mp.setattr(mod, "SPLIT_FILE", tiny)
             x = _first_batch(getattr(mod, fn), tmp_path / name)
             per[name] = (tuple(x.shape), x.max().item())

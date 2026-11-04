@@ -1,0 +1,7 @@
+# Ticket 23: the best trial (#1, val 0.9015) of the F-MNIST FC BPTT study re-run alone, same seed (42),
+# no HPO. Values copied at full precision from optuna/trials.csv of the study.
+bptt_fc_fmnist_best:
+  trainer: {name: bptt, lr: 0.00031489116479568613}
+  model: {name: fc_snn, hidden_sizes: [800], beta: 0.9806357182178841, threshold: 1.231993941811405}
+  dataset: {name: FashionMNIST}
+  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}

@@ -98,6 +98,7 @@ def _suggest_one(trial: "optuna.Trial", name: str, block: dict) -> object:
             float(block["min"]),
             float(block["max"]),
             log=bool(block.get("log", False)),
+            step=float(block["step"]) if block.get("step") else None,
         )
     if kind == "int":
         return trial.suggest_int(
@@ -119,10 +120,16 @@ def _suggest_one(trial: "optuna.Trial", name: str, block: dict) -> object:
     )
 
 
+# MedianPruner never prunes before this epoch unless the config says otherwise
+# (``pruner: {type: median, n_warmup_steps: N}``).
+MEDIAN_WARMUP_EPOCHS = 10
+
+
 # ── Study runner ───────────────────────────────────────────────────────────
 
 _DEFAULT_OPTUNA_CFG: dict = {
-    "n_trials": 20,
+    "n_trials": 40,
+    "n_startup_trials": 10,   # TPE start-up trials (random sampling before the model is used)
     "direction": "maximize",
     "sampler": "tpe",
     "pruner": None,
@@ -131,11 +138,79 @@ _DEFAULT_OPTUNA_CFG: dict = {
 }
 
 
+def open_storage(storage: str):
+    """Turn a ``storage:`` config value into something ``optuna.create_study`` accepts.
+
+    ``journal:<path>`` opens Optuna's journal file storage, the backend meant for several worker
+    processes on a shared filesystem (SQLite is unsafe with concurrent writers on NFS).  Any other
+    string is passed through (an SQLAlchemy URL such as ``sqlite:///...``).
+    """
+    if isinstance(storage, str) and storage.startswith("journal:"):
+        from optuna.storages import JournalStorage
+        from optuna.storages.journal import JournalFileBackend
+
+        path = Path(storage[len("journal:"):]).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return JournalStorage(JournalFileBackend(str(path)))
+    return storage
+
+
+def default_params(cfg: dict, prefix: str = "") -> dict:
+    """Dotted-name -> default ``value`` of every tunable block in ``cfg`` (the walker's names)."""
+    out: dict = {}
+    for k, v in cfg.items():
+        name = f"{prefix}.{k}" if prefix else k
+        if is_tunable_block(v):
+            if v.get("type") is not None:
+                out[name] = _enc_choice(v["value"]) if v["type"] == "categorical" else v["value"]
+        elif isinstance(v, dict):
+            out.update(default_params(v, name))
+    return out
+
+
+def _enqueue_defaults_once(study: "optuna.Study", defaults: dict, journal: Path | None) -> None:
+    """Enqueue ``defaults`` as a trial unless the study already holds one with those parameters.
+
+    The check is on the study itself (``skip_if_exists`` also sees queued and running trials), so a
+    re-run after a crash never enqueues twice and a deleted study never loses its trial 0.  With a
+    journal, workers serialise check + enqueue on an advisory ``flock`` of ``<journal>.enqueue-lock``
+    (released by the OS if a worker dies; the file carries no state).
+    """
+    if not defaults:
+        return
+    if journal is None:
+        study.enqueue_trial(defaults, skip_if_exists=True)
+        return
+    import fcntl
+
+    with open(str(journal) + ".enqueue-lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            study.enqueue_trial(defaults, skip_if_exists=True)
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def finished_trials_callback(n_trials: int):
+    """Stop the study once ``n_trials`` trials have finished (COMPLETE, PRUNED or FAIL).
+
+    RUNNING trials are not counted: a crashed worker leaves one behind for good, and counting it
+    would end the study short.  The price is that concurrent workers may overshoot by a few.
+    """
+    from optuna.study import MaxTrialsCallback
+    from optuna.trial import TrialState
+
+    return MaxTrialsCallback(
+        n_trials, states=(TrialState.COMPLETE, TrialState.PRUNED, TrialState.FAIL)
+    )
+
+
 def run_study(
     spec_name: str,
     optuna_cfg: dict,
     out_dir: Path,
     objective: Callable[["optuna.Trial"], float],
+    defaults: dict | None = None,
 ) -> "optuna.Study":
     """
     Create (or load) an Optuna study, run it, and write artifacts.
@@ -148,6 +223,11 @@ def run_study(
     The DB is written to /tmp during the study to avoid NFS/Lustre file-locking
     issues common on HPC clusters, then copied to out_dir/optuna/study.db on
     completion.  Set storage: sqlite:///... in the YAML config to override.
+
+    Parallel workers: start the same command N times with ``storage: journal:<path on the shared
+    filesystem>``.  Every process joins the study named ``spec_name``; ``n_trials`` is the total
+    for the study, not per worker, and each worker stops once the study holds that many trials.
+    ``defaults`` (dotted name -> value) is enqueued once as the first trial.
 
     Args:
         spec_name:   human-readable experiment name (used for the study name).
@@ -163,7 +243,7 @@ def run_study(
 
     cfg = {**_DEFAULT_OPTUNA_CFG, **optuna_cfg}
 
-    sampler   = _build_sampler(cfg["sampler"], cfg.get("seed"))
+    sampler   = _build_sampler(cfg["sampler"], cfg.get("seed"), cfg["n_startup_trials"])
     pruner    = _build_pruner(cfg["pruner"])
     direction = cfg["direction"]
 
@@ -171,9 +251,12 @@ def run_study(
     # out_dir once the study finishes.  A user-supplied storage: value bypasses
     # this and is used directly.
     user_storage = cfg["storage"]
+    journal = None
     if user_storage:
         tmp_db  = None
-        storage = user_storage
+        storage = open_storage(user_storage)
+        if isinstance(user_storage, str) and user_storage.startswith("journal:"):
+            journal = Path(user_storage[len("journal:"):]).expanduser()
     else:
         tmp_db  = Path(f"/tmp/optuna_{spec_name}_{uuid.uuid4().hex[:8]}.db")
         storage = f"sqlite:///{tmp_db}"
@@ -187,15 +270,20 @@ def run_study(
         load_if_exists=True,
     )
 
+    _enqueue_defaults_once(study, defaults or {}, journal)
+
     log.info(
         "Starting Optuna study '%s': %d trials, direction=%s",
         spec_name, cfg["n_trials"], direction,
     )
 
+    # n_trials is the study's total: with several workers each one stops when the shared study
+    # has that many finished trials (a stale RUNNING trial of a crashed worker does not count).
     try:
         study.optimize(
             objective,
-            n_trials=cfg["n_trials"],
+            n_trials=None if journal else cfg["n_trials"],
+            callbacks=[finished_trials_callback(cfg["n_trials"])] if journal else None,
             timeout=cfg["timeout"],
             gc_after_trial=True,  # force gc.collect() between trials to prevent GPU memory accumulation
         )
@@ -216,12 +304,14 @@ def run_study(
     return study
 
 
-def _build_sampler(name: str | None, seed: int | None) -> "optuna.samplers.BaseSampler":
+def _build_sampler(
+    name: str | None, seed: int | None, n_startup_trials: int = 10
+) -> "optuna.samplers.BaseSampler":
     import optuna.samplers as s
 
     name = (name or "tpe").lower()
     if name == "tpe":
-        return s.TPESampler(seed=seed)
+        return s.TPESampler(seed=seed, n_startup_trials=n_startup_trials)
     if name == "random":
         return s.RandomSampler(seed=seed)
     if name in ("cmaes", "cma-es"):
@@ -254,6 +344,7 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
             raise ValueError("Pruner dict config must include a 'type' key.")
         ptype = ptype.lower()
         if ptype == "median":
+            cfg.setdefault("n_warmup_steps", MEDIAN_WARMUP_EPOCHS)
             return p.MedianPruner(**cfg)
         if ptype in ("hyperband", "hb"):
             return p.HyperbandPruner(**cfg)
@@ -279,7 +370,7 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
     # ---------------------------------------------------------------- string
     name = cfg.lower()
     if name == "median":
-        return p.MedianPruner()
+        return p.MedianPruner(n_warmup_steps=MEDIAN_WARMUP_EPOCHS)
     if name in ("hyperband", "hb"):
         return p.HyperbandPruner()
     if name == "threshold":

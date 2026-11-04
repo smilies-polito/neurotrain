@@ -4,6 +4,10 @@ Run everything with `make test`, one report with `make test-<name>`. The command
 environment is the `RUN` variable in the `Makefile` (default `.venv/bin/`; `RUN=` inside an
 already-active env; the container command on HPC). All tests are CPU-only and need no download.
 
+## Ticket codes
+
+Entries are labelled with the ticket of the launch-ready spec that they test (`neurotrain-planning/code/alessio/6_launch-ready/spec.md`; D-numbers are its decisions). NET: networks and readout (NET1 integrator head and `logits()`, NET3 RC recurrent bias, NET5 initial firing rate, NET6 heatmap widths). FW: framework protocol (FW3 train/validation/test split, FW4 trial budget and trial 0 = defaults, FW5 search spaces, FW6 batch size per dataset, FW7 Adam for every trainer, FW8 update schedule, FW9 cosine LR and best-validation epoch, FW10 N seeds per final config). DS: dataset loaders. TR: per-trainer algorithm fixes (TR2 E-prop, TR3 OTTT, TR4 TP, TR7 DECOLLE). A letter suffix (NET1b, FW8c) is a sub-step of the ticket. Entries without a code test review fixes.
+
 ## How to read a report
 
 A report follows one sample through one component, in coloured panels, in this order:
@@ -32,7 +36,7 @@ Expected:
 - `PASS progress bar over 20 dummy steps: reaches 20/20 and shows a time-left number`
 
 ### test_report_config_precedence.py  (`make test-config-precedence`)
-Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve as in `tests/snapshots/benchmark_specs.json`, saved before the change and unchanged except that FW8b dropped the `deferred` (OSTL) and `online_updates` (OTTT) keys from it: those defaults were removed from the trainer YAMLs because the per-batch default is now set by `update_schedule`, so the resolved specs no longer contain them.
+Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve as in `tests/snapshots/benchmark_specs.json`, saved before the change and unchanged except that NET1e removed the `out_integrator` key from every FC, RC and Conv model block (the spiking head and the key are gone, so the benchmark resolves without it; the snapshot differs by exactly those 157 entries and nothing else), and that FW6 moved the batch size into each dataset block (dataset `batch_size` added, `runtime.batch_size` default removed) and FW8b dropped the `deferred` (OSTL) and `online_updates` (OTTT) keys from it: those defaults were removed from the trainer YAMLs because the per-batch default is now set by `update_schedule`, so the resolved specs no longer contain them.
 Expected:
 - `PASS VGG9 + OTTT, user model.default.scale_after_lif = 3.0: final 3.0 (trainer section says 2.74)`
 - `PASS same value written flat: final 3.0`
@@ -186,10 +190,10 @@ Expected:
 - `PASS MNIST and F-MNIST rate paths, same image: same transform chain`
 
 ### test_report_dvscifar10_split.py  (`make test-dvscifar10-split`)
-DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings in numeric index order: indices 0-899 train, 900-999 test, as in SpikingJelly; file names to be verified on the server), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
+DS4 (D7, D8, D9). The DVS-CIFAR10 split is the committed file `src/datasets/splits/dvscifar10_split.txt` (per class, recordings in numeric index order: indices 0-809 train, 810-899 validation (FW3), 900-999 test, as in SpikingJelly; file names to be verified on the server), not a random split. Seam: `DVSCifar10Loader` with tonic's `CIFAR10DVS` replaced by a fake that lists a folder of 10000 empty recordings (sorted or shuffled) and makes events from each name; the file is also read directly. `train_fraction` no longer exists.
 Expected:
-- `PASS split file: 9000 train, 1000 test, 100 test per class, no overlap`
-- `PASS loader built from the file: 9000 train, 1000 test`
+- `PASS split file: 8100 train, 900 val, 1000 test, 100 test per class, no overlap`
+- `PASS loader built from the file: 8100 train, 900 val, 1000 test`
 - `PASS run seeds 42 and 43: identical test set`
 - `PASS fake folder listed in shuffled order: identical test set`
 - `PASS one recording missing on disk: fails, naming the recording`
@@ -204,3 +208,179 @@ Expected:
 - `PASS same test sample, run seeds 42 and 43: identical`
 - `PASS train sample, run seeds 42 and 43: different`
 - `PASS with and without worker processes: identical`
+
+### test_report_validation_split.py  (`make test-validation-split`)
+FW3 (D13, D14). Every loader returns `(train, validation, test)`; the validation split is carved from train, per class, with a fixed constant seed (`datasets.validation_split.VALIDATION_SPLIT_SEED`), so it does not depend on the run seed. Size per dataset is the most standard one in the literature, cited in `src/datasets/validation_split.py` (`VALIDATION_POLICY`): MNIST 5,000, CIFAR-10 500 per class, SVHN 400 per class, SHD 20 percent, others 10 percent; DVS-CIFAR10 lists its validation recordings in the split file. An HPO trial evaluates validation each epoch, reports it to the pruner, returns the best one as objective, and never evaluates test (nor runs NeuroBench). Seams: `MNISTLoader` on a 200-train / 56-test MNIST written as idx files in a temp folder (image i has grey level i, so sample ids are read back from the batches); `experiment._train_and_evaluate` with a `FakeTrial` and `experiment.main` with a one-trial Optuna study, both on the synthetic loader with `experiment.evaluate` replaced by a recorder that returns scripted validation accuracies 0.2, 0.6, 0.4 (and 0.99 if test is ever evaluated).
+Expected:
+- `PASS train / validation / test sample ids: disjoint, train + validation = the 200 train images`
+- `PASS validation class counts: stratified (within one sample of 10 percent of each class)`
+- `PASS validation ids for seeds 42 and 43: identical`
+- `PASS one HPO trial: calls to evaluate on test: 0`
+- `PASS values reported to the pruner: validation accuracy, one per epoch`
+- `PASS trial objective: best validation accuracy`
+
+### test_report_net1_logits.py  (`make test-net1-logits`)
+NET1a (D1, D2, D3). FC, RC and Conv always end in an integrator head with decay `out_beta` (default 1.0); every network has `logits()`, the head's membrane at the final step, `[batch, n_classes]`; `campaign.training_loop.evaluate` predicts from `logits()` only, and an exact tie for the maximum counts as wrong. Seams: the tiny networks from the registry over T = 8 steps; `evaluate` on a one-batch loader (with `logits()` replaced by a fixed tensor to show it is the source); the tie case calls `logits()` directly.
+Expected:
+- `PASS logits() shape on FC, RC, Conv -> [batch, n_classes]`
+- `PASS out_beta = 1, head membrane vs sum of output currents over T -> equal`
+- `PASS output spikes over T -> none`
+- `PASS network that never spikes, batch where argmax(0) would be right -> accuracy 0 (tie counts as wrong)`
+- `PASS evaluate() on FC, RC, Conv -> predicts from logits()`
+
+### test_report_net1_heatmap_trainers.py  (`make test-net1-heatmap-trainers`)
+NET1d (D1, D2). OSTL, OSTTP, ETLP, STSF and ES-D-RTRL train and predict on the integrator head: where their output error or output trace read output spikes they read the head's membrane (identity activation, no reset terms), and the training-time prediction is `logits()`. Their algorithm fixes stay as they are. Seams: `experiment._train_and_evaluate` (synthetic loader, 2 epochs, T = 5, tiny FC) with the parameters compared before and after; then one batch through `trainer.train_sample` on frozen weights (restored afterwards) against the network's `logits()`.
+Expected:
+- `PASS each of the five: trains on the integrator head -> runs, parameters move` (finite)
+- `PASS each of the five: train-time prediction vs evaluate(), frozen weights -> identical`
+
+### test_report_configurable_conv.py  (`make test-configurable-conv`)
+D11. The Conv network builds its stack from the config (`preset`, or per-block `channels`, `kernel_sizes`, `pool_sizes`, `paddings`); the default stays 12C5-MP2-32C5-MP2-FC (18,500 parameters) and `preset: medium` is 64C3-128C3-MP-256C3-MP-256C3-MP-FC (1,001,152 parameters on 3x32x32). Layers stay visible as `conv{i}` / `pool{i}` / `lif{i}` / `fc` / `lif_out` and in `layers`. Seam: `NETWORK_REGISTRY["conv_snn"]` built from keys, `logits()` after T = 2 steps, and one synthetic batch through BPTT, OTTT, TP and DECOLLE (weights must change).
+Expected:
+- `PASS default config -> same layers and parameter count as today's 12C5-32C5`
+- `PASS medium preset -> 64C3-128C3-MP-256C3-MP-256C3-MP-FC`
+- `PASS medium preset, logits() -> [batch, 10]`
+- `PASS BPTT, OTTT, TP, DECOLLE, one synthetic batch on the medium preset -> runs`
+
+
+### test_report_net1_eprop_decolle.py  (`make test-net1-eprop-decolle`)
+NET1c (D5, D6). E-prop has no readout of its own: it reads the network's integrator head, κ is the head's `out_beta`, and its prediction is `logits()`; `tau_out` is gone (E-prop needs no head key). DECOLLE's prediction is `logits()` too (the head is its top local readout), so for both the accuracy logged in training equals `evaluate()`; ties give -1 in both (`BaseSNN.predictions`). Seam: `experiment._train_and_evaluate` on the synthetic loader, 2 epochs, T = 5, `out_beta` = 0.8 (far from E-prop's former κ = e^(-1/30)); E-prop's learning signal read from the output-weight gradient (one update at the last step), then both trainers frozen (lr 0) and compared with `evaluate` on one batch.
+Expected:
+- `PASS E-prop: readout parameters owned by the trainer -> none`
+- `PASS E-prop: κ used by the learning signal -> equals the head's out_beta`
+- `PASS DECOLLE: prediction vs logits() -> identical`
+- `PASS E-prop and DECOLLE: train-time prediction vs evaluate(), frozen weights -> identical`
+
+### test_report_net1_contract.py  (`make test-net1-contract`)
+NET1e (D1, D7). Contract: the spiking output layer and the `out_integrator` key are removed; every FC, RC and Conv network ends in the integrator head (`out_beta` stays a network key and passes the strict-config check). A config that still sets `out_integrator` fails at campaign build, naming the key. Outside `src/networks`, nothing reads `spk_rec[-1]` / `spks[-1]` or takes an argmax of a spike count to predict (the trainers' former spike-count fallbacks in OSTL, OSTTP, ETLP and STSF are gone). The trainer sections that only set `out_integrator` (TP, DECOLLE, ES-D-RTRL, E-prop) are removed from the default model YAMLs. VGG9 keeps its own `head_type`; the NeuroBench wrapper is EV3. Seams: campaign build from a YAML (`tmp_campaign`); a text search of `src/` minus `src/networks` (comments ignored); `experiment._train_and_evaluate` on the synthetic loader, 1 epoch, T = 4, over every registered trainer on each of FC, RC, Conv it can be built on (E-prop: RC only; STSF, OSTL, OSTTP, ES-D-RTRL, ETLP: FC and RC).
+Expected:
+- `PASS config with out_integrator -> fails, naming the key`
+- `PASS prediction code outside the networks reading spk_rec[-1] / mem_rec[-1] -> none`
+- `PASS every registered trainer on FC/RC/Conv it supports, 1 synthetic epoch -> runs`
+
+### test_report_batch_per_dataset.py  (`make test-batch-per-dataset`)
+FW6 (D19). Each dataset YAML sets the batch size used by every trainer: 128 for MNIST, F-MNIST, CIFAR-10, SVHN, NMNIST and SHD; 64 for DVS-CIFAR10; 32 for DVSGesture. A `runtime.batch_size` or dataset-block `batch_size` written by the user still wins. Gradient accumulation is not written. Seam: benchmark-mode campaign build over every trainer, model and dataset, read through `experiment.batch_size_of`; no training.
+Expected:
+- `PASS mnist: resolved batch size, every trainer -> 128` (same line for fashionmnist, cifar10, svhn, nmnist, shd)
+- `PASS dvscifar10: resolved batch size, every trainer -> 64`
+- `PASS dvsgesture: resolved batch size, every trainer -> 32`
+- `PASS trainer section setting its own batch size -> no longer present`
+
+### test_report_search_spaces.py  (`make test-search-spaces`)
+FW5 (D18). The table trainers' search spaces lose the knobs that do nothing: DECOLLE `delta` is fixed at 0.5 (only the boxcar surrogate reads it); E-prop `gamma` is fixed at 0.3 and `lr_layer_norm` is removed (the trainer no longer takes it, so a config that sets it fails the key check); OTTT `loss_lambda` is a linear 0 to 0.5 grid (step 0.05, so 0 = pure cross-entropy is reachable; float blocks now accept `step`). `tests/snapshots/benchmark_specs.json` was regenerated for exactly these changes. Seam: the campaign build for each `config/benchmarking/<trainer>.yaml` and `optuna_opt.suggest_from_cfg` on a real study with a random sampler. No training.
+Expected:
+- `PASS tunable keys of DECOLLE / E-prop -> no delta, gamma, lr_layer_norm`
+- `PASS OTTT loss_lambda, 1000 samples -> 0 reachable`
+- `PASS config that sets lr_layer_norm for E-prop -> fails, naming the key`
+
+### test_report_heatmap_widths.py  (`make test-heatmap-widths`)
+NET6. The heatmap (Experiment E) configs carry the widths decided on 30 Oct (spec D10), the same for every trainer: FC 256 / 800 / 1024-512 / 512 / 1024 / 1024-512 / 512 and RC 256 / 256 / 512 / 256 / 1024 / 512 / 512 (MNIST / F-MNIST / CIFAR10+SVHN / NMNIST / DVSGesture / DVS-CIFAR10 / SHD). Conv and VGG9 unchanged. Changes in `config/default/models`: FC DVSGesture 2048 -> 1024; RC CIFAR10 and SVHN 512-256 -> 512; E-prop's own RC width override (256) removed. Benchmark snapshot `tests/snapshots/benchmark_specs.json` regenerated for these 28 resolved specs (hidden sizes only), because it covers the benchmarking configs. Seam: `from_benchmarking` over every trainer x FC/RC x dataset, hidden sizes read from the resolved spec; no training.
+Expected:
+- `PASS every heatmap experiment: resolved hidden sizes -> the table above, for every trainer`
+
+### test_report_initial_firing_rate.py  (`make test-initial-firing-rate`)
+NET5 (D9). Before epoch 1, one forward pass over one training batch records the firing rate of each hidden layer (output layer left out) in `metrics.json` as `initial_firing_rate`; the initialisation is unchanged, and the pass restores the global RNG, the loader's shuffling generator and the neuron state. Seam: `experiment._train_and_evaluate` on a tiny FC network (two hidden layers) with the synthetic loader, read back through `metrics.json`; the "without" run replaces the measurement by a no-op.
+Expected:
+- `PASS metrics.json initial_firing_rate: one value per hidden layer, in [0, 1]`
+- `PASS silent network (threshold very high): 0 for every layer`
+- `PASS training result with and without the measurement, same seed: identical`
+
+### test_report_adam.py  (`make test-adam`)
+FW7 (D20). Every trainer defaults to Adam and changes its parameters only through `optimizer.step()`. Seam: `experiment._train_and_evaluate` on synthetic data (2 epochs of 3 batches, T = 5) for each of the ten trainers built from its default trainer YAML; a global optimizer pre/post-step hook compares every trainer parameter between steps. The hand-written SGD of OSTL, ETLP and STSF is still reachable with `use_optimizer: false`; OTTT's SGD with momentum 0.9 with `optimizer: sgd`. DECOLLE had no optimizer (hand-written SGD): it now writes its local gradients into `p.grad` and steps Adam, one group per layer so `lr_scale_per_layer` still works.
+`tests/snapshots/benchmark_specs.json` was regenerated for the changed defaults, and only for them: `use_optimizer` true for OSTL, ETLP, STSF; the new OTTT key `optimizer: adam`; OTTT `lr` default 0.1 -> 1e-3 with range 1e-5..1e-1 (was 1e-4..5e-1), because 0.1 was the SGD value and is far too large for Adam (1e-3 is the OTTT paper's Adam value for DVSGesture).
+Expected:
+- `PASS <trainer>: default optimizer is Adam` (bptt, decolle, eprop, esd_rtrl, etlp, ostl, osttp, ottt, stsf, tp)
+- `PASS <trainer>: parameters change only through optimizer.step()` (same ten)
+- `PASS OTTT with optimizer: sgd in the config: SGD with momentum, as before`
+- `PASS OSTL with use_optimizer: false: hand-written SGD, no optimizer, weights still move`
+
+### test_report_trial_budget.py  (`make test-trial-budget`)
+FW4 (D17). The trial count comes from `optuna.n_trials` (table: 40, same for every trainer), TPE uses `optuna.n_startup_trials` (default 10), trial 0 of a new study is enqueued with each tunable's default `value`, and the MedianPruner warm-up is configurable (`pruner: {type: median, n_warmup_steps: N}`; a bare `median` warms up for 10 epochs). Seam: `build_campaign` and `experiment.main` for a 6-trial synthetic study on a minimal FC network; the sampler and pruner are read from the study that `run_study` returns.
+Expected:
+- `PASS trial 0 parameters → equal to the defaults`
+- `PASS later trials → not all equal to the defaults`
+- `PASS study trial count → the configured number (6)`
+- `PASS TPE n_startup_trials → 10`
+- `PASS pruner warm-up → as configured (10)`
+
+### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
+NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
+Expected:
+- `PASS recurrent Linear bias → None`
+- `PASS hidden spikes over T with zero input, fresh network → 0`
+
+### test_report_parallel_optuna.py  (`make test-parallel-optuna`)
+Ticket 16 (D22). Several processes join one Optuna study by name through a journal file storage (`storage: journal:<path>`); `n_trials` is the study total and each worker stops when the shared study holds that many trials; the defaults trial is enqueued once (marker file next to the journal). SQLite stays the default for single-process runs. Seam: `campaign.optuna_opt.run_study` called by two local worker processes on a temp journal file, synthetic objective, no training.
+Expected:
+- `PASS two workers, 4-trial study: 4 distinct trials, none lost or duplicated`
+- `PASS trial 0 = defaults with two workers: enqueued once`
+
+### test_report_net1_trainers.py  (`make test-net1-trainers`)
+NET1b (D2, D4, D7). BPTT, OTTT and TP take their training-time prediction from `network.logits()` (ties count as wrong, same rule as `evaluate()`), so the accuracy they log equals the evaluated one. BPTT has no spike-count loss path (loss = last-step CE on the head); OTTT keeps its per-step loss; TP no longer checks for an integrator flag. Seam: `experiment._train_and_evaluate` on a synthetic loader with train batches = test batches, 1 epoch, T = 5, lr = 0 (frozen weights) for the prediction and loss checks, lr = 1e-2 for the movement check; read back through `metrics.json`, the trainer's per-batch (loss, pred), and an independent forward of the same net.
+Expected:
+- `PASS bptt, ottt, tp: predictions during training vs evaluate() on the same batches, frozen weights -> identical`
+- `PASS bptt, ottt, tp: loss timing (last step / every step) -> unchanged`
+- `PASS bptt, ottt: same predictions with a spiking head -> identical (read from logits())`
+- `PASS bptt, ottt, tp: training moves the parameters -> yes`
+
+### test_report_cosine_best_val.py  (`make test-cosine-best-val`)
+FW9 (D15, D16). Cosine LR over the run's epochs (no warm-up, `runtime.lr_schedule`: `cosine` default or `constant`); the best-validation epoch is tracked (`runtime.select_best_epoch`, default true, else the last epoch), its weights saved to `best_weights.pt` in the run folder, and a final run evaluates test once at the end on those weights. `metrics.json` gains `best_epoch`, `best_weights_path` and a per-epoch `lr`; per-epoch `test_accuracy` is gone. An HPO trial has `test_accuracy` None and saves no weights; `results_figure.load_runs` skips records without a test number. Seam: `experiment._train_and_evaluate`, synthetic loader, BPTT, 4 epochs, CPU, `experiment.evaluate` wrapped by a recorder.
+Expected:
+- `PASS LR per epoch -> follows the cosine, ends near 0`
+- `PASS metrics.json best_epoch -> the epoch with the highest validation accuracy`
+- `PASS saved weights reloaded -> same validation accuracy as recorded`
+- `PASS final run: test evaluations -> exactly 1, on the best-validation weights`
+- `PASS schedule and selection switched off -> constant LR, last epoch reported`
+- `PASS HPO trial: test_accuracy None, best_epoch recorded, no weights file`
+- `PASS results_figure: record without a test number skipped, the other kept`
+
+### test_report_tr2_eprop.py  (`make test-tr2-eprop`)
+TR2 (D23). E-prop computes exact (symmetric) e-prop: α and v_th are the network's hidden-layer decay and threshold (the `dt`, `tau_mem` and `threshold` trainer keys are gone, so are the three keys in `config/default/trainers/eprop.yaml` and in `tests/snapshots/benchmark_specs.json`), κ is the head's `out_beta` (NET1c), and the pseudo-derivative is taken at the pre-reset membrane, which `RSNN` now exposes as `pre_reset_mem[i]` (NET2; subtract reset only). Seam: `EpropTrainer.train_sample` on a tiny RC (40 -> 30 -> 5, integrator head, T = 20, batch 16) with one optimizer step per batch; the gradient handed to the optimizer is compared, per weight matrix, with the autograd reference of `code-review-v2-scripts/trainers_b/eprop_vs_bptt.py` (`manual_ref`, recurrent spike path cut, reset detached) on two networks, (decay, v_th) = (0.9, 1.0) and (0.95, 0.5), far from the paper's. The pre-reset membrane is recomputed from the weights and the previous state. Before the fix the same script gave cosine 0.64 to 0.83 on W_in and W_rec.
+Expected:
+- `PASS E-prop gradient vs exact e-prop, cosine per weight matrix -> 1.000`
+- `PASS α and v_th used by the trainer -> the network's`
+- `PASS RC membrane exposed -> pre-reset`
+
+### test_report_tr3_ottt.py  (`make test-tr3-ottt`)
+TR3 (D24). Tiny FC and RC (beta 0.8), synthetic spike input, CPU. OTTT's trace decay is the network's beta (the FC, RC and Conv networks now expose `beta`; a network without it is refused, no silent 0.5). The gradient the trainer hands to the optimizer (captured by an lr = 0 optimizer) is compared with OTTT's formula computed from plain autograd and explicit presynaptic traces, the first synapse included. A NaN injected into a gradient raises `FloatingPointError` before any step; the `sanitize_grads` option (which zeroed NaN) is removed from the trainer, its YAMLs and the benchmark snapshot.
+Expected:
+- `PASS trace decay -> equals beta (FC and RC)`
+- `PASS gradient vs OTTT's formula, first layer included -> match (FC and RC)`
+- `PASS injected NaN in a gradient -> raises, not zeroed, no step taken`
+- `PASS network without beta -> no silent default decay`
+
+### test_report_tr4_tp.py  (`make test-tr4-tp`)
+Checks the two TP fixes of TR4 on a tiny RC and a tiny FC with synthetic input: the target path carries the recurrent term on RC, and the output-layer update uses the undecayed trace. Expected gradients come from an independent hand-written derivation in the test (Eq 1, 2, 11-15 with autograd for the RC; the delta rule with a plain running sum for the FC). Each check also verifies that the old variant (no recurrent term, beta-decayed trace) gives a different gradient, so the match is meaningful. The VGG9 head and post-spike `Scale` stay Heatmap-only.
+Expected:
+- `PASS RC update vs TP's formula with the recurrent term → match`
+- `PASS output update trace → the paper's (not decayed)`
+
+### test_report_tr7_decolle.py  (`make test-tr7-decolle`)
+Ticket 22 (D26). DECOLLE's Conv local readouts read the whole pooled feature map (`G` is `[n_classes, C*H*W]`, no global average pooling), and the local gradient of a Conv layer goes back through its pooling layer (the old nearest-neighbour interpolation patch is gone). Seam: `TRAINER_REGISTRY["decolle"]` on `conv_snn` (tiny 3C3-MP2-4C3-MP2 on 1x12x12, then the medium preset), synthetic input, T = 1, CPU; the gradient is the `.grad` handed to the optimizer, compared with an independent autograd of each layer's local loss.
+Expected:
+- `PASS local readout input size per Conv layer → the full pooled feature map, not channels only`
+- `PASS local gradient through a pooling layer vs autograd → match`
+
+### test_report_seed_loop.py  (`make test-seed-loop`)
+FW10 (D21). A final run (non-HPO spec with `runtime.n_seeds = N`) trains seeds 0 .. N-1 of the config, each in its own folder `seed_<s>/` (config.yaml, metrics.json, best weights), then writes `summary.json` with the mean and sample std of every numeric per-run number (test accuracy included: this is where an HPO-selected config gets its test number, since study metrics have none). The summary is not named `metrics.json`, so `results_figure` reads the seed folders as the runs. Seam: `experiment._main`, real `MNISTLoader` on a tiny MNIST in a temp folder, BPTT, FC, 2 epochs, N = 3, CPU; a wrapper on the registry entry records the seed and the validation / test ids.
+Expected:
+- `PASS output folders -> 3, one per seed`
+- `PASS summary -> mean ± std matching the three metrics.json`
+- `PASS seeds 0, 1, 2 give different train order / same validation and test sets -> yes`
+- `PASS summary -> carries the test number`
+
+### test_report_optuna_robust.py  (`make test-optuna-robust`)
+Review fixes on the journal path. Trial 0 = defaults is decided by looking at the study (`skip_if_exists` under an advisory lock), not by a marker file; the budget counts only finished trials, so a stale RUNNING trial of a crashed worker does not end the study short. Seam: `run_study` with `journal:` storage, synthetic objective.
+Expected:
+- `PASS stale RUNNING trial: 3 finished trials still reached`
+- `PASS re-run of the same journal: defaults enqueued once`
+- `PASS re-run reaches the larger budget (4 trials)`
+- `PASS no .defaults marker file`
+
+### test_report_cosine_coverage.py  (`make test-cosine-coverage`)
+For each of the ten trainers built from the default trainer YAML, `experiment`'s cosine schedule steps every torch optimizer alive after the run (found independently with the garbage collector), or the trainer has none and a warning was logged.
+Expected:
+- `PASS <trainer>: every optimizer is scheduled, or none exists and experiment warned` (ten lines)
+
+### test_report_tr4_tp.py, addition
+`test_tp_rejects_decaying_output_head`: `TPTrainer` raises `ValueError` mentioning `out_beta` when the network head has `out_beta != 1` (the output trace is the exact CE gradient only for a pure running sum).

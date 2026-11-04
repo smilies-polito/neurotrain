@@ -9,6 +9,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -43,7 +44,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -63,7 +63,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -101,6 +100,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -141,7 +141,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -161,7 +160,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -199,6 +197,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -229,7 +228,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -238,7 +237,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -258,7 +256,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -296,6 +293,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -331,7 +329,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -351,7 +348,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -389,6 +385,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -424,7 +421,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -444,7 +440,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -482,6 +477,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -519,7 +515,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -539,7 +534,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -574,6 +568,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -610,7 +605,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -630,7 +624,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -668,6 +661,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -702,7 +696,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -722,7 +715,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -760,6 +752,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -784,8 +777,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -794,7 +786,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -814,7 +805,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -852,6 +842,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -891,7 +882,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -911,7 +901,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -949,6 +938,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -988,7 +978,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -1008,7 +997,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1046,6 +1034,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -1081,7 +1070,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -1101,7 +1089,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1139,6 +1126,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -1174,7 +1162,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -1194,7 +1181,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1232,6 +1218,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -1269,7 +1256,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -1289,7 +1275,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1324,6 +1309,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -1360,7 +1346,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -1380,7 +1365,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1418,6 +1402,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -1442,8 +1427,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -1452,7 +1436,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -1472,7 +1455,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1510,6 +1492,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -1557,7 +1540,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1595,6 +1577,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -1648,7 +1631,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1686,6 +1668,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -1739,7 +1722,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1777,6 +1759,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -1826,7 +1809,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1864,6 +1846,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -1913,7 +1896,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1951,6 +1933,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -2002,7 +1985,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2040,6 +2022,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -2087,7 +2070,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2127,6 +2109,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -2161,7 +2144,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -2181,7 +2163,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2190,12 +2171,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2240,6 +2216,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -2280,7 +2257,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -2300,7 +2276,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2309,12 +2284,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2359,6 +2329,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -2389,7 +2360,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -2398,7 +2369,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -2418,7 +2388,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2427,12 +2396,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2477,6 +2441,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -2512,7 +2477,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -2532,7 +2496,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2541,12 +2504,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2591,6 +2549,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -2626,7 +2585,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -2646,7 +2604,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2655,12 +2612,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2705,6 +2657,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -2742,7 +2695,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -2762,7 +2714,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2771,12 +2722,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2818,6 +2764,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -2854,7 +2801,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -2874,7 +2820,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2883,12 +2828,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2933,6 +2873,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -2967,7 +2908,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -2987,7 +2927,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2996,12 +2935,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3046,6 +2980,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -3075,7 +3010,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3094,7 +3028,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3103,12 +3036,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3153,6 +3081,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -3188,7 +3117,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3207,7 +3135,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3216,12 +3143,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3266,6 +3188,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -3301,7 +3224,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 11,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3320,7 +3242,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3329,12 +3250,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3379,6 +3295,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -3410,7 +3327,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3429,7 +3345,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3438,12 +3353,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3488,6 +3398,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -3519,7 +3430,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3538,7 +3448,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3547,12 +3456,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3597,6 +3501,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -3630,7 +3535,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3649,7 +3553,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3658,12 +3561,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3708,6 +3606,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -3737,7 +3636,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3756,7 +3654,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3765,12 +3662,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3817,6 +3709,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -3841,7 +3734,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -3850,7 +3743,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -3870,7 +3762,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3878,13 +3769,7 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -3892,19 +3777,11 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "tau_out": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -3919,6 +3796,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -3949,7 +3827,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -3958,7 +3836,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -3978,7 +3855,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3986,13 +3862,7 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4000,19 +3870,11 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "tau_out": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4027,6 +3889,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -4057,7 +3920,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      1024
      ]
     },
     "in_shape": [
@@ -4066,7 +3929,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 11,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4086,7 +3948,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4094,13 +3955,7 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4108,19 +3963,11 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "tau_out": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4135,6 +3982,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -4170,7 +4018,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4190,7 +4037,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4198,13 +4044,7 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4212,19 +4052,11 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "tau_out": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4239,6 +4071,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -4274,7 +4107,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4294,7 +4126,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4302,13 +4133,7 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4316,19 +4141,11 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "tau_out": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4343,6 +4160,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -4380,7 +4198,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4400,7 +4217,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4408,13 +4224,7 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4422,19 +4232,11 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "tau_out": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4446,6 +4248,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -4473,7 +4276,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -4482,7 +4285,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 20,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4502,7 +4304,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4510,13 +4311,7 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4524,19 +4319,11 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "tau_out": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4551,6 +4338,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -4575,7 +4363,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -4584,7 +4372,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4604,7 +4391,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4612,13 +4398,7 @@
     "seed": 42
    },
    "trainer": {
-    "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4626,19 +4406,11 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
      "rec"
     ],
-    "tau_mem": null,
-    "tau_out": null,
-    "threshold": null,
     "update_every": 1,
     "update_last": false,
     "use_optimizer": true
@@ -4655,6 +4427,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -4689,7 +4462,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4709,7 +4481,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4761,6 +4532,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -4801,7 +4573,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4821,7 +4592,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4873,6 +4643,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -4903,7 +4674,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -4912,7 +4683,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -4932,7 +4702,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4984,6 +4753,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -5019,7 +4789,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5039,7 +4808,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5091,6 +4859,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -5126,7 +4895,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5146,7 +4914,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5198,6 +4965,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -5235,7 +5003,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5255,7 +5022,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5304,6 +5070,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -5340,7 +5107,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5360,7 +5126,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5412,6 +5177,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -5446,7 +5212,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5466,7 +5231,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5518,6 +5282,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -5542,8 +5307,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -5552,7 +5316,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5572,7 +5335,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5624,6 +5386,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -5663,7 +5426,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5683,7 +5445,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5735,6 +5496,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -5774,7 +5536,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 11,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5794,7 +5555,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5846,6 +5606,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -5881,7 +5642,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -5901,7 +5661,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5953,6 +5712,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -5988,7 +5748,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -6008,7 +5767,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6060,6 +5818,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -6097,7 +5856,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -6117,7 +5875,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6166,6 +5923,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -6202,7 +5960,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 20,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -6222,7 +5979,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6274,6 +6030,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -6298,8 +6055,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -6308,7 +6064,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -6328,7 +6083,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6380,6 +6134,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -6409,7 +6164,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6428,7 +6182,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6480,6 +6233,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -6515,7 +6269,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6534,7 +6287,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6586,6 +6338,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -6621,7 +6374,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 11,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6640,7 +6392,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6692,6 +6443,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -6723,7 +6475,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6742,7 +6493,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6794,6 +6544,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -6825,7 +6576,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6844,7 +6594,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6896,6 +6645,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -6929,7 +6679,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6948,7 +6697,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7000,6 +6748,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -7029,7 +6778,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -7048,7 +6796,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7102,6 +6849,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -7136,7 +6884,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -7156,7 +6903,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7195,7 +6941,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7209,6 +6955,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -7249,7 +6996,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -7269,7 +7015,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7308,7 +7053,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7322,6 +7067,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -7352,7 +7098,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -7361,7 +7107,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -7381,7 +7126,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7420,7 +7164,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7434,6 +7178,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -7469,7 +7214,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -7489,7 +7233,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7528,7 +7271,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7542,6 +7285,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -7577,7 +7321,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -7597,7 +7340,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7636,7 +7378,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7650,6 +7392,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -7687,7 +7430,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -7707,7 +7449,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7746,7 +7487,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7757,6 +7498,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -7793,7 +7535,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -7813,7 +7554,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7852,7 +7592,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7866,6 +7606,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -7900,7 +7641,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -7920,7 +7660,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7959,7 +7698,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7973,6 +7712,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -7997,8 +7737,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -8007,7 +7746,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8027,7 +7765,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8066,7 +7803,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8080,6 +7817,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -8119,7 +7857,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8139,7 +7876,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8178,7 +7914,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8192,6 +7928,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -8231,7 +7968,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8251,7 +7987,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8290,7 +8025,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8304,6 +8039,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -8339,7 +8075,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8359,7 +8094,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8398,7 +8132,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8412,6 +8146,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -8447,7 +8182,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8467,7 +8201,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8506,7 +8239,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8520,6 +8253,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -8557,7 +8291,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8577,7 +8310,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8616,7 +8348,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8627,6 +8359,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -8663,7 +8396,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8683,7 +8415,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8722,7 +8453,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8736,6 +8467,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -8760,8 +8492,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -8770,7 +8501,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8790,7 +8520,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8829,7 +8558,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8845,6 +8574,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -8879,7 +8609,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8899,7 +8628,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8922,7 +8650,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -8934,6 +8662,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -8974,7 +8703,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -8994,7 +8722,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9017,7 +8744,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9029,6 +8756,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -9059,7 +8787,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -9068,7 +8796,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9088,7 +8815,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9111,7 +8837,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9123,6 +8849,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -9158,7 +8885,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9178,7 +8904,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9201,7 +8926,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9213,6 +8938,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -9248,7 +8974,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9268,7 +8993,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9291,7 +9015,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9303,6 +9027,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -9340,7 +9065,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9360,7 +9084,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9383,7 +9106,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9392,6 +9115,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -9428,7 +9152,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9448,7 +9171,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9471,7 +9193,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9483,6 +9205,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -9517,7 +9240,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9537,7 +9259,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9560,7 +9281,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9572,6 +9293,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -9596,8 +9318,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -9606,7 +9327,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9626,7 +9346,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9649,7 +9368,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9661,6 +9380,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -9700,7 +9420,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9720,7 +9439,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9743,7 +9461,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9755,6 +9473,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -9794,7 +9513,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9814,7 +9532,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9837,7 +9554,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9849,6 +9566,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -9884,7 +9602,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9904,7 +9621,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9927,7 +9643,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9939,6 +9655,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -9974,7 +9691,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -9994,7 +9710,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10017,7 +9732,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -10029,6 +9744,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -10066,7 +9782,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10086,7 +9801,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10109,7 +9823,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -10118,6 +9832,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -10154,7 +9869,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10174,7 +9888,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10197,7 +9910,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -10209,6 +9922,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -10233,8 +9947,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -10243,7 +9956,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10263,7 +9975,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10286,7 +9997,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   }
  ],
@@ -10300,6 +10011,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -10334,7 +10046,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10354,7 +10065,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10401,6 +10111,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -10441,7 +10152,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10461,7 +10171,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10508,6 +10217,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -10538,7 +10248,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -10547,7 +10257,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10567,7 +10276,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10614,6 +10322,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -10649,7 +10358,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10669,7 +10377,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10716,6 +10423,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -10751,7 +10459,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10771,7 +10478,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10818,6 +10524,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -10855,7 +10562,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10875,7 +10581,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10919,6 +10624,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -10955,7 +10661,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -10975,7 +10680,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11022,6 +10726,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -11056,7 +10761,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11076,7 +10780,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11123,6 +10826,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -11147,8 +10851,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -11157,7 +10860,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11177,7 +10879,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11224,6 +10925,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -11263,7 +10965,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11283,7 +10984,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11330,6 +11030,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -11369,7 +11070,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11389,7 +11089,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11436,6 +11135,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -11471,7 +11171,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11491,7 +11190,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11538,6 +11236,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -11573,7 +11272,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11593,7 +11291,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11640,6 +11337,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -11677,7 +11375,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11697,7 +11394,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11741,6 +11437,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -11777,7 +11474,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11797,7 +11493,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11844,6 +11539,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -11868,8 +11564,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -11878,7 +11573,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -11898,7 +11592,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11947,6 +11640,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -11981,7 +11675,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12001,7 +11694,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12011,21 +11703,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12043,6 +11735,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12083,7 +11776,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12103,7 +11795,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12113,21 +11804,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12145,6 +11836,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12175,7 +11867,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -12184,7 +11876,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12204,7 +11895,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12214,21 +11904,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12246,6 +11936,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -12281,7 +11972,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12301,7 +11991,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12311,21 +12000,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12343,6 +12032,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -12378,7 +12068,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12398,7 +12087,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12408,21 +12096,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12440,6 +12128,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12477,7 +12166,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12497,7 +12185,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12507,21 +12194,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12536,6 +12223,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -12572,7 +12260,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12592,7 +12279,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12602,21 +12288,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12634,6 +12320,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -12668,7 +12355,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12688,7 +12374,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12698,21 +12383,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12730,6 +12415,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -12754,8 +12440,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -12764,7 +12449,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12784,7 +12468,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12794,21 +12477,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12826,6 +12509,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12865,7 +12549,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12885,7 +12568,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12895,21 +12577,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -12927,6 +12609,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12966,7 +12649,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -12986,7 +12668,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12996,21 +12677,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13028,6 +12709,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -13063,7 +12745,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -13083,7 +12764,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13093,21 +12773,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13125,6 +12805,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -13160,7 +12841,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -13180,7 +12860,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13190,21 +12869,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13222,6 +12901,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -13259,7 +12939,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -13279,7 +12958,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13289,21 +12967,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13318,6 +12996,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -13354,7 +13033,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -13374,7 +13052,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13384,21 +13061,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13416,6 +13093,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -13440,8 +13118,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -13450,7 +13127,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -13470,7 +13146,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13480,21 +13155,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13512,6 +13187,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -13559,7 +13235,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13569,21 +13244,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13601,6 +13276,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -13654,7 +13330,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13664,21 +13339,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13696,6 +13371,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -13749,7 +13425,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13759,21 +13434,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13791,6 +13466,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -13840,7 +13516,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13850,21 +13525,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13882,6 +13557,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -13931,7 +13607,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13941,21 +13616,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -13973,6 +13648,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -14024,7 +13700,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14034,21 +13709,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -14066,6 +13741,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -14113,7 +13789,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14123,21 +13798,21 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
-    "sanitize_grads": false,
+    "optimizer": "adam",
     "supported_net_types": [
      "fc",
      "rec",
@@ -14157,6 +13832,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -14191,7 +13867,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14211,7 +13886,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14230,7 +13904,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14242,6 +13916,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -14282,7 +13957,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14302,7 +13976,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14321,7 +13994,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14333,6 +14006,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -14363,7 +14037,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -14372,7 +14046,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14392,7 +14065,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14411,7 +14083,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14423,6 +14095,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -14458,7 +14131,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14478,7 +14150,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14497,7 +14168,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14509,6 +14180,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -14544,7 +14216,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14564,7 +14235,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14583,7 +14253,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14595,6 +14265,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -14632,7 +14303,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14652,7 +14322,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14671,7 +14340,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14680,6 +14349,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -14716,7 +14386,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14736,7 +14405,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14755,7 +14423,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14767,6 +14435,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -14801,7 +14470,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": false,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14821,7 +14489,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14840,7 +14507,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   }
  ],
@@ -14854,6 +14521,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -14888,7 +14556,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -14908,7 +14575,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14965,6 +14631,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -15005,7 +14672,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15025,7 +14691,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15082,6 +14747,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -15112,7 +14778,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -15121,7 +14787,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 11,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15141,7 +14806,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15198,6 +14862,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -15233,7 +14898,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15253,7 +14917,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15310,6 +14973,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -15345,7 +15009,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15365,7 +15028,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15422,6 +15084,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -15459,7 +15122,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15479,7 +15141,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15533,6 +15194,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -15569,7 +15231,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 20,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15589,7 +15250,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15646,6 +15306,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -15680,7 +15341,6 @@
     "name": "fc_snn",
     "net_type": "fc",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15700,7 +15360,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15757,6 +15416,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -15781,8 +15441,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -15791,7 +15450,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15811,7 +15469,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15868,6 +15525,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -15907,7 +15565,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -15927,7 +15584,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15984,6 +15640,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -16023,7 +15680,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 11,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -16043,7 +15699,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16100,6 +15755,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -16135,7 +15791,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -16155,7 +15810,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16212,6 +15866,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -16247,7 +15902,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -16267,7 +15921,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16324,6 +15977,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -16361,7 +16015,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -16381,7 +16034,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16435,6 +16087,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -16471,7 +16124,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 20,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -16491,7 +16143,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16548,6 +16199,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -16572,8 +16224,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -16582,7 +16233,6 @@
     "name": "r_snn",
     "net_type": "rec",
     "num_classes": 10,
-    "out_integrator": true,
     "reset_mechanism": "subtract",
     "threshold": {
      "max": 1.5,
@@ -16602,7 +16252,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16659,6 +16308,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -16688,7 +16338,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16707,7 +16356,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16764,6 +16412,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -16799,7 +16448,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16818,7 +16466,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16875,6 +16522,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -16910,7 +16558,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 11,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16929,7 +16576,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16986,6 +16632,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -17017,7 +16664,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -17036,7 +16682,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -17093,6 +16738,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -17124,7 +16770,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -17143,7 +16788,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -17200,6 +16844,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -17233,7 +16878,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -17252,7 +16896,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -17309,6 +16952,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -17338,7 +16982,6 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
-    "out_integrator": true,
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -17357,7 +17000,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",

@@ -14,6 +14,7 @@ from torchvision.transforms import (
 )
 from torch.utils.data import DataLoader
 
+from datasets.validation_split import eval_loader, subsets
 from datasets.rate import Rate, DirectCoding, FixedRateDataset, time_major_collate
 
 
@@ -55,9 +56,10 @@ def CIFAR10Loader(
     data_root=None,
     download: bool = True,
     direct_coding: bool = True,
+    val_fraction: float | None = None,
 ):
     """
-    Build train/test DataLoaders for CIFAR-10 with a choice of input encoding.
+    Build train/validation/test DataLoaders for CIFAR-10 with a choice of input encoding.
 
     Args:
         batch_size (int): Number of samples per batch.
@@ -68,6 +70,8 @@ def CIFAR10Loader(
         data_root (str | Path | None): Dataset root directory.  Falls back to
             the ``CIFAR10_ROOT`` environment variable, then ``src/Data/``.
         download (bool): Download CIFAR-10 if not already present.
+        val_fraction (float | None): Share of every class moved from train to validation; ``None`` uses
+            the dataset's standard split (``datasets.validation_split.VALIDATION_POLICY``).
         direct_coding (bool): Select the input encoding scheme.
 
             * ``False`` (default) — **Rate coding**.  Images are converted to
@@ -128,19 +132,31 @@ def CIFAR10Loader(
         worker_init_fn = _seed_worker
 
     # Training loader: shuffled each epoch
+    full_train = CIFAR10(str(data_root), train=True, download=download, transform=train_transform)
+    # Validation = held-out part of train, built with the evaluation transform (no augmentation).
+    train_set, val_set = subsets(
+        full_train,
+        CIFAR10(str(data_root), train=True, download=download, transform=test_transform),
+        full_train.targets,
+        "cifar10",
+        val_fraction,
+    )
+    if not direct_coding:
+        val_set = FixedRateDataset(val_set, T)
+
     trainloader = DataLoader(
-        CIFAR10(str(data_root), train=True, download=download, transform=train_transform),
+        train_set,
         batch_size=batch_size,
         shuffle=True,
         num_workers=num_workers,
-        pin_memory=pin_memory,           # useful when transferring batches to GPU
-        generator=g,                     # controls deterministic shuffling
-        worker_init_fn=worker_init_fn,   # controls deterministic RNG inside workers
-        persistent_workers=(num_workers > 0),  # reuse workers between epochs for speed
+        pin_memory=pin_memory,
+        generator=g,
+        worker_init_fn=worker_init_fn,
+        persistent_workers=(num_workers > 0),
         collate_fn=time_major_collate,
     )
+    valloader = eval_loader(val_set, batch_size, num_workers, pin_memory, worker_init_fn)
 
-    # Test loader: no shuffle
     test_set = CIFAR10(str(data_root), train=False, download=download,
         transform=test_transform)
     if not direct_coding:
@@ -156,4 +172,4 @@ def CIFAR10Loader(
         collate_fn=time_major_collate,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader

@@ -10,6 +10,7 @@ from torch.utils.data import DataLoader
 from torchvision.datasets import FashionMNIST
 from torchvision.transforms import Compose, Normalize, RandomCrop, ToTensor
 
+from datasets.validation_split import eval_loader, subsets
 from datasets.rate import Rate, DirectCoding, FixedRateDataset, time_major_collate
 
 
@@ -36,9 +37,10 @@ def FashionMNISTLoader(
     data_root: str | Path | None = None,
     download: bool = True,
     direct_coding: bool = False,
+    val_fraction: float | None = None,
 ):
     """
-    Build train/test DataLoaders for Fashion-MNIST with a choice of input encoding.
+    Build train/validation/test DataLoaders for Fashion-MNIST with a choice of input encoding.
 
     Args:
         batch_size (int): Number of samples per batch.
@@ -49,6 +51,8 @@ def FashionMNISTLoader(
         data_root (str | Path | None): Dataset root directory.  Falls back to
             the ``FASHIONMNIST_ROOT`` environment variable, then ``src/Data/``.
         download (bool): Download Fashion-MNIST if not already present.
+        val_fraction (float | None): Share of every class moved from train to validation; ``None`` uses
+            the dataset's standard split (``datasets.validation_split.VALIDATION_POLICY``).
         direct_coding (bool): Select the input encoding scheme.
 
             * ``False`` (default) — **Rate coding** via
@@ -95,8 +99,20 @@ def FashionMNISTLoader(
         g = torch.Generator().manual_seed(seed)
         worker_init_fn = _seed_worker
 
+    full_train = FashionMNIST(str(data_root), train=True, download=download, transform=train_transform)
+    # Validation = held-out part of train, built with the evaluation transform (no augmentation).
+    train_set, val_set = subsets(
+        full_train,
+        FashionMNIST(str(data_root), train=True, download=download, transform=test_transform),
+        full_train.targets,
+        "fashionmnist",
+        val_fraction,
+    )
+    if not direct_coding:
+        val_set = FixedRateDataset(val_set, T)
+
     trainloader = DataLoader(
-        FashionMNIST(str(data_root), train=True, download=download, transform=train_transform),
+        train_set,
         batch_size=batch_size,
         shuffle=True,
         num_workers=num_workers,
@@ -106,6 +122,7 @@ def FashionMNISTLoader(
         persistent_workers=(num_workers > 0),
         collate_fn=time_major_collate,
     )
+    valloader = eval_loader(val_set, batch_size, num_workers, pin_memory, worker_init_fn)
 
     test_set = FashionMNIST(str(data_root), train=False, download=download,
         transform=test_transform)
@@ -122,4 +139,4 @@ def FashionMNISTLoader(
         collate_fn=time_major_collate,
     )
 
-    return trainloader, testloader
+    return trainloader, valloader, testloader

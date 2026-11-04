@@ -20,7 +20,6 @@ default:
     min: 0.5
     max: 1.5
   reset_mechanism: subtract
-  out_integrator: false
 
 mnist:
   in_shape: [784]
@@ -62,22 +61,10 @@ dvsgesture:
   in_shape: [2048]  # 2 polarities * 32 * 32
   num_classes: 11
   hidden_sizes:
-    value: [2048]
+    value: [1024]
 
 shd:
   in_shape: [700]  # 1 channel * 700 time steps
   num_classes: 20
   hidden_sizes:
     value: [512]
-
-# TP trainer section — enforces integrator-style output for eval consistency
-tp:
-  out_integrator: true
-
-# DECOLLE applies CE loss to output membrane directly → integrator head matches training readout
-decolle:
-  out_integrator: true
-
-# ES-D-RTRL predicts from final timestep membrane → integrator head avoids spike-reset noise
-esd_rtrl:
-  out_integrator: true

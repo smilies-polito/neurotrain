@@ -31,7 +31,7 @@ CLASSES = "airplane automobile bird cat deer dog frog horse ship truck".split()
 
 def _read_split():
     rows = [l.split() for l in SPLIT_FILE.read_text().splitlines() if l and not l.startswith("#")]
-    return {s: [n for k, n in rows if k == s] for s in ("train", "test")}
+    return {s: [n for k, n in rows if k == s] for s in ("train", "val", "test")}
 
 
 def _make_folder(root: Path, names):
@@ -98,7 +98,7 @@ def _fails(fn):
 
 
 def test_dvscifar10_split_report(monkeypatch, tmp_path):
-    """Committed split file: 9000/1000, 100 per class. Test set unchanged for seeds 42 and 43 and for
+    """Committed split file: 8100/900/1000, 100 test per class. Test set unchanged for seeds 42 and 43 and for
     shuffled file order; a missing or extra recording fails naming it; `train_fraction` is refused.
     Why it matters: the reported test accuracy must be on the same recordings in every run (DS4, D7-D9).
     """
@@ -107,34 +107,36 @@ def test_dvscifar10_split_report(monkeypatch, tmp_path):
 
     # 1. the committed file
     split = _read_split()
-    tr, te = split["train"], split["test"]
+    tr, va, te = split["train"], split["val"], split["test"]
     per_class = Counter(n.split("/")[0] for n in te)
     def _idx(n):
         return int(n.rsplit("_", 1)[1].split(".")[0])
 
     # natural (numeric) order per class: train is exactly indices 0-899, test exactly 900-999
     first_ok = all(
-        sorted((n for n in tr + te if n.startswith(c + "/")), key=_idx)[:900]
-        == sorted((n for n in tr if n.startswith(c + "/")), key=_idx)
+        sorted((n for n in tr + va + te if n.startswith(c + "/")), key=_idx)[:900]
+        == sorted((n for n in tr + va if n.startswith(c + "/")), key=_idx)
         for c in CLASSES
     )
     test_idx_ok = all(
         sorted(_idx(n) for n in te if n.startswith(c + "/")) == list(range(900, 1000)) for c in CLASSES
     )
     train_idx_ok = all(
-        sorted(_idx(n) for n in tr if n.startswith(c + "/")) == list(range(900)) for c in CLASSES
+        sorted(_idx(n) for n in tr if n.startswith(c + "/")) == list(range(810)) for c in CLASSES
+    ) and all(  # FW3: the validation recordings are indices 810-899 of every class
+        sorted(_idx(n) for n in va if n.startswith(c + "/")) == list(range(810, 900)) for c in CLASSES
     )
 
     # 2. a fake folder with every listed recording, empty
     root = tmp_path / "data"
-    _make_folder(root / "DVSCIFAR10", tr + te)
-    train42, test42 = _loaders(monkeypatch, root, seed_=42)
+    _make_folder(root / "DVSCIFAR10", tr + va + te)
+    train42, val42, test42 = _loaders(monkeypatch, root, seed_=42)
     x42, y42 = _test_set(test42)
-    _, test43 = _loaders(monkeypatch, root, seed_=43)
+    _, _, test43 = _loaders(monkeypatch, root, seed_=43)
     x43, y43 = _test_set(test43)
-    _, test_sh = _loaders(monkeypatch, root, order="shuffled", seed_=42)
+    _, _, test_sh = _loaders(monkeypatch, root, order="shuffled", seed_=42)
     xsh, ysh = _test_set(test_sh)
-    n_train_loader = len(train42.dataset)
+    n_train_loader, n_val_loader = len(train42.dataset), len(val42.dataset)
 
     # 3. one recording missing, one extra
     gone = root / "DVSCIFAR10" / te[0]
@@ -160,10 +162,10 @@ def test_dvscifar10_split_report(monkeypatch, tmp_path):
         "dvscifar10 split",
         asked,
         {
-            "in": [f"{SPLIT_FILE.name}: {len(tr)} train, {len(te)} test lines; fake folder of empty recordings"],
+            "in": [f"{SPLIT_FILE.name}: {len(tr)} train, {len(va)} val, {len(te)} test lines; fake folder of empty recordings"],
             "through": [
                 f"test recordings per class: {dict(per_class)}",
-                f"loader train {n_train_loader}, test {len(y42)}",
+                f"loader train {n_train_loader}, val {n_val_loader}, test {len(y42)}",
                 f"missing: {missing_msg}",
                 f"extra: {extra_msg}",
                 f"train_fraction: {key_msg}",
@@ -171,14 +173,17 @@ def test_dvscifar10_split_report(monkeypatch, tmp_path):
             "out": [f"test frames {tuple(x42.shape)}"],
         },
         {
-            "split file: 9000 train, 1000 test, 100 test per class, no overlap": (
-                len(tr) == 9000 and len(te) == 1000 and set(per_class.values()) == {100}
-                and len(per_class) == 10 and not set(tr) & set(te) and first_ok
+            "split file: 8100 train, 900 val, 1000 test, 100 test per class, no overlap": (
+                len(tr) == 8100 and len(va) == 900 and len(te) == 1000 and set(per_class.values()) == {100}
+                and len(per_class) == 10 and not set(tr) & set(te) and not set(tr) & set(va)
+                and not set(va) & set(te) and first_ok
             ),
-            "test set per class is exactly indices 900-999, train 0-899 (numeric order, not string order)": (
+            "test set per class is exactly indices 900-999, val 810-899, train 0-809 (numeric order, not string order)": (
                 test_idx_ok and train_idx_ok
             ),
-            "loader built from the file: 9000 train, 1000 test": n_train_loader == 9000 and len(y42) == 1000,
+            "loader built from the file: 8100 train, 900 val, 1000 test": (
+                n_train_loader == 8100 and n_val_loader == 900 and len(y42) == 1000
+            ),
             "run seeds 42 and 43: identical test set": torch.equal(x42, x43) and torch.equal(y42, y43),
             "fake folder listed in shuffled order: identical test set": torch.equal(x42, xsh)
             and torch.equal(y42, ysh),

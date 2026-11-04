@@ -19,7 +19,7 @@ def test_scaffold_report(synthetic_dataset, fake_trial, tmp_campaign):
     asked = "make test-scaffold\npytest tests/test_report_scaffold.py -s"
 
     # synthetic loader, one batch
-    train, _ = LOADER_REGISTRY[synthetic_dataset](batch_size=4, T=6)
+    train, _, _ = LOADER_REGISTRY[synthetic_dataset](batch_size=4, T=6)
     x, y = next(iter(train))
 
     # fake trial, prune mode: the epoch loop asks should_prune() and raises, as Optuna code does

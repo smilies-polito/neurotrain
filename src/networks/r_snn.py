@@ -19,14 +19,13 @@ class RSNN(BaseSNN):
     `forward` performs exactly one timestep on `(B, *in_shape)` input.
     State reset is external via `reset()`.
     Returns: (spk_rec, mem_rec) with one entry per spiking layer (hidden rec layers + output).
+    After each step ``pre_reset_mem[i]`` holds hidden layer i's membrane before the reset (subtract
+    reset only; None otherwise). E-prop's pseudo-derivative is taken there.
 
     Args:
-        out_integrator: If True, the output layer neuron (lif_out) is configured as a
-            pure Leaky Integrator (beta=1.0, threshold=1e9 so it never fires).
-            The output neuron computes mem += W·spk at each step without spiking.
-            Use mem_rec[-1] at the final timestep for prediction (do not accumulate
-            over timesteps — the membrane already accumulates internally).
-            If False (default), lif_out uses the same beta/threshold as hidden layers.
+        out_beta: Decay of the integrator head (default 1.0, a pure running sum). The output
+            layer (lif_out) is always an integrator head with threshold=1e9, so it never fires;
+            predict with ``logits()``.
     """
     net_tags = frozenset({"fully_connected", "recurrent", "baseline"})
     is_recurrent = True
@@ -40,7 +39,7 @@ class RSNN(BaseSNN):
         threshold: float = 1.0,
         spike_grad=None,
         reset_mechanism: str = "subtract",
-        out_integrator: bool = False,
+        out_beta: float = 1.0,
     ) -> None:
         super().__init__()
 
@@ -52,7 +51,9 @@ class RSNN(BaseSNN):
 
         self.in_shape = tuple(int(v) for v in in_shape)
         self._n_classes = int(num_classes)
-        self.out_integrator = bool(out_integrator)
+        self.beta = float(beta)  # hidden decay; OTTT's trace decay reads it
+        self.out_integrator = True  # internal marker read by the trainers; not a config key
+        self.out_beta = float(out_beta)
 
         hidden_sizes = [int(v) for v in hidden_sizes]
         if not hidden_sizes:
@@ -73,44 +74,34 @@ class RSNN(BaseSNN):
         prev_features = input_size
         for layer_features in hidden_sizes:
             self.input_layers.append(nn.Linear(prev_features, layer_features, bias=False))
-            self.recurrent_layers.append(
-                snn.RLeaky(
-                    beta=float(beta),
-                    linear_features=int(layer_features),
-                    threshold=float(threshold),
-                    spike_grad=spike_grad,
-                    all_to_all=True,
-                    learn_recurrent=True,
-                    reset_delay=False,
-                    reset_mechanism=reset_mechanism,
-                    init_hidden=True,
-                    output=True,
-                )
-            )
-            prev_features = int(layer_features)
-
-        # Output head — pure Leaky Integrator when out_integrator=True
-        self.fc_out = nn.Linear(prev_features, self.n_classes, bias=False)
-        if out_integrator:
-            # beta=1.0 (no decay), threshold=1e9 (never fires) → mem += W*spk each step.
-            # Use mem_rec[-1] at the final timestep for prediction during eval.
-            self.lif_out = snn.Leaky(
-                beta=1.0,
-                threshold=1e9,
-                spike_grad=spike_grad,
-                reset_mechanism=reset_mechanism,
-                init_hidden=True,
-                output=True,
-            )
-        else:
-            self.lif_out = snn.Leaky(
+            rlif = snn.RLeaky(
                 beta=float(beta),
+                linear_features=int(layer_features),
                 threshold=float(threshold),
                 spike_grad=spike_grad,
+                all_to_all=True,
+                learn_recurrent=True,
+                reset_delay=False,
                 reset_mechanism=reset_mechanism,
                 init_hidden=True,
                 output=True,
             )
+            # snnTorch builds the recurrent Linear with a bias; drop it (NET3) so no neuron
+            # fires at initialisation without input, like the input and output Linears.
+            rlif.recurrent = nn.Linear(int(layer_features), int(layer_features), bias=False)
+            self.recurrent_layers.append(rlif)
+            prev_features = int(layer_features)
+
+        # Output head: pure Leaky Integrator (decay out_beta, threshold=1e9 so it never fires).
+        self.fc_out = nn.Linear(prev_features, self.n_classes, bias=False)
+        self.lif_out = snn.Leaky(
+            beta=float(out_beta),
+            threshold=1e9,
+            spike_grad=spike_grad,
+            reset_mechanism=reset_mechanism,
+            init_hidden=True,
+            output=True,
+        )
 
         # Minimal alternating list (Linear, RLeaky, ..., Linear, Leaky)
         self.layers = nn.ModuleList()
@@ -130,7 +121,7 @@ class RSNN(BaseSNN):
         print(f"  {'Beta':<25} {beta}")
         print(f"  {'Threshold':<25} {threshold}")
         print(f"  {'Reset Mechanism':<25} {reset_mechanism}")
-        print(f"  {'Out Integrator':<25} {out_integrator}")
+        print(f"  {'Out Beta':<25} {out_beta}")
         print(f"{'='*60}\n")
 
     def forward(self, x: torch.Tensor):
@@ -141,6 +132,7 @@ class RSNN(BaseSNN):
 
         spk_rec = []
         mem_rec = []
+        self.pre_reset_mem = []
 
         # Recurrent hidden stack
         for fc, rlif in zip(self.input_layers, self.recurrent_layers):
@@ -148,6 +140,13 @@ class RSNN(BaseSNN):
             spk, mem = rlif(cur)
             spk_rec.append(spk)
             mem_rec.append(mem)
+            # snnTorch returns the membrane after this step's reset. Expose the one before it
+            # (the paper's v^t, Eq. 6): add back what the step removed (spike minus the reset
+            # already applied from the previous membrane).
+            if rlif.reset_mechanism_val == 0:  # subtract
+                self.pre_reset_mem.append(mem + (spk.detach() - rlif.reset) * rlif.threshold)
+            else:
+                self.pre_reset_mem.append(None)
 
         # Output layer
         cur_out = self.fc_out(spk)

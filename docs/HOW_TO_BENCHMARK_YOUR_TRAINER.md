@@ -41,8 +41,10 @@ import torch.nn as nn
 
 class MyTrainer(BaseTrainer):
 
-    def __init__(self, network: nn.Module, lr: float, batch_size: int, seed: int | None = None):
+    def __init__(self, network: nn.Module, lr: float, batch_size: int, seed: int | None = None,
+                 update_schedule: str | None = None):  # 'batch' or 'step'; None = default
         super().__init__()
+        self._init_schedule(update_schedule)
         self.network = network
         self.lr = lr
         self.batch_size = batch_size
@@ -120,9 +122,9 @@ my_param:
   min: 0.5
   max: 0.99
 
-loss_type:
-  value: ce_rate
-  type: null    # not tunable — keep fixed; options: ce_rate, mse_count, ce_count
+grad_clip:
+  value: null
+  type: null    # not tunable — keep fixed; null disables gradient clipping
 ```
 
 Parameters marked `type: null` (or with no `type` key) are treated as plain values in both normal and Optuna runs. Parameters with a `type` are treated as tunable when `opt: true`.
