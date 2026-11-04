@@ -19,6 +19,7 @@ Network interface contract (RSNN):
 ───────────────────────────────────────────────────────────────────────
   The trainer wraps an RSNN network that exposes:
     - forward(x) → (spk_rec, mem_rec)   single-timestep forward pass
+        pre_reset_mem[0]: recurrent membrane before this step's reset (what ψ is taken at)
         spk_rec[0]: recurrent spikes z_j^t  [batch, n_rec]  (Eq. 7)
         mem_rec[0]: recurrent membrane v_j^t [batch, n_rec]  (Eq. 6)
         spk_rec[1], mem_rec[1]: spiking output layer (IGNORED by e-prop)
@@ -38,7 +39,7 @@ Equation map (paper → code):
 ──────────────────────────────────────────────────────────────────────
   Paper Eq.  │ Description                        │ Code variable
 ─────────────┼────────────────────────────────────┼──────────────────
-  Eq. 6      │ LIF membrane dynamics              │ v_t  (from network)
+  Eq. 6      │ LIF membrane dynamics              │ v_t  (network.pre_reset_mem)
   Eq. 7      │ Spike generation z_j^t = H(v-θ)   │ z_t  (from network)
   Eq. 8–10   │ ALIF threshold adaptation          │ [ALIF] blocks
   Eq. 11     │ Leaky analog readout               │ vo   (the network's head)
@@ -93,7 +94,6 @@ Known deviations from the paper:
 
 from __future__ import annotations
 
-import math
 
 import torch
 import torch.nn as nn
@@ -117,19 +117,10 @@ class EpropTrainer(BaseTrainer):
       - Reward-based e-prop (Eq. 5, 36–37)
     """
 
-    # Reference values from Bellec et al. 2020 (Methods section).
-    # These define the e-prop algorithm's parameters independently of
-    # the network's own neuron parameters. The trainer overrides the
-    # network's threshold/decay for e-prop computations to ensure
-    # algorithmic consistency with the paper.
+    # Paper value kept by the trainer (Bellec et al. 2020, Methods). α, κ and v_th are the network's.
     PAPER_DEFAULTS = {
-        "dt":      1.0,       # ms — simulation timestep
-        "tau_m":   20.0,      # ms — membrane time constant (Eq. 6)
-        "v_th":    0.03,      # threshold voltage (Methods; TU Graz code)
         "gamma":   0.3,       # pseudo-derivative dampening (Methods)
-        # [ALIF]
-        "tau_a":   200.0,     # ms — adaptation time constant (Eq. 10)
-        "beta":    0.07,      # adaptation strength (Eq. 8)
+        # [ALIF] "tau_a": 200.0 (Eq. 10), "beta": 0.07 (Eq. 8)
     }
 
     SCHEDULES = ("batch", "step")
@@ -142,9 +133,6 @@ class EpropTrainer(BaseTrainer):
         seed: int | None = None,  # runtime.seed; ignored if unused
         update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
         gamma: float = None,
-        dt: float = None,
-        tau_mem: float = None,
-        threshold: float = None,
         quant: bool = False,
         use_optimizer: bool = True,
         optimizer=None,
@@ -155,20 +143,15 @@ class EpropTrainer(BaseTrainer):
         """
         Initialize e-prop trainer.
 
-        All e-prop algorithm parameters default to the paper's reference values
-        (PAPER_DEFAULTS) if not explicitly provided. The network is treated as
-        trainer-agnostic — its own beta/threshold are used only for forward
-        dynamics, while the trainer uses its own α, κ, v_th for eligibility
-        traces and pseudo-derivatives.
+        α, κ and v_th are the network's (the hidden layer's decay and threshold, the head's
+        ``out_beta``), so the eligibility traces and the pseudo-derivative belong to the dynamics
+        that actually ran. Only the pseudo-derivative dampening γ_pd is the trainer's own.
 
         Args:
             network:    RSNN network instance.
             lr:         Learning rate η.
             batch_size: Batch size.
             gamma:      Pseudo-derivative dampening γ_pd (default: 0.3, Methods).
-            dt:         Simulation timestep δt in ms (default: 1.0, Methods).
-            tau_mem:    Membrane time constant τ_m in ms (default: 20.0, Eq. 6).
-            threshold:  Firing threshold v_th (default: 0.03, Methods).
             use_optimizer: If True, apply e-prop gradients through an optimizer (Adam by default). If False, apply pure online synaptic updates directly to the weight tensors.
             optimizer:  Optional optimizer instance to use when use_optimizer=True.
             update_last:  If True, only update weights at last timestep [D3].
@@ -197,24 +180,17 @@ class EpropTrainer(BaseTrainer):
             )
 
         # ── E-prop algorithm parameters ──
-        # Default to PAPER_DEFAULTS; user can override any of them.
-        # These are the trainer's own parameters, independent of the network.
-        P = self.PAPER_DEFAULTS
-        _dt      = dt        if dt        is not None else P["dt"]
-        _tau_mem = tau_mem    if tau_mem   is not None else P["tau_m"]
-
-        # α = exp(-δt/τ_m) — membrane decay for eligibility vectors (Eq. 6, 22)
-        self.alpha = math.exp(-_dt / _tau_mem)
-        # κ = the head's decay out_beta — readout decay for trace smoothing (Eq. 11, 28)
-        # v_th — threshold for pseudo-derivative (Methods, below Eq. 9)
-        self.threshold = threshold if threshold is not None else P["v_th"]
+        # α — the hidden layer's membrane decay (Eq. 6, 22); v_th — its threshold (pseudo-derivative);
+        # κ — the head's decay out_beta (Eq. 11, 28). All three come from the network.
+        rlif = network.recurrent_layers[0]
+        self.alpha = float(rlif.beta)
+        self.threshold = float(rlif.threshold)
         # γ_pd — dampening factor for pseudo-derivative (Methods, below Eq. 9)
-        self.gamma = gamma if gamma is not None else P["gamma"]
+        self.gamma = gamma if gamma is not None else self.PAPER_DEFAULTS["gamma"]
 
         # [ALIF] Would also need:
-        # _tau_a = tau_a if tau_a is not None else P["tau_a"]
-        # self.rho = math.exp(-_dt / _tau_a)  # ρ, Eq. 10
-        # self.beta = P["beta"]                # β, Eq. 8
+        # self.rho = exp(-dt / tau_a)  # ρ, Eq. 10 (tau_a = 200 ms)
+        # self.beta = 0.07             # β, Eq. 8
 
         # ── Loss function for monitoring ──
         # [Point 1] The paper uses cross-entropy E = -Σ_{t,k} π*_k log π_k
@@ -227,7 +203,6 @@ class EpropTrainer(BaseTrainer):
         # ── Resolve weight references from RSNN ──
         self._w_in = network.input_layers[0].weight          # [n_rec, n_in]
 
-        rlif = network.recurrent_layers[0]
         if hasattr(rlif, "recurrent") and hasattr(rlif.recurrent, "weight"):
             self._w_rec = rlif.recurrent.weight               # [n_rec, n_rec]
         else:
@@ -295,7 +270,8 @@ class EpropTrainer(BaseTrainer):
         spk_rec, mem_rec = self.network(x_net)
 
         z_t = spk_rec[0]   # spikes z_j^t ∈ {0,1}  [batch, n_rec]
-        v_t = mem_rec[0]   # membrane v_j^t          [batch, n_rec]
+        # membrane v_j^t BEFORE this step's reset (the paper's v^t; the pseudo-derivative is taken here)
+        v_t = self.network.pre_reset_mem[0]   # [batch, n_rec]
 
         # [Point 2] Analog readout (Eq. 11):
         #   y_k^t = κ · y_k^{t-1} + Σ_j W^out_{kj} · z_j^t + b_k^out

@@ -311,3 +311,10 @@ Expected:
 - `PASS bptt, ottt, tp: loss timing (last step / every step) -> unchanged`
 - `PASS bptt, ottt: same predictions with a spiking head -> identical (read from logits())`
 - `PASS bptt, ottt, tp: training moves the parameters -> yes`
+
+### test_report_tr2_eprop.py  (`make test-tr2-eprop`)
+TR2 (D23). E-prop computes exact (symmetric) e-prop: α and v_th are the network's hidden-layer decay and threshold (the `dt`, `tau_mem` and `threshold` trainer keys are gone, so are the three keys in `config/default/trainers/eprop.yaml` and in `tests/snapshots/benchmark_specs.json`), κ is the head's `out_beta` (NET1c), and the pseudo-derivative is taken at the pre-reset membrane, which `RSNN` now exposes as `pre_reset_mem[i]` (NET2; subtract reset only). Seam: `EpropTrainer.train_sample` on a tiny RC (40 -> 30 -> 5, integrator head, T = 20, batch 16) with one optimizer step per batch; the gradient handed to the optimizer is compared, per weight matrix, with the autograd reference of `code-review-v2-scripts/trainers_b/eprop_vs_bptt.py` (`manual_ref`, recurrent spike path cut, reset detached) on two networks, (decay, v_th) = (0.9, 1.0) and (0.95, 0.5), far from the paper's. The pre-reset membrane is recomputed from the weights and the previous state. Before the fix the same script gave cosine 0.64 to 0.83 on W_in and W_rec.
+Expected:
+- `PASS E-prop gradient vs exact e-prop, cosine per weight matrix -> 1.000`
+- `PASS α and v_th used by the trainer -> the network's`
+- `PASS RC membrane exposed -> pre-reset`
