@@ -38,7 +38,7 @@ Design note — output layer (paper Sec 3.1):
   No alpha decay, no threshold, no spike.  The trainer always applies this rule.
 
   For evaluation to be CONSISTENT with training, configure the network with:
-    out_integrator=True  (parameter available in FCSNN and RSNN)
+    the network's integrator head  (always on FCSNN, RSNN and ConvSNN)
   which sets beta=1.0 and threshold=1e9 on the output neuron so it never fires.
   VGG9 networks already have a correct Leaky Integrator head (leak=1.0, no fire).
 
@@ -221,7 +221,7 @@ class TPTrainer(BaseTrainer):
                 "  - RSNN: exposes `input_layers`, `recurrent_layers`, `fc_out`.\n"
                 "  - CNN: exposes `conv1`, `conv2`, ... and (optionally) "
                 "`pool1`, `pool2`, ... in forward order, plus an integrator-style "
-                "output (LeakyIntegrator head, or `lif_out` with out_integrator=True)."
+                "output (LeakyIntegrator head, or the network's `lif_out` integrator head)."
             )
 
         self.n_blocks = len(self.blocks)

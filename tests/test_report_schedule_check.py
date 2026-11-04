@@ -37,8 +37,6 @@ def _spec(rule: str, schedule: str, dataset: str = "synthetic"):
     from campaign.experiment_spec import ExperimentSpec
 
     model = {"name": "fc_snn", "in_shape": [20], "num_classes": 4, "hidden_sizes": [8]}
-    if rule == "tp":
-        model["out_integrator"] = True
     return ExperimentSpec(
         name=f"{rule}_{schedule}",
         opt=False,

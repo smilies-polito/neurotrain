@@ -34,7 +34,7 @@ MEDIUM_READOUT = [64 * 32 * 32, 128 * 16 * 16, 256 * 8 * 8, 256 * 4 * 4]
 def _net(shape, **kw):
     from networks import NETWORK_REGISTRY
 
-    return NETWORK_REGISTRY["conv_snn"](in_shape=shape, num_classes=C, threshold=THR, out_integrator=True, **kw)
+    return NETWORK_REGISTRY["conv_snn"](in_shape=shape, num_classes=C, threshold=THR, **kw)
 
 
 def _trainer(net):

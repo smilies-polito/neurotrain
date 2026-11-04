@@ -44,8 +44,6 @@ def _spec(trainer: str, lr: float, head: str):
     from campaign.experiment_spec import ExperimentSpec
 
     model = {"name": "fc_snn", "in_shape": [20], "num_classes": C, "hidden_sizes": [16]}
-    if head == "integrator":
-        model["out_integrator"] = True
     return ExperimentSpec(
         name=f"{trainer}_{head}",
         opt=False,
@@ -119,11 +117,11 @@ def test_net1_trainers_report(synthetic_dataset, tmp_path):
     seed(0)
     asked = (
         "make test-net1-trainers\npytest tests/test_report_net1_trainers.py -s\n"
-        f"trainers: bptt, ottt, tp; fc_snn 20-16-{C}, integrator head (BPTT and OTTT also on the spiking head); "
+        f"trainers: bptt, ottt, tp; fc_snn 20-16-{C}, integrator head; "
         f"train batches = test batches ({N_BATCHES} x {B}), T={T}, 1 epoch, CPU"
     )
     out, checks = [], {}
-    cells = [(t, "integrator") for t in TRAINERS] + [("bptt", "spiking"), ("ottt", "spiking")]
+    cells = [(t, "integrator") for t in TRAINERS]
     for name, head in cells:
         m, tr, calls = _run(name, 0.0, head, tmp_path)
         em = m["epoch_metrics"][0]
@@ -136,15 +134,10 @@ def test_net1_trainers_report(synthetic_dataset, tmp_path):
             f"batch-0 loss {calls[0][0]:.4f} (loss at {LOSS_TIMING[name]})  "
             f"batch-0 pred {calls[0][1].tolist()}"
         )
-        if head == "integrator":
-            checks[f"{name}: predictions during training vs evaluate() on the same batches, frozen weights -> identical"] = (
-                same_pred and abs(em["train_accuracy"] - em["val_accuracy"]) < 1e-9
-            )
-            checks[f"{name}: loss timing ({LOSS_TIMING[name]}) -> unchanged"] = loss_ok
-        else:
-            checks[f"{name}: same predictions with a spiking head -> identical (read from logits())"] = (
-                same_pred and abs(em["train_accuracy"] - em["val_accuracy"]) < 1e-9
-            )
+        checks[f"{name}: predictions during training vs evaluate() on the same batches, frozen weights -> identical"] = (
+            same_pred and abs(em["train_accuracy"] - em["val_accuracy"]) < 1e-9
+        )
+        checks[f"{name}: loss timing ({LOSS_TIMING[name]}) -> unchanged"] = loss_ok
     for name in TRAINERS:
         _, tr, _ = _run(name, 1e-2, "integrator", tmp_path)
         moved = any(not torch.equal(a, b) for a, b in zip(tr.w0, tr.network.parameters()))

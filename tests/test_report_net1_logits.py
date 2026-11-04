@@ -52,7 +52,7 @@ def _run(net, x):
 
 def test_net1_logits_report():
     """Integrator head: logits() is the running sum of the output currents, never spikes; a silent
-    network is not rewarded by argmax ties; evaluate() reads logits() for both head kinds.
+    network is not rewarded by argmax ties; evaluate() reads logits() on every network.
     Why it matters: every trainer must be scored on the readout it was trained for.
     """
     from campaign.training_loop import evaluate
@@ -60,13 +60,13 @@ def test_net1_logits_report():
     seed(0)
     asked = (
         "make test-net1-logits\npytest tests/test_report_net1_logits.py -s\n"
-        f"networks: fc_snn, r_snn, conv_snn; out_integrator=True, out_beta=1.0; T={T}, batch={B}, classes={C}"
+        f"networks: fc_snn, r_snn, conv_snn; out_beta=1.0; T={T}, batch={B}, classes={C}"
     )
     through, out, numbers, checks = [], [], [], {}
     shape_ok, sum_ok, nospike_ok = {}, {}, {}
     sample_x = None
     for kind in KINDS:
-        net = _build(kind, out_integrator=True, out_beta=1.0)
+        net = _build(kind, out_beta=1.0)
         x = _input(kind)
         spikes, currents = _run(net, x)
         lg = net.logits()
@@ -85,7 +85,7 @@ def test_net1_logits_report():
     in_ = [f"[time, batch, features]  {list(x0.shape)}", "sample 0 input rate  " + sparkline(x0[:, 0].mean(1).tolist())]
 
     # tie: a network that never spikes (zero input), labels all class 0
-    sil = _build("fc_snn")  # old spiking head
+    sil = _build("fc_snn")  # integrator head, zero input: membrane stays 0
     zeros = torch.zeros(T, B, 20)
     sil.reset()
     for t in range(T):
@@ -98,14 +98,14 @@ def test_net1_logits_report():
 
     # evaluate() reads logits(): force logits to class 2 and compare
     pred_ok = {}
-    for label, kw in (("spiking head", {}), ("integrator head", dict(out_integrator=True))):
-        net = _build("fc_snn", **kw)
+    for label in KINDS:
+        net = _build(label)
         calls = []
         fixed = torch.zeros(B, C)
         fixed[:, 2] = 1.0
         net.logits = lambda: (calls.append(1), fixed)[1]
         tgt = torch.tensor([2, 2, 2, 0, 1, 3])
-        acc = evaluate(net, [(_input("fc_snn"), tgt)], torch.device("cpu"))["accuracy"]
+        acc = evaluate(net, [(_input(label), tgt)], torch.device("cpu"))["accuracy"]
         pred_ok[label] = bool(calls) and abs(acc - 3 / 6) < 1e-9
         numbers.append(f"{label}: logits() called {len(calls)}x; accuracy with logits forced to class 2  {acc:.3f} (expect 0.500)")
 
@@ -115,7 +115,7 @@ def test_net1_logits_report():
     checks["network that never spikes, batch where argmax(0) would be right -> accuracy 0 (tie counts as wrong)"] = (
         all_zero and acc_silent == 0.0
     )
-    checks["evaluate() on a spiking-head and an integrator-head network -> both predict from logits()"] = all(
+    checks["evaluate() on FC, RC, Conv -> predicts from logits()"] = all(
         pred_ok.values()
     )
     show("net1 logits", asked, {"in": in_, "through": through, "out": out, "numbers": numbers}, checks)

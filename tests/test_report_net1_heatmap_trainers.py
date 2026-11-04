@@ -3,8 +3,7 @@ CPU only, seconds.
 
 Run with ``make test-net1-heatmap-trainers``.
 
-Seam: ``experiment._train_and_evaluate`` (synthetic loader, 2 epochs of 3 batches, T=5, FC with
-``out_integrator=True``) for each trainer, with the network's parameters compared before and after.
+Seam: ``experiment._train_and_evaluate`` (synthetic loader, 2 epochs of 3 batches, T=5, FC) for each trainer, with the network's parameters compared before and after.
 Then, on frozen weights, one batch through ``trainer.train_sample`` (the training-time prediction)
 and through the network + ``logits()`` (what ``evaluate()`` reads), sample by sample.
 """
@@ -24,7 +23,7 @@ if str(_ROOT) not in sys.path:
 
 TRAINERS = ("ostl", "osttp", "etlp", "stsf", "esd_rtrl")
 T, B, C, EPOCHS = 5, 4, 4, 2
-MODEL = {"name": "fc_snn", "in_shape": [20], "num_classes": C, "hidden_sizes": [8], "out_integrator": True}
+MODEL = {"name": "fc_snn", "in_shape": [20], "num_classes": C, "hidden_sizes": [8]}
 
 
 def _spec(trainer: str):
@@ -95,7 +94,7 @@ def test_net1_heatmap_trainers_report(synthetic_dataset, tmp_path):
     seed(0)
     asked = (
         "make test-net1-heatmap-trainers\npytest tests/test_report_net1_heatmap_trainers.py -s\n"
-        f"fc_snn 20-8-{C}, out_integrator=True; synthetic loader, {EPOCHS} epochs; T={T}, batch={B}"
+        f"fc_snn 20-8-{C}, integrator head; synthetic loader, {EPOCHS} epochs; T={T}, batch={B}"
     )
     lines, checks = [], {}
     for name in TRAINERS:

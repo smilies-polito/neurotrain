@@ -394,9 +394,7 @@ class OSTTPTrainer(BaseTrainer):
 
             # Output readout: membrane of the last spiking layer
             y_out = mem_rec[-1]
-            spk_out = spk_rec[-1]  # Extract the actual spikes
             last_mem_out = y_out   # Track final-timestep membrane for integrator predictions
-            output_sum.add_(spk_out)  # Accumulate spikes for the prediction metric
             total_loss = total_loss + self._loss_value(y_out, y_star) # Keep using membrane for the loss
 
             # -------------------------------------------------------------------
@@ -497,10 +495,7 @@ class OSTTPTrainer(BaseTrainer):
         self._count_update()
 
         loss = total_loss / float(T)
-        if self.integrator_head:
-            pred = self.network.logits().argmax(dim=1, keepdim=True)
-        else:
-            pred = output_sum.argmax(dim=1, keepdim=True)
+        pred = self.network.logits().argmax(dim=1, keepdim=True)
         return loss.detach(), pred
 
     def reset(self) -> None:

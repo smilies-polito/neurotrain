@@ -32,7 +32,7 @@ Expected:
 - `PASS progress bar over 20 dummy steps: reaches 20/20 and shows a time-left number`
 
 ### test_report_config_precedence.py  (`make test-config-precedence`)
-Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve as in `tests/snapshots/benchmark_specs.json`, saved before the change and unchanged except that FW6 moved the batch size into each dataset block (dataset `batch_size` added, `runtime.batch_size` default removed) and FW8b dropped the `deferred` (OSTL) and `online_updates` (OTTT) keys from it: those defaults were removed from the trainer YAMLs because the per-batch default is now set by `update_schedule`, so the resolved specs no longer contain them.
+Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve as in `tests/snapshots/benchmark_specs.json`, saved before the change and unchanged except that NET1e removed the `out_integrator` key from every FC, RC and Conv model block (the spiking head and the key are gone, so the benchmark resolves without it; the snapshot differs by exactly those 157 entries and nothing else), and that FW6 moved the batch size into each dataset block (dataset `batch_size` added, `runtime.batch_size` default removed) and FW8b dropped the `deferred` (OSTL) and `online_updates` (OTTT) keys from it: those defaults were removed from the trainer YAMLs because the per-batch default is now set by `update_schedule`, so the resolved specs no longer contain them.
 Expected:
 - `PASS VGG9 + OTTT, user model.default.scale_after_lif = 3.0: final 3.0 (trainer section says 2.74)`
 - `PASS same value written flat: final 3.0`
@@ -216,16 +216,16 @@ Expected:
 - `PASS trial objective: best validation accuracy`
 
 ### test_report_net1_logits.py  (`make test-net1-logits`)
-NET1a (D1, D2, D3). FC, RC and Conv build an integrator head with `out_integrator=True` and decay `out_beta` (default 1.0); every network has `logits()`, the head's membrane at the final step, `[batch, n_classes]`; `campaign.training_loop.evaluate` predicts from `logits()` only, and an exact tie for the maximum counts as wrong. The old spiking head still builds (expand step). Seams: the tiny networks from the registry over T = 8 steps; `evaluate` on a one-batch loader (with `logits()` replaced by a fixed tensor to show it is the source); the tie case calls `logits()` directly.
+NET1a (D1, D2, D3). FC, RC and Conv always end in an integrator head with decay `out_beta` (default 1.0); every network has `logits()`, the head's membrane at the final step, `[batch, n_classes]`; `campaign.training_loop.evaluate` predicts from `logits()` only, and an exact tie for the maximum counts as wrong. Seams: the tiny networks from the registry over T = 8 steps; `evaluate` on a one-batch loader (with `logits()` replaced by a fixed tensor to show it is the source); the tie case calls `logits()` directly.
 Expected:
 - `PASS logits() shape on FC, RC, Conv -> [batch, n_classes]`
 - `PASS out_beta = 1, head membrane vs sum of output currents over T -> equal`
 - `PASS output spikes over T -> none`
 - `PASS network that never spikes, batch where argmax(0) would be right -> accuracy 0 (tie counts as wrong)`
-- `PASS evaluate() on a spiking-head and an integrator-head network -> both predict from logits()`
+- `PASS evaluate() on FC, RC, Conv -> predicts from logits()`
 
 ### test_report_net1_heatmap_trainers.py  (`make test-net1-heatmap-trainers`)
-NET1d (D1, D2). OSTL, OSTTP, ETLP, STSF and ES-D-RTRL train and predict on the integrator head (`out_integrator=True`): where their output error or output trace read output spikes they read the head's membrane (identity activation, no reset terms), and the training-time prediction is `logits()`. Their algorithm fixes stay as they are. Seams: `experiment._train_and_evaluate` (synthetic loader, 2 epochs, T = 5, tiny FC) with the parameters compared before and after; then one batch through `trainer.train_sample` on frozen weights (restored afterwards) against the network's `logits()`.
+NET1d (D1, D2). OSTL, OSTTP, ETLP, STSF and ES-D-RTRL train and predict on the integrator head: where their output error or output trace read output spikes they read the head's membrane (identity activation, no reset terms), and the training-time prediction is `logits()`. Their algorithm fixes stay as they are. Seams: `experiment._train_and_evaluate` (synthetic loader, 2 epochs, T = 5, tiny FC) with the parameters compared before and after; then one batch through `trainer.train_sample` on frozen weights (restored afterwards) against the network's `logits()`.
 Expected:
 - `PASS each of the five: trains on the integrator head -> runs, parameters move` (finite)
 - `PASS each of the five: train-time prediction vs evaluate(), frozen weights -> identical`
@@ -240,12 +240,19 @@ Expected:
 
 
 ### test_report_net1_eprop_decolle.py  (`make test-net1-eprop-decolle`)
-NET1c (D5, D6). E-prop has no readout of its own: it reads the network's integrator head, κ is the head's `out_beta`, and its prediction is `logits()`; `tau_out` is gone (the config sets `out_integrator: true` for E-prop). DECOLLE's prediction is `logits()` too (the head is its top local readout), so for both the accuracy logged in training equals `evaluate()`; ties give -1 in both (`BaseSNN.predictions`). Seam: `experiment._train_and_evaluate` on the synthetic loader, 2 epochs, T = 5, `out_beta` = 0.8 (far from E-prop's former κ = e^(-1/30)); E-prop's learning signal read from the output-weight gradient (one update at the last step), then both trainers frozen (lr 0) and compared with `evaluate` on one batch.
+NET1c (D5, D6). E-prop has no readout of its own: it reads the network's integrator head, κ is the head's `out_beta`, and its prediction is `logits()`; `tau_out` is gone (E-prop needs no head key). DECOLLE's prediction is `logits()` too (the head is its top local readout), so for both the accuracy logged in training equals `evaluate()`; ties give -1 in both (`BaseSNN.predictions`). Seam: `experiment._train_and_evaluate` on the synthetic loader, 2 epochs, T = 5, `out_beta` = 0.8 (far from E-prop's former κ = e^(-1/30)); E-prop's learning signal read from the output-weight gradient (one update at the last step), then both trainers frozen (lr 0) and compared with `evaluate` on one batch.
 Expected:
 - `PASS E-prop: readout parameters owned by the trainer -> none`
 - `PASS E-prop: κ used by the learning signal -> equals the head's out_beta`
 - `PASS DECOLLE: prediction vs logits() -> identical`
 - `PASS E-prop and DECOLLE: train-time prediction vs evaluate(), frozen weights -> identical`
+
+### test_report_net1_contract.py  (`make test-net1-contract`)
+NET1e (D1, D7). Contract: the spiking output layer and the `out_integrator` key are removed; every FC, RC and Conv network ends in the integrator head (`out_beta` stays a network key and passes the strict-config check). A config that still sets `out_integrator` fails at campaign build, naming the key. Outside `src/networks`, nothing reads `spk_rec[-1]` / `spks[-1]` or takes an argmax of a spike count to predict (the trainers' former spike-count fallbacks in OSTL, OSTTP, ETLP and STSF are gone). The trainer sections that only set `out_integrator` (TP, DECOLLE, ES-D-RTRL, E-prop) are removed from the default model YAMLs. VGG9 keeps its own `head_type`; the NeuroBench wrapper is EV3. Seams: campaign build from a YAML (`tmp_campaign`); a text search of `src/` minus `src/networks` (comments ignored); `experiment._train_and_evaluate` on the synthetic loader, 1 epoch, T = 4, over every registered trainer on each of FC, RC, Conv it can be built on (E-prop: RC only; STSF, OSTL, OSTTP, ES-D-RTRL, ETLP: FC and RC).
+Expected:
+- `PASS config with out_integrator -> fails, naming the key`
+- `PASS prediction code outside the networks reading spk_rec[-1] / mem_rec[-1] -> none`
+- `PASS every registered trainer on FC/RC/Conv it supports, 1 synthetic epoch -> runs`
 
 ### test_report_batch_per_dataset.py  (`make test-batch-per-dataset`)
 FW6 (D19). Each dataset YAML sets the batch size used by every trainer: 128 for MNIST, F-MNIST, CIFAR-10, SVHN, NMNIST and SHD; 64 for DVS-CIFAR10; 32 for DVSGesture. A `runtime.batch_size` or dataset-block `batch_size` written by the user still wins. Gradient accumulation is not written. Seam: benchmark-mode campaign build over every trainer, model and dataset, read through `experiment.batch_size_of`; no training.

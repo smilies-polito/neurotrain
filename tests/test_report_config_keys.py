@@ -197,7 +197,7 @@ def test_benchmarking_mode_goes_through_the_check(tmp_campaign):
 
 
 def test_tp_with_global_linear_vgg9_head_is_rejected(tmp_campaign):
-    """TP needs the leaky-integrator head (out_integrator=True); global_linear is N9, not runnable."""
+    """TP needs the leaky-integrator head (the always-on integrator head); global_linear is N9, not runnable."""
     msg = _error(
         tmp_campaign,
         _exp(

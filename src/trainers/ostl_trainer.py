@@ -364,8 +364,8 @@ class OSTLTrainer(BaseTrainer):
                     f"of length {self.num_layers}."
                 )
 
-            # Output read: spikes, or the integrator head's membrane (identity activation).
-            output_t = mem_rec[-1] if self.integrator_head else spk_rec[-1]
+            # Output read: the integrator head's membrane (identity activation).
+            output_t = mem_rec[-1]
             output_sum.add_(output_t)
             total_loss = total_loss + F.mse_loss(output_t, target_oh)
 
@@ -535,10 +535,7 @@ class OSTLTrainer(BaseTrainer):
             self._count_update()
 
         loss = total_loss / float(T)
-        if self.integrator_head:
-            pred = self.network.logits().argmax(dim=1, keepdim=True)
-        else:
-            pred = output_sum.argmax(dim=1, keepdim=True)
+        pred = self.network.logits().argmax(dim=1, keepdim=True)
         return loss.detach(), pred
 
     def reset(self) -> None:

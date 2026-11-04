@@ -125,7 +125,7 @@ def _check_tp_head(spec: ExperimentSpec) -> list[str]:
     return [
         f"experiment '{spec.name}', model: key 'head_type'/'use_tp_pool': head_type is '{head}', "
         f"use_tp_pool is {pool}, but trainer tp on vgg9 requires head_type: leaky_integrator "
-        "(TP needs out_integrator=True) and use_tp_pool: true (the head is sized for the TP "
+        "(TP needs the integrator head) and use_tp_pool: true (the head is sized for the TP "
         "pooling). TP with this head is N9: it builds but is not runnable."
     ]
 

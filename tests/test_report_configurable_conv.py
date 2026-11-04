@@ -89,7 +89,7 @@ def test_configurable_conv_report():
 
     ran = {}
     for name in track(["bptt", "ottt", "tp", "decolle"], "trainers on medium Conv"):
-        kw = dict(preset="medium", out_integrator=name in ("tp", "decolle"))
+        kw = dict(preset="medium")
         net = _build(**kw)
         before = [p.detach().clone() for p in net.parameters()]
         tr = TRAINER_REGISTRY[name](network=net, lr=1e-3, batch_size=B, seed=7)

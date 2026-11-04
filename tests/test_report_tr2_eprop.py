@@ -65,7 +65,7 @@ def _net(beta, theta):
     from networks.r_snn import RSNN
 
     net = RSNN(in_shape=(N_IN,), num_classes=C, hidden_sizes=(N_REC,), beta=beta,
-               threshold=theta, out_integrator=True)
+               threshold=theta)
     with torch.no_grad():
         net.input_layers[0].weight.mul_(3.0)  # enough drive to fire
     return net

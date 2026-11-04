@@ -46,7 +46,7 @@ def _rc_net():
 
     torch.manual_seed(0)
     net = NETWORK_REGISTRY["r_snn"](
-        in_shape=(IN,), num_classes=C, hidden_sizes=[HID], out_integrator=True
+        in_shape=(IN,), num_classes=C, hidden_sizes=[HID]
     )
     with torch.no_grad():
         net.input_layers[0].weight.mul_(3.0)  # make the hidden layer fire
@@ -59,7 +59,7 @@ def _fc_net():
 
     torch.manual_seed(0)
     net = NETWORK_REGISTRY["fc_snn"](
-        in_shape=(IN,), num_classes=C, hidden_sizes=[HID], out_integrator=True
+        in_shape=(IN,), num_classes=C, hidden_sizes=[HID]
     )
     with torch.no_grad():
         net.synapses[0].weight.mul_(3.0)
