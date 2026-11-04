@@ -47,6 +47,8 @@ class BaseSNN(nn.Module, ABC):
             raise RuntimeError("logits() needs a forward pass first.")
         return self._logits
 
+    predictions = staticmethod(predictions)  # same function as the module-level one
+
     @property
     def fully_connected(self) -> bool: return "fully_connected" in self.net_tags
 
