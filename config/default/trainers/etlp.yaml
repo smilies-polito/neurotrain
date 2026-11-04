@@ -23,5 +23,5 @@ feedback_scale:
   type: float
   min: 0.1
   max: 2.0
-use_optimizer: false
+use_optimizer: true
 grad_clip: 0.0

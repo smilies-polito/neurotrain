@@ -40,6 +40,7 @@ class OTTTTrainer(BaseTrainer):
     # `batch` (default): gradients accumulate over the sequence, one step at the end.
     # `step`: one step per time step (OTTT's online rule). `online_updates` is the legacy spelling.
     SCHEDULES = ("batch", "step")
+    OPTIMIZERS = ("adam", "sgd")  # FW7: adam by default; sgd is the paper's SGD with momentum
 
     def __init__(
         self,
@@ -52,7 +53,7 @@ class OTTTTrainer(BaseTrainer):
         loss_lambda: float = 0.0,                        # CE/MSE interpolation weight (0 = pure CE)
         grad_clip: float = 0.0,                          # Element-wise gradient clip before optimizer step (0 = disabled)
         sanitize_grads: bool = False,                    # Replace NaN/Inf grads with finite values before step
-        optimizer: Optional[torch.optim.Optimizer] = None,
+        optimizer: str | torch.optim.Optimizer = "adam",  # 'adam' (default), 'sgd' (momentum 0.9) or an instance
     ):
         super().__init__()
         self.network = network
@@ -75,13 +76,13 @@ class OTTTTrainer(BaseTrainer):
         if self.grad_clip < 0.0:
             raise ValueError("OTTTTrainer requires grad_clip >= 0.")
         self.sanitize_grads = bool(sanitize_grads)
-        self._external_optimizer = optimizer
-        # Official OTTT training defaults to SGD with momentum when no optimizer is supplied.
-        self.optimizer = (
-            optimizer
-            if optimizer is not None
-            else torch.optim.SGD(self.network.parameters(), lr=self.lr, momentum=0.9)
-        )
+        if isinstance(optimizer, str) and optimizer not in self.OPTIMIZERS:
+            raise ValueError(
+                f"OTTTTrainer: unknown optimizer {optimizer!r}; valid values are {', '.join(self.OPTIMIZERS)}."
+            )
+        self._optimizer_name = optimizer if isinstance(optimizer, str) else None
+        self._external_optimizer = None if self._optimizer_name else optimizer
+        self.optimizer = self._external_optimizer or self._make_optimizer()
 
         # OTTT traces are defined on synaptic inputs.
         # Any nn.Linear / nn.Conv2d (including subclasses that override forward, such as
@@ -186,6 +187,12 @@ class OTTTTrainer(BaseTrainer):
                 if buf is not None:
                     module._buffers[name] = buf.detach()
 
+    def _make_optimizer(self) -> torch.optim.Optimizer:
+        params = self.network.parameters()
+        if self._optimizer_name == "sgd":
+            return torch.optim.SGD(params, lr=self.lr, momentum=0.9)
+        return torch.optim.Adam(params, lr=self.lr)
+
     def _zero_all_grads(self) -> None:
         self.optimizer.zero_grad(set_to_none=True)
 
@@ -280,7 +287,5 @@ class OTTTTrainer(BaseTrainer):
     def to(self, device):
         super().to(device)
         if self._external_optimizer is None:
-            self.optimizer = torch.optim.SGD(
-                self.network.parameters(), lr=self.lr, momentum=0.9
-            )
+            self.optimizer = self._make_optimizer()
         return self

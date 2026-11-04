@@ -69,7 +69,7 @@ class ETLPTrainer(BaseTrainer):
         dt_ms: float = 1.0,
         feedback_distribution: str = "normal",
         feedback_scale: float = 1.0,
-        use_optimizer: bool = False,
+        use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
         grad_clip: float = 0.0,
     ) -> None:
