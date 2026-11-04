@@ -136,48 +136,28 @@ def _evaluate(
         Test accuracy as a float in [0, 1].
 
     Note:
-        For networks with out_integrator=True (TP-style LI head), the readout is
-        the membrane potential at the FINAL timestep only — the integrator already
-        accumulates across time, so summing over T would over-count. For spike-output
-        networks (out_integrator=False or absent), output spikes are summed across T.
+        The prediction is ``network.logits()`` (the head's membrane at the final step) for every
+        network. An exact tie for the maximum (in practice an all-zero membrane) counts as wrong.
     """
     network.eval()
     correct = 0
     total   = 0
 
-    non_blocking   = device.type == "cuda"
-    use_integrator = bool(getattr(network, "out_integrator", False))
+    non_blocking = device.type == "cuda"
 
     for data, target in _wrap(test_loader, "eval", progress):
         data   = data.to(device, non_blocking=non_blocking)
         target = target.to(device, non_blocking=non_blocking)
 
         network.reset()
-        spk_sum  = None
-        last_mem = None
-        T = data.size(0)
+        for t in range(data.size(0)):
+            network(data[t])
 
-        for t in range(T):
-            x_t = data[t]
-            out = network(x_t)
-
-            # Networks return (spk_rec, mem_rec)
-            if isinstance(out, (tuple, list)):
-                spk_rec, mem_rec = out[0], out[1]
-                spk_readout = spk_rec[-1] if isinstance(spk_rec, (list, tuple)) else spk_rec
-                mem_readout = mem_rec[-1] if isinstance(mem_rec, (list, tuple)) else mem_rec
-            else:
-                spk_readout = out
-                mem_readout = out
-
-            if use_integrator:
-                last_mem = mem_readout   # only the final timestep matters
-            else:
-                spk_sum = spk_readout if spk_sum is None else spk_sum + spk_readout
-
-        readout = last_mem if use_integrator else spk_sum
-        preds   = readout.argmax(dim=1)
-        correct += preds.eq(target).sum().item()
+        logits = network.logits()
+        top    = logits.max(dim=1, keepdim=True).values
+        unique = (logits == top).sum(dim=1) == 1
+        preds  = logits.argmax(dim=1)
+        correct += (preds.eq(target) & unique).sum().item()
         total   += target.size(0)
 
     return correct / total if total > 0 else 0.0

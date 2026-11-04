@@ -204,3 +204,12 @@ Expected:
 - `PASS same test sample, run seeds 42 and 43: identical`
 - `PASS train sample, run seeds 42 and 43: different`
 - `PASS with and without worker processes: identical`
+
+### test_report_net1_logits.py  (`make test-net1-logits`)
+NET1a (D1, D2, D3). FC, RC and Conv build an integrator head with `out_integrator=True` and decay `out_beta` (default 1.0); every network has `logits()`, the head's membrane at the final step, `[batch, n_classes]`; `campaign.training_loop.evaluate` predicts from `logits()` only, and an exact tie for the maximum counts as wrong. The old spiking head still builds (expand step). Seams: the tiny networks from the registry over T = 8 steps; `evaluate` on a one-batch loader (with `logits()` replaced by a fixed tensor to show it is the source); the tie case calls `logits()` directly.
+Expected:
+- `PASS logits() shape on FC, RC, Conv -> [batch, n_classes]`
+- `PASS out_beta = 1, head membrane vs sum of output currents over T -> equal`
+- `PASS output spikes over T -> none`
+- `PASS network that never spikes, batch where argmax(0) would be right -> accuracy 0 (tie counts as wrong)`
+- `PASS evaluate() on a spiking-head and an integrator-head network -> both predict from logits()`

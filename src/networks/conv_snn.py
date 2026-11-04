@@ -31,6 +31,7 @@ class ConvSNN(BaseSNN):
         threshold: float = 1.0,
         spike_grad=None,
         out_integrator: bool = False,
+        out_beta: float = 1.0,
     ) -> None:
         super().__init__()
 
@@ -72,7 +73,7 @@ class ConvSNN(BaseSNN):
             # Pure Leaky Integrator: never fires, no decay (matches TP Sec 3.1).
             # Use mem_rec[-1] at the final timestep for prediction during eval.
             self.lif_out = snn.Leaky(
-                beta=1.0, threshold=1e9, spike_grad=spike_grad,
+                beta=float(out_beta), threshold=1e9, spike_grad=spike_grad,
                 init_hidden=True, output=True,
             )
         else:
