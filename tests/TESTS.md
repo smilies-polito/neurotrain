@@ -220,7 +220,6 @@ Expected:
 - `PASS each of the five: trains on the integrator head -> runs, parameters move` (finite)
 - `PASS each of the five: train-time prediction vs evaluate(), frozen weights -> identical`
 
-
 ### test_report_batch_per_dataset.py  (`make test-batch-per-dataset`)
 FW6 (D19). Each dataset YAML sets the batch size used by every trainer: 128 for MNIST, F-MNIST, CIFAR-10, SVHN, NMNIST and SHD; 64 for DVS-CIFAR10; 32 for DVSGesture. A `runtime.batch_size` or dataset-block `batch_size` written by the user still wins. Gradient accumulation is not written. Seam: benchmark-mode campaign build over every trainer, model and dataset, read through `experiment.batch_size_of`; no training.
 Expected:
