@@ -370,11 +370,52 @@ def main(spec_path: str, output_dir: str) -> None:
         _main(spec, out)
 
 
+def _final_runs(spec: ExperimentSpec, out: Path, log: logging.Logger) -> None:
+    """Final run (FW10, D21): ``runtime.n_seeds`` seeds (0 .. N-1) of one config, each in ``out/seed_<s>/``
+    with its own config.yaml, metrics.json and weights, then ``out/summary.json`` with mean and std
+    (sample std, as results_figure) of every numeric per-run number. The summary is where the test
+    number lives for an HPO-selected config; it is not named metrics.json, so results_figure reads the
+    seed folders as the runs."""
+    import statistics
+    from dataclasses import replace
+
+    n = int(spec.runtime["n_seeds"])
+    if n < 1:
+        raise ValueError(f"runtime.n_seeds must be >= 1, got {n}")
+    runs = []
+    for s in range(n):
+        seed_dir = out / f"seed_{s}"
+        seed_dir.mkdir(parents=True, exist_ok=True)
+        seed_spec = replace(spec, runtime={**spec.runtime, "seed": s})
+        metrics = _train_and_evaluate(seed_spec, seed_dir, log)
+        save_experiment_config(seed_dir, seed_spec)
+        save_experiment_metrics(seed_dir, metrics)
+        runs.append(metrics)
+
+    def numeric(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+    stats = {}
+    for k in runs[0]:
+        if k != "seed" and all(numeric(r.get(k)) for r in runs):
+            vals = [float(r[k]) for r in runs]
+            stats[k] = {"mean": statistics.fmean(vals),
+                        "std": statistics.stdev(vals) if n > 1 else None}
+    summary = {"name": spec.name, "trainer": runs[0]["trainer"], "model": runs[0]["model"],
+               "dataset": runs[0]["dataset"], "n_seeds": n, "seeds": list(range(n)),
+               "folders": [f"seed_{s}" for s in range(n)], "metrics": stats}
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    log.info("Final run: %d seeds, results written to: %s", n, out)
+
+
 def _main(spec: ExperimentSpec, out: Path) -> None:
     log = logging.getLogger(__name__)
     log.info("Starting experiment: %s", spec.name)
 
     # ── Normal run (opt=False) ──────────────────────────────────────────────
+    if not spec.opt and spec.runtime.get("n_seeds") is not None:
+        _final_runs(spec, out, log)
+        return
     if not spec.opt:
         metrics = _train_and_evaluate(spec, out, log)
         save_experiment_config(out, spec)
