@@ -54,6 +54,7 @@ class FCSNN(BaseSNN):
 
         self.in_shape = tuple(int(v) for v in in_shape)
         self._n_classes = int(num_classes)
+        self.beta = float(beta)  # hidden decay; OTTT's trace decay reads it
         self.out_integrator = bool(out_integrator)
 
         input_size = int(prod(self.in_shape))

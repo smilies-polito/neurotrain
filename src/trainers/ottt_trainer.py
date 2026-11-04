@@ -53,16 +53,18 @@ class OTTTTrainer(BaseTrainer):
         online_updates: bool | None = None,  # legacy: True = step, False = batch; None follows update_schedule
         loss_lambda: float = 0.0,                        # CE/MSE interpolation weight (0 = pure CE)
         grad_clip: float = 0.0,                          # Element-wise gradient clip before optimizer step (0 = disabled)
-        sanitize_grads: bool = False,                    # Replace NaN/Inf grads with finite values before step
         optimizer: str | torch.optim.Optimizer = "adam",  # 'adam' (default), 'sgd' (momentum 0.9) or an instance
     ):
         super().__init__()
         self.network = network
         self.lr = float(lr)
         self.batch_size = int(batch_size)
-        # trace_decay = beta, since beta = 1 - 1/tau by definition.
-        # Falls back to 0.5 (tau=2.0) if the network doesn't expose beta.
-        self.trace_decay = float(getattr(self.network, "beta", 0.5))
+        # trace_decay = beta, since beta = 1 - 1/tau by definition. No silent default (D24).
+        if not hasattr(self.network, "beta"):
+            raise AttributeError(
+                "OTTTTrainer needs the network's hidden decay as `network.beta` (the trace decay)."
+            )
+        self.trace_decay = float(self.network.beta)
         if online_updates is not None and update_schedule is None:
             update_schedule = "step" if online_updates else "batch"
         self._init_schedule(update_schedule)
@@ -76,7 +78,6 @@ class OTTTTrainer(BaseTrainer):
         self.grad_clip = float(grad_clip)
         if self.grad_clip < 0.0:
             raise ValueError("OTTTTrainer requires grad_clip >= 0.")
-        self.sanitize_grads = bool(sanitize_grads)
         if isinstance(optimizer, str) and optimizer not in self.OPTIMIZERS:
             raise ValueError(
                 f"OTTTTrainer: unknown optimizer {optimizer!r}; valid values are {', '.join(self.OPTIMIZERS)}."
@@ -93,7 +94,6 @@ class OTTTTrainer(BaseTrainer):
         # registered on the inner module that never fire — those synapses receive no trace
         # substitution silently. Use subclassing instead of wrapping for full compatibility.
         self.synapse_layers = []
-        self.trace_synapse_layers = []
         for module in self.network.modules():
             if isinstance(module, (nn.Linear, nn.Conv2d)):
                 self.synapse_layers.append(module)
@@ -101,8 +101,7 @@ class OTTTTrainer(BaseTrainer):
             raise TypeError(
                 "OTTTTrainer requires at least one nn.Linear or nn.Conv2d in the network."
             )
-        # Match official OTTT grad-with-rate behavior by excluding the first synapse.
-        self.trace_synapse_layers = self.synapse_layers[1:]
+        # Every synapse, the first included, takes the presynaptic trace (D24).
 
         self._trace_by_module: Dict[nn.Module, torch.Tensor] = {}
 
@@ -164,7 +163,7 @@ class OTTTTrainer(BaseTrainer):
 
     def _register_trace_hooks(self):
         handles = []
-        for layer in self.trace_synapse_layers:
+        for layer in self.synapse_layers:
             # HOOKS FOR FORWARD PASS: 
             handles.append(layer.register_forward_hook(self._make_trace_hook(layer)))
         return handles
@@ -198,15 +197,12 @@ class OTTTTrainer(BaseTrainer):
         self.optimizer.zero_grad(set_to_none=True)
 
     def _stabilize_grads(self) -> None:
-        if not self.sanitize_grads and self.grad_clip <= 0.0:
-            return
-        limit = self.grad_clip if self.grad_clip > 0.0 else 0.0
-        for param in self.network.parameters():
+        for name, param in self.network.named_parameters():
             grad = param.grad
             if grad is None:
                 continue
-            if self.sanitize_grads:
-                grad.nan_to_num_(nan=0.0, posinf=limit, neginf=-limit)
+            if not torch.isfinite(grad).all():
+                raise FloatingPointError(f"OTTT: non-finite gradient in {name}; the run has diverged.")
             if self.grad_clip > 0.0:
                 grad.clamp_(-self.grad_clip, self.grad_clip)
 

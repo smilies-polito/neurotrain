@@ -22,4 +22,3 @@ loss_lambda:
   step: 0.05
 optimizer: adam
 grad_clip: 0.0
-sanitize_grads: false

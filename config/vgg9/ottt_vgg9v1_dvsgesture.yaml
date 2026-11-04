@@ -22,7 +22,7 @@
 #     Default lowered to 2.0 (conservative vs the CIFAR10 best of 2.74,
 #     because neuromorphic spike rates tend to be lower).
 #   • β (LIF) and θ: same ranges as CIFAR10 — full exploration retained.
-#   • grad_clip and sanitize_grads: same fixed values as CIFAR10 for stability.
+#   • grad_clip: same fixed value as CIFAR10 for stability.
 #   • pool_after_blocks fixed at [2, 4, 6] — three max-pool layers to
 #     down-sample the input to a small feature map (4×4 at 32×32; 16×16 at native 128×128).
 # ────────────────────────────────────────────────────────────────────────────
@@ -41,7 +41,6 @@ ottt_vgg9v1_dvsgesture:
     # ── fixed (paper / stability) ────────────────────────────────────────────
     online_updates: true
     grad_clip: 0.2        # not in OTTT paper; kept fixed — prevents gradient spikes
-    sanitize_grads: true  # same; filters NaN/inf gradients
     # ── searched ─────────────────────────────────────────────────────────────
     lr:                              # paper: Adam 1e-3 for DVSGesture; SGD-equivalent ≈ 1e-3 or lower
       value: 1.0e-3
