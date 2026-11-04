@@ -28,7 +28,7 @@ METADATA_KEYS = {"name", "net_type", "supported_net_types", "algorithm_name"}
 # here: the framework only supplies a default, and the shipped trainer/dataset YAMLs set them.
 FRAMEWORK_SUPPLIED = {
     "trainer": {"network", "batch_size", "seed"},
-    "dataset": {"batch_size", "seed"},
+    "dataset": {"seed"},  # batch_size is the dataset YAML's own key (FW6)
 }
 
 
