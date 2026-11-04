@@ -204,3 +204,8 @@ Expected:
 - `PASS same test sample, run seeds 42 and 43: identical`
 - `PASS train sample, run seeds 42 and 43: different`
 - `PASS with and without worker processes: identical`
+
+### test_report_heatmap_widths.py  (`make test-heatmap-widths`)
+NET6. The heatmap (Experiment E) configs carry the widths decided on 30 Oct (spec D10), the same for every trainer: FC 256 / 800 / 1024-512 / 512 / 1024 / 1024-512 / 512 and RC 256 / 256 / 512 / 256 / 1024 / 512 / 512 (MNIST / F-MNIST / CIFAR10+SVHN / NMNIST / DVSGesture / DVS-CIFAR10 / SHD). Conv and VGG9 unchanged. Changes in `config/default/models`: FC DVSGesture 2048 -> 1024; RC CIFAR10 and SVHN 512-256 -> 512; E-prop's own RC width override (256) removed. Benchmark snapshot `tests/snapshots/benchmark_specs.json` regenerated for these 28 resolved specs (hidden sizes only), because it covers the benchmarking configs. Seam: `from_benchmarking` over every trainer x FC/RC x dataset, hidden sizes read from the resolved spec; no training.
+Expected:
+- `PASS every heatmap experiment: resolved hidden sizes -> the table above, for every trainer`
