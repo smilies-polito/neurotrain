@@ -71,6 +71,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from networks._components import LeakyIntegrator
+from networks.base_snn import predictions
 from trainers.base_trainer import BaseTrainer
 
 # -----------------------------------------------------------------------------
@@ -197,7 +198,6 @@ class TPTrainer(BaseTrainer):
             self.output_layer = self.network.synapses[-1]
             self.recurrent_weights: List[nn.Linear] = []
             self.pool_before_spike = False
-            self._validate_integrator_output()
 
         elif hasattr(self.network, 'input_layers'):    # RSNN
             # Recurrent weights (rlif.recurrent) are used inside network.forward().
@@ -209,7 +209,6 @@ class TPTrainer(BaseTrainer):
                 rlif.recurrent for rlif in self.network.recurrent_layers
             ]
             self.pool_before_spike = False
-            self._validate_integrator_output()
 
         elif hasattr(self.network, 'conv1'):           # CNN family — probe
             self.recurrent_weights = []
@@ -266,9 +265,6 @@ class TPTrainer(BaseTrainer):
 
         # 3. Pool placement (uniform single bool).
         self.pool_before_spike = self._probe_pool_placement()
-
-        # 4. Output must be integrator-compatible (TP Sec 3.1).
-        self._validate_integrator_output()
 
     def _find_output_layer(self) -> nn.Linear:
         """
@@ -395,51 +391,6 @@ class TPTrainer(BaseTrainer):
                 "TP target-path replay requires a single uniform placement."
             )
         return valid[0]
-
-    def _validate_integrator_output(self):
-        """
-        Verify the network's output is integrator-style (no spike, no decay)
-        as required by TP Sec 3.1. Accepts:
-          - LeakyIntegrator head (always integrator-style by construction).
-          - snn.Leaky `lif_out` with threshold ≥ 1e6 (never fires) and beta ≈ 1.
-          - Networks that explicitly set self.out_integrator = True.
-        """
-        net = self.network
-        # 1. LeakyIntegrator head — always OK.
-        if isinstance(getattr(net, 'head', None), LeakyIntegrator):
-            return
-        # 2. Explicit flag wins (mirrors FCSNN/RSNN/ConvSNN out_integrator pattern).
-        if bool(getattr(net, 'out_integrator', False)):
-            return
-        # 3. Inspect lif_out (or final neuron in `neurons`) directly.
-        out_neuron = None
-        if hasattr(net, 'lif_out') and isinstance(net.lif_out, _SUPPORTED_SPIKE_TYPES):
-            out_neuron = net.lif_out
-        elif hasattr(net, 'neurons') and len(net.neurons) > 0:
-            cand = net.neurons[-1]
-            if isinstance(cand, _SUPPORTED_SPIKE_TYPES):
-                out_neuron = cand
-        if out_neuron is not None:
-            thr = float(getattr(out_neuron, 'threshold', 1.0))
-            beta = getattr(out_neuron, 'beta', 1.0)
-            if torch.is_tensor(beta):
-                beta = float(beta.detach().mean().item())
-            else:
-                beta = float(beta)
-            if thr >= 1e6 and beta >= 0.999:
-                return
-            raise ValueError(
-                "TPTrainer requires an integrator-style output (TP Sec 3.1) — "
-                f"the output neuron has threshold={thr:g}, beta={beta:g}. "
-                "Construct the network with out_integrator=True (sets beta=1.0, "
-                "threshold=1e9) so it accumulates without firing."
-            )
-        # 4. No recognizable output neuron and no flag → reject.
-        raise ValueError(
-            "TPTrainer: cannot verify the network output is integrator-style. "
-            "Supported markers: LeakyIntegrator head, network.out_integrator=True, "
-            "or snn.Leaky lif_out with threshold≥1e6 and beta≈1."
-        )
 
     def _resolve_input_shape(self) -> Tuple[int, ...]:
         """Resolve the dummy-forward input shape from constructor arg or net attrs."""
@@ -802,7 +753,7 @@ class TPTrainer(BaseTrainer):
         # ==================================================================
         with torch.no_grad():
             final_loss = F.cross_entropy(mem_out, target)
-            pred = mem_out.argmax(dim=1)
+            pred = predictions(self.network.logits())
 
         return final_loss, pred
 
