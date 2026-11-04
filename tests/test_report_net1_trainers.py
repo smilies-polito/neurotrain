@@ -132,18 +132,18 @@ def test_net1_trainers_report(synthetic_dataset, tmp_path):
         loss_ix = 1 if name == "ottt" else 0
         loss_ok = all(abs(c[0] - r[loss_ix]) < 1e-5 for c, r in zip(calls, ref))
         out.append(
-            f"{name:5s} {head:10s} train acc {em['train_accuracy']:.3f}  eval acc {em['test_accuracy']:.3f}  "
+            f"{name:5s} {head:10s} train acc {em['train_accuracy']:.3f}  val acc {em["val_accuracy"]:.3f}  "
             f"batch-0 loss {calls[0][0]:.4f} (loss at {LOSS_TIMING[name]})  "
             f"batch-0 pred {calls[0][1].tolist()}"
         )
         if head == "integrator":
             checks[f"{name}: predictions during training vs evaluate() on the same batches, frozen weights -> identical"] = (
-                same_pred and abs(em["train_accuracy"] - em["test_accuracy"]) < 1e-9
+                same_pred and abs(em["train_accuracy"] - em["val_accuracy"]) < 1e-9
             )
             checks[f"{name}: loss timing ({LOSS_TIMING[name]}) -> unchanged"] = loss_ok
         else:
             checks[f"{name}: same predictions with a spiking head -> identical (read from logits())"] = (
-                same_pred and abs(em["train_accuracy"] - em["test_accuracy"]) < 1e-9
+                same_pred and abs(em["train_accuracy"] - em["val_accuracy"]) < 1e-9
             )
     for name in TRAINERS:
         _, tr, _ = _run(name, 1e-2, "integrator", tmp_path)

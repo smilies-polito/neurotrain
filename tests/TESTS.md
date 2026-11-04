@@ -311,3 +311,14 @@ Expected:
 - `PASS bptt, ottt, tp: loss timing (last step / every step) -> unchanged`
 - `PASS bptt, ottt: same predictions with a spiking head -> identical (read from logits())`
 - `PASS bptt, ottt, tp: training moves the parameters -> yes`
+
+### test_report_cosine_best_val.py  (`make test-cosine-best-val`)
+FW9 (D15, D16). Cosine LR over the run's epochs (no warm-up, `runtime.lr_schedule`: `cosine` default or `constant`); the best-validation epoch is tracked (`runtime.select_best_epoch`, default true, else the last epoch), its weights saved to `best_weights.pt` in the run folder, and a final run evaluates test once at the end on those weights. `metrics.json` gains `best_epoch`, `best_weights_path` and a per-epoch `lr`; per-epoch `test_accuracy` is gone. An HPO trial has `test_accuracy` None and saves no weights; `results_figure.load_runs` skips records without a test number. Seam: `experiment._train_and_evaluate`, synthetic loader, BPTT, 4 epochs, CPU, `experiment.evaluate` wrapped by a recorder.
+Expected:
+- `PASS LR per epoch -> follows the cosine, ends near 0`
+- `PASS metrics.json best_epoch -> the epoch with the highest validation accuracy`
+- `PASS saved weights reloaded -> same validation accuracy as recorded`
+- `PASS final run: test evaluations -> exactly 1, on the best-validation weights`
+- `PASS schedule and selection switched off -> constant LR, last epoch reported`
+- `PASS HPO trial: test_accuracy None, best_epoch recorded, no weights file`
+- `PASS results_figure: record without a test number skipped, the other kept`

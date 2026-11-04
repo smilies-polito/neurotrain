@@ -65,7 +65,7 @@ def test_initial_firing_rate_report(synthetic_dataset, tmp_path, monkeypatch):
     monkeypatch.undo()
 
     rates = normal["initial_firing_rate"]
-    keys = ("train_loss", "train_accuracy", "test_accuracy")
+    keys = ("train_loss", "train_accuracy", "val_accuracy")
     same = len(normal["epoch_metrics"]) == len(without["epoch_metrics"]) and all(
         a[k] == b[k]
         for a, b in zip(normal["epoch_metrics"], without["epoch_metrics"])

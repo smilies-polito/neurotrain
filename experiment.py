@@ -187,33 +187,52 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     initial_firing_rate = measure_initial_firing_rate(network, train_loader, device)
     log.info("Initial firing rate per hidden layer: %s", initial_firing_rate)
 
+    # ── LR schedule and epoch selection (FW9, D15, D16) ───────────────────
+    lr_schedule = spec.runtime.get("lr_schedule", "cosine")
+    if lr_schedule not in ("cosine", "constant"):
+        raise ValueError(f"runtime.lr_schedule must be 'cosine' or 'constant', got {lr_schedule!r}")
+    select_best = bool(spec.runtime.get("select_best_epoch", True))
+    optimizers = [v for v in vars(trainer).values() if isinstance(v, torch.optim.Optimizer)]
+    schedulers = []
+    if lr_schedule == "cosine":
+        if not optimizers:
+            log.warning("lr_schedule=cosine: trainer %s has no torch optimizer, LR stays constant",
+                        trainer_name)
+        # One scheduler step per epoch, no warm-up: epoch e runs at lr0 (1 + cos(pi (e-1)/E)) / 2.
+        schedulers = [torch.optim.lr_scheduler.CosineAnnealingLR(o, T_max=epochs) for o in optimizers]
+    weights_path = None if trial is not None else out / "best_weights.pt"
+    best_val, best_epoch = -1.0, 0
+
     log.info("Training for %d epochs...", epochs)
     t0 = time.time()
 
     for epoch in range(1, epochs + 1):
+        lr_now = optimizers[0].param_groups[0]["lr"] if optimizers else None
         train_metrics = train_one_epoch(trainer, train_loader, device, progress=progress)
         val_metrics   = evaluate(network, val_loader, device, progress=progress)
         val_acc       = val_metrics["accuracy"]
-        # An HPO trial selects and prunes on validation only; test is never touched (FW3, D14).
-        eval_metrics  = evaluate(network, test_loader, device, progress=progress) if trial is None else None
-        test_acc      = eval_metrics["accuracy"] if eval_metrics else None
+        for sch in schedulers:
+            sch.step()
+        if val_acc > best_val:  # strict: the first of equal epochs wins
+            best_val, best_epoch = val_acc, epoch
+            if select_best and weights_path is not None:
+                torch.save(network.state_dict(), weights_path)
 
         epoch_metrics.append({
             "epoch":          epoch,
+            "lr":             lr_now,
             "train_loss":     train_metrics["loss"],
             "train_accuracy": train_metrics["accuracy"],
             "val_accuracy":   val_acc,
-            "test_accuracy":  test_acc,
             "train_time_s":   train_metrics["time_s"],
-            "eval_time_s":    (eval_metrics or val_metrics)["time_s"],
+            "eval_time_s":    val_metrics["time_s"],
             "train_peak_memory_mb": train_metrics["peak_memory_mb"],
-            "eval_peak_memory_mb":  (eval_metrics or val_metrics)["peak_memory_mb"],
+            "eval_peak_memory_mb":  val_metrics["peak_memory_mb"],
         })
         log.info(
-            "Epoch %d/%d — loss: %.4f  train_acc: %.4f  val_acc: %.4f  test_acc: %s",
-            epoch, epochs,
+            "Epoch %d/%d — lr: %s  loss: %.4f  train_acc: %.4f  val_acc: %.4f",
+            epoch, epochs, lr_now,
             train_metrics["loss"], train_metrics["accuracy"], val_acc,
-            "n/a" if test_acc is None else f"{test_acc:.4f}",
         )
 
         # ── Optuna pruning (HPO mode only) ───────────────────────────────
@@ -226,12 +245,24 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     else:
         _pruned_exc = None  # loop completed normally
 
+    if not select_best and epoch_metrics:
+        best_val, best_epoch = epoch_metrics[-1]["val_accuracy"], epochs  # last epoch reported
+        if weights_path is not None and _pruned_exc is None:
+            torch.save(network.state_dict(), weights_path)
+    elif epoch_metrics and weights_path is not None and weights_path.is_file():
+        network.load_state_dict(torch.load(weights_path, map_location=device))  # best-validation weights
+
+    # The one test evaluation of a final run, on the reported (best-validation) weights (D16).
+    final_test_acc = None
+    if _pruned_exc is None and trial is None:
+        test_metrics = evaluate(network, test_loader, device, progress=progress)
+        final_test_acc = test_metrics["accuracy"]
+
     elapsed = time.time() - t0
-    final_test_acc = epoch_metrics[-1]["test_accuracy"] if epoch_metrics else 0.0
-    best_val_acc = max((m["val_accuracy"] for m in epoch_metrics), default=0.0)
+    best_val_acc = max(best_val, 0.0)
     log.info(
-        "Training done in %.1f s. Best validation accuracy: %.4f. Final test accuracy: %s",
-        elapsed, best_val_acc, "n/a" if final_test_acc is None else f"{final_test_acc:.4f}",
+        "Training done in %.1f s. Reported epoch %d, validation accuracy %.4f. Test accuracy: %s",
+        elapsed, best_epoch, best_val_acc, "n/a" if final_test_acc is None else f"{final_test_acc:.4f}",
     )
 
     # ── NeuroBench evaluation ──────────────────────────────────────────────
@@ -266,6 +297,8 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         "dataset":        dataset_name,
         "test_accuracy":  final_test_acc,
         "val_accuracy":   best_val_acc,
+        "best_epoch":     best_epoch,
+        "best_weights_path": str(weights_path) if weights_path is not None and weights_path.is_file() else None,
         "train_loss":     epoch_metrics[-1]["train_loss"] if epoch_metrics else 0.0,
         "elapsed_s":      elapsed,
         "seed":           seed,
