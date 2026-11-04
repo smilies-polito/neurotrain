@@ -1,0 +1,16 @@
+# Ticket 23: the first BPTT study of the table (F-MNIST, FC 800), table protocol: 40 trials, TPE with 10
+# start-up trials, trial 0 = defaults, MedianPruner from epoch 10, 30 epochs per trial, validation selection.
+# Afterwards the best config is re-run alone with the same seed (see 23-reproducibility-check.md).
+#
+#   python run_exp_campaign.py --custom config/sizing/fmnist_fc_bptt_hpo.yaml --name repro_fmnist_fc
+bptt_fc_fmnist_hpo:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    sampler: tpe
+    pruner: median
+  trainer: {name: bptt}
+  model: {name: fc_snn, hidden_sizes: [800]}
+  dataset: {name: FashionMNIST}
+  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}
