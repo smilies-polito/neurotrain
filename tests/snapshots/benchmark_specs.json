@@ -2190,12 +2190,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2309,12 +2304,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2427,12 +2417,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2541,12 +2526,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2655,12 +2635,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2771,12 +2746,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2883,12 +2853,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2996,12 +2961,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3103,12 +3063,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3216,12 +3171,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3329,12 +3279,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3438,12 +3383,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3547,12 +3487,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3658,12 +3593,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3765,12 +3695,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3879,12 +3804,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -3892,11 +3812,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -3987,12 +3902,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4000,11 +3910,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4095,12 +4000,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4108,11 +4008,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4199,12 +4094,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4212,11 +4102,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4303,12 +4188,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4316,11 +4196,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4409,12 +4284,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4422,11 +4292,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4511,12 +4376,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4524,11 +4384,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4613,12 +4468,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4626,11 +4476,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -12011,9 +11856,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12113,9 +11958,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12214,9 +12059,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12311,9 +12156,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12408,9 +12253,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12507,9 +12352,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12602,9 +12447,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12698,9 +12543,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12794,9 +12639,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12895,9 +12740,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12996,9 +12841,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13093,9 +12938,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13190,9 +13035,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13289,9 +13134,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13384,9 +13229,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13480,9 +13325,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13569,9 +13414,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13664,9 +13509,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13759,9 +13604,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13850,9 +13695,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13941,9 +13786,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -14034,9 +13879,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -14123,9 +13968,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
