@@ -1,5 +1,5 @@
 # Convolutional SNN with LIF neurons.
-# Fixed architecture: 12C5-MP2 -> 32C5-MP2 -> FC -> LIF(out)
+# Configurable stack (preset: small | medium, or channels / kernel_sizes / pool_sizes / paddings per block); default 12C5-MP2 -> 32C5-MP2 -> FC -> LIF(out)
 # Works with spatial (image) datasets.
 
 default:

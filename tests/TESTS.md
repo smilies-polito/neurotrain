@@ -214,6 +214,14 @@ Expected:
 - `PASS network that never spikes, batch where argmax(0) would be right -> accuracy 0 (tie counts as wrong)`
 - `PASS evaluate() on a spiking-head and an integrator-head network -> both predict from logits()`
 
+### test_report_configurable_conv.py  (`make test-configurable-conv`)
+D11. The Conv network builds its stack from the config (`preset`, or per-block `channels`, `kernel_sizes`, `pool_sizes`, `paddings`); the default stays 12C5-MP2-32C5-MP2-FC (18,500 parameters) and `preset: medium` is 64C3-128C3-MP-256C3-MP-256C3-MP-FC (1,001,152 parameters on 3x32x32). Layers stay visible as `conv{i}` / `pool{i}` / `lif{i}` / `fc` / `lif_out` and in `layers`. Seam: `NETWORK_REGISTRY["conv_snn"]` built from keys, `logits()` after T = 2 steps, and one synthetic batch through BPTT, OTTT, TP and DECOLLE (weights must change).
+Expected:
+- `PASS default config -> same layers and parameter count as today's 12C5-32C5`
+- `PASS medium preset -> 64C3-128C3-MP-256C3-MP-256C3-MP-FC`
+- `PASS medium preset, logits() -> [batch, 10]`
+- `PASS BPTT, OTTT, TP, DECOLLE, one synthetic batch on the medium preset -> runs`
+
 ### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
 NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
 Expected:
