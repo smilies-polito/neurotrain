@@ -311,3 +311,9 @@ Expected:
 - `PASS bptt, ottt, tp: loss timing (last step / every step) -> unchanged`
 - `PASS bptt, ottt: same predictions with a spiking head -> identical (read from logits())`
 - `PASS bptt, ottt, tp: training moves the parameters -> yes`
+
+### test_report_tr4_tp.py  (`make test-tr4-tp`)
+Checks the two TP fixes of TR4 on a tiny RC and a tiny FC with synthetic input: the target path carries the recurrent term on RC, and the output-layer update uses the undecayed trace. Expected gradients come from an independent hand-written derivation in the test (Eq 1, 2, 11-15 with autograd for the RC; the delta rule with a plain running sum for the FC). Each check also verifies that the old variant (no recurrent term, beta-decayed trace) gives a different gradient, so the match is meaningful. The VGG9 head and post-spike `Scale` stay Heatmap-only.
+Expected:
+- `PASS RC update vs TP's formula with the recurrent term → match`
+- `PASS output update trace → the paper's (not decayed)`
