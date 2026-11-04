@@ -311,3 +311,11 @@ Expected:
 - `PASS bptt, ottt, tp: loss timing (last step / every step) -> unchanged`
 - `PASS bptt, ottt: same predictions with a spiking head -> identical (read from logits())`
 - `PASS bptt, ottt, tp: training moves the parameters -> yes`
+
+### test_report_tr3_ottt.py  (`make test-tr3-ottt`)
+TR3 (D24). Tiny FC and RC (beta 0.8), synthetic spike input, CPU. OTTT's trace decay is the network's beta (the FC, RC and Conv networks now expose `beta`; a network without it is refused, no silent 0.5). The gradient the trainer hands to the optimizer (captured by an lr = 0 optimizer) is compared with OTTT's formula computed from plain autograd and explicit presynaptic traces, the first synapse included. A NaN injected into a gradient raises `FloatingPointError` before any step; the `sanitize_grads` option (which zeroed NaN) is removed from the trainer, its YAMLs and the benchmark snapshot.
+Expected:
+- `PASS trace decay -> equals beta (FC and RC)`
+- `PASS gradient vs OTTT's formula, first layer included -> match (FC and RC)`
+- `PASS injected NaN in a gradient -> raises, not zeroed, no step taken`
+- `PASS network without beta -> no silent default decay`

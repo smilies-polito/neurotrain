@@ -11853,7 +11853,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -11956,7 +11955,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12058,7 +12056,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12156,7 +12153,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12254,7 +12250,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12354,7 +12349,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12450,7 +12444,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12547,7 +12540,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12643,7 +12635,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12745,7 +12736,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12847,7 +12837,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -12945,7 +12934,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13043,7 +13031,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13143,7 +13130,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13239,7 +13225,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13335,7 +13320,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13425,7 +13409,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13521,7 +13504,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13617,7 +13599,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13709,7 +13690,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13801,7 +13781,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13895,7 +13874,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
@@ -13985,7 +13963,6 @@
     },
     "name": "ottt",
     "optimizer": "adam",
-    "sanitize_grads": false,
     "supported_net_types": [
      "fc",
      "rec",
