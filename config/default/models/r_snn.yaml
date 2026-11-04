@@ -38,13 +38,13 @@ cifar10:
   in_shape: [3072]
   num_classes: 10
   hidden_sizes:
-    value: [512, 256]
+    value: [512]
 
 svhn:
   in_shape: [3072]
   num_classes: 10
   hidden_sizes:
-    value: [512, 256]
+    value: [512]
 
 nmnist:
   in_shape: [2312]  # 2 polarities * 34 * 34
@@ -72,9 +72,6 @@ shd:
 
 
 eprop:
-  hidden_sizes:
-    value: [256]
-    type: null
   # E-prop trains with a κ-smoothed analog readout; beta=1.0 sum is a good-enough approximation
   out_integrator: true
 

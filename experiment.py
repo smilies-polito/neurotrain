@@ -43,7 +43,7 @@ from campaign.results import (
     save_experiment_config,
     save_experiment_metrics,
 )
-from campaign.training_loop import evaluate, train_one_epoch
+from campaign.training_loop import evaluate, measure_initial_firing_rate, train_one_epoch
 from datasets import LOADER_REGISTRY
 from networks import NETWORK_REGISTRY
 from trainers import TRAINER_REGISTRY
@@ -53,6 +53,15 @@ from campaign.neurobench_eval import run_neurobench
 # Keys in YAML configs used only by the compatibility system (campaign/compatibility.py).
 # They must be stripped before passing config dicts to constructors.
 _CONFIG_METADATA_KEYS = {"supported_net_types", "net_type"}
+
+def batch_size_of(spec: ExperimentSpec) -> int:
+    """Batch size of the loaders and the trainer: the dataset YAML's `batch_size` (D19),
+    or `runtime.batch_size` when a config sets it explicitly (it wins)."""
+    size = spec.runtime.get("batch_size", spec.dataset.get("batch_size"))
+    if size is None:
+        raise ValueError(f"{spec.name}: no batch_size in the dataset block or in runtime")
+    return int(size)
+
 
 def _strip_metadata(cfg: dict) -> dict:
     """Remove campaign-level metadata keys that are not constructor arguments."""
@@ -117,7 +126,8 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     # ── Dataset ────────────────────────────────────────────────────────────
     ds_cfg = dict(spec.dataset)
     dataset_name = ds_cfg.pop("name")
-    batch_size   = spec.runtime.get("batch_size", 256)
+    batch_size   = batch_size_of(spec)
+    ds_cfg.pop("batch_size", None)
     T            = ds_cfg.get("T", 25)
 
     if dataset_name not in LOADER_REGISTRY:
@@ -172,6 +182,9 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     epochs   = int(spec.runtime.get("epochs", 10))
     progress = bool(spec.runtime.get("progress", False))
     epoch_metrics = []
+
+    initial_firing_rate = measure_initial_firing_rate(network, train_loader, device)
+    log.info("Initial firing rate per hidden layer: %s", initial_firing_rate)
 
     log.info("Training for %d epochs...", epochs)
     t0 = time.time()
@@ -248,6 +261,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         "update_count":   update_count,
         "update_schedule": update_schedule,
         "epochs":         epochs,
+        "initial_firing_rate": initial_firing_rate,
         "epoch_metrics":  epoch_metrics,
         "neurobench":     nb_results,
     }

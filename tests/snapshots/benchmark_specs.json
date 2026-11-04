@@ -9,6 +9,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -63,7 +64,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -101,6 +101,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -161,7 +162,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -199,6 +199,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -229,7 +230,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -258,7 +259,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -296,6 +296,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -351,7 +352,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -389,6 +389,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -444,7 +445,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -482,6 +482,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -539,7 +540,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -574,6 +574,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -630,7 +631,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -668,6 +668,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -722,7 +723,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -760,6 +760,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -784,8 +785,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -814,7 +814,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -852,6 +851,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -911,7 +911,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -949,6 +948,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -1008,7 +1008,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1046,6 +1045,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -1101,7 +1101,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1139,6 +1138,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -1194,7 +1194,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1232,6 +1231,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -1289,7 +1289,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1324,6 +1323,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -1380,7 +1380,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1418,6 +1417,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -1442,8 +1442,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -1472,7 +1471,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1510,6 +1508,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -1557,7 +1556,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1595,6 +1593,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -1648,7 +1647,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1686,6 +1684,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -1739,7 +1738,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1777,6 +1775,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -1826,7 +1825,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1864,6 +1862,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -1913,7 +1912,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -1951,6 +1949,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -2002,7 +2001,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2040,6 +2038,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -2087,7 +2086,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2127,6 +2125,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -2181,7 +2180,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2190,12 +2188,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2240,6 +2233,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -2300,7 +2294,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2309,12 +2302,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2359,6 +2347,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -2389,7 +2378,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -2418,7 +2407,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2427,12 +2415,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2477,6 +2460,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -2532,7 +2516,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2541,12 +2524,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2591,6 +2569,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -2646,7 +2625,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2655,12 +2633,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2705,6 +2678,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -2762,7 +2736,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2771,12 +2744,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2818,6 +2786,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -2874,7 +2843,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2883,12 +2851,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -2933,6 +2896,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -2987,7 +2951,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -2996,12 +2959,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3046,6 +3004,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -3094,7 +3053,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3103,12 +3061,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3153,6 +3106,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -3207,7 +3161,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3216,12 +3169,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3266,6 +3214,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -3320,7 +3269,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3329,12 +3277,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3379,6 +3322,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -3429,7 +3373,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3438,12 +3381,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3488,6 +3426,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -3538,7 +3477,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3547,12 +3485,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3597,6 +3530,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -3649,7 +3583,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3658,12 +3591,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3708,6 +3636,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -3756,7 +3685,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3765,12 +3693,7 @@
    },
    "trainer": {
     "burn_in": 0,
-    "delta": {
-     "max": 1.0,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.5
-    },
+    "delta": 0.5,
     "g_scale": {
      "max": 2.0,
      "min": 0.1,
@@ -3817,6 +3740,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -3841,7 +3765,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -3870,7 +3794,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3879,12 +3802,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -3892,11 +3810,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -3919,6 +3832,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -3949,7 +3863,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -3978,7 +3892,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -3987,12 +3900,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4000,11 +3908,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4027,6 +3930,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -4057,7 +3961,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      1024
      ]
     },
     "in_shape": [
@@ -4086,7 +3990,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4095,12 +3998,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4108,11 +4006,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4135,6 +4028,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -4190,7 +4084,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4199,12 +4092,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4212,11 +4100,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4239,6 +4122,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -4294,7 +4178,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4303,12 +4186,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4316,11 +4194,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4343,6 +4216,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -4400,7 +4274,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4409,12 +4282,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4422,11 +4290,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4446,6 +4309,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -4473,7 +4337,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -4502,7 +4366,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4511,12 +4374,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4524,11 +4382,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4551,6 +4404,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -4575,7 +4429,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      256
+      512
      ]
     },
     "in_shape": [
@@ -4604,7 +4458,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4613,12 +4466,7 @@
    },
    "trainer": {
     "dt": null,
-    "gamma": {
-     "max": 0.5,
-     "min": 0.1,
-     "type": "float",
-     "value": 0.3
-    },
+    "gamma": 0.3,
     "lr": {
      "log": true,
      "max": 0.1,
@@ -4626,11 +4474,6 @@
      "type": "float",
      "value": 0.001
     },
-    "lr_layer_norm": [
-     1.0,
-     1.0,
-     1.0
-    ],
     "name": "eprop",
     "seq_batch_size": 1,
     "supported_net_types": [
@@ -4655,6 +4498,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -4709,7 +4553,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4761,6 +4604,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -4821,7 +4665,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4873,6 +4716,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -4903,7 +4747,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -4932,7 +4776,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -4984,6 +4827,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -5039,7 +4883,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5091,6 +4934,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -5146,7 +4990,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5198,6 +5041,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -5255,7 +5099,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5304,6 +5147,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -5360,7 +5204,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5412,6 +5255,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -5466,7 +5310,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5518,6 +5361,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -5542,8 +5386,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -5572,7 +5415,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5624,6 +5466,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -5683,7 +5526,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5735,6 +5577,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -5794,7 +5637,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5846,6 +5688,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -5901,7 +5744,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -5953,6 +5795,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -6008,7 +5851,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6060,6 +5902,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -6117,7 +5960,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6166,6 +6008,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -6222,7 +6065,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6274,6 +6116,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -6298,8 +6141,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -6328,7 +6170,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6380,6 +6221,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -6428,7 +6270,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6480,6 +6321,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -6534,7 +6376,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6586,6 +6427,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -6640,7 +6482,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6692,6 +6533,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -6742,7 +6584,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6794,6 +6635,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -6844,7 +6686,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -6896,6 +6737,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -6948,7 +6790,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7000,6 +6841,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -7048,7 +6890,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7102,6 +6943,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -7156,7 +6998,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7209,6 +7050,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -7269,7 +7111,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7322,6 +7163,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -7352,7 +7194,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -7381,7 +7223,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7434,6 +7275,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -7489,7 +7331,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7542,6 +7383,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -7597,7 +7439,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7650,6 +7491,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -7707,7 +7549,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7757,6 +7598,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -7813,7 +7655,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7866,6 +7707,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -7920,7 +7762,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -7973,6 +7814,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -7997,8 +7839,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -8027,7 +7868,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8080,6 +7920,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -8139,7 +7980,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8192,6 +8032,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -8251,7 +8092,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8304,6 +8144,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -8359,7 +8200,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8412,6 +8252,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -8467,7 +8308,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8520,6 +8360,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -8577,7 +8418,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8627,6 +8467,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -8683,7 +8524,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8736,6 +8576,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -8760,8 +8601,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -8790,7 +8630,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8845,6 +8684,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -8899,7 +8739,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -8934,6 +8773,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -8994,7 +8834,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9029,6 +8868,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -9059,7 +8899,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -9088,7 +8928,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9123,6 +8962,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -9178,7 +9018,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9213,6 +9052,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -9268,7 +9108,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9303,6 +9142,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -9360,7 +9200,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9392,6 +9231,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -9448,7 +9288,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9483,6 +9322,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -9537,7 +9377,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9572,6 +9411,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -9596,8 +9436,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -9626,7 +9465,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9661,6 +9499,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -9720,7 +9559,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9755,6 +9593,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -9814,7 +9653,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9849,6 +9687,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -9904,7 +9743,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -9939,6 +9777,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -9994,7 +9833,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10029,6 +9867,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -10086,7 +9925,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10118,6 +9956,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -10174,7 +10013,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10209,6 +10047,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -10233,8 +10072,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -10263,7 +10101,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10300,6 +10137,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -10354,7 +10192,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10401,6 +10238,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -10461,7 +10299,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10508,6 +10345,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -10538,7 +10376,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -10567,7 +10405,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10614,6 +10451,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -10669,7 +10507,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10716,6 +10553,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -10771,7 +10609,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10818,6 +10655,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -10875,7 +10713,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -10919,6 +10756,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -10975,7 +10813,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11022,6 +10859,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -11076,7 +10914,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11123,6 +10960,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -11147,8 +10985,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -11177,7 +11014,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11224,6 +11060,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -11283,7 +11120,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11330,6 +11166,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -11389,7 +11226,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11436,6 +11272,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -11491,7 +11328,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11538,6 +11374,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -11593,7 +11430,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11640,6 +11476,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -11697,7 +11534,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11741,6 +11577,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -11797,7 +11634,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11844,6 +11680,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -11868,8 +11705,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -11898,7 +11734,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -11947,6 +11782,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -12001,7 +11837,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12011,9 +11846,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12043,6 +11878,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12103,7 +11939,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12113,9 +11948,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12145,6 +11980,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12175,7 +12011,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -12204,7 +12040,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12214,9 +12049,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12246,6 +12081,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -12301,7 +12137,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12311,9 +12146,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12343,6 +12178,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -12398,7 +12234,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12408,9 +12243,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12440,6 +12275,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12497,7 +12333,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12507,9 +12342,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12536,6 +12371,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -12592,7 +12428,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12602,9 +12437,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12634,6 +12469,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -12688,7 +12524,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12698,9 +12533,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12730,6 +12565,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -12754,8 +12590,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -12784,7 +12619,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12794,9 +12628,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12826,6 +12660,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12885,7 +12720,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12895,9 +12729,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -12927,6 +12761,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -12986,7 +12821,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -12996,9 +12830,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13028,6 +12862,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -13083,7 +12918,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13093,9 +12927,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13125,6 +12959,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -13180,7 +13015,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13190,9 +13024,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13222,6 +13056,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -13279,7 +13114,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13289,9 +13123,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13318,6 +13152,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -13374,7 +13209,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13384,9 +13218,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13416,6 +13250,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -13440,8 +13275,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -13470,7 +13304,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13480,9 +13313,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13512,6 +13345,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -13559,7 +13393,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13569,9 +13402,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13601,6 +13434,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -13654,7 +13488,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13664,9 +13497,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13696,6 +13529,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -13749,7 +13583,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13759,9 +13592,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13791,6 +13624,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -13840,7 +13674,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13850,9 +13683,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13882,6 +13715,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -13931,7 +13765,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -13941,9 +13774,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -13973,6 +13806,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -14024,7 +13858,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14034,9 +13867,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -14066,6 +13899,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -14113,7 +13947,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14123,9 +13956,9 @@
    "trainer": {
     "grad_clip": 0.0,
     "loss_lambda": {
-     "log": true,
      "max": 0.5,
-     "min": 0.0001,
+     "min": 0.0,
+     "step": 0.05,
      "type": "float",
      "value": 0.0
     },
@@ -14157,6 +13990,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -14211,7 +14045,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14242,6 +14075,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -14302,7 +14136,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14333,6 +14166,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -14363,7 +14197,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -14392,7 +14226,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14423,6 +14256,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -14478,7 +14312,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14509,6 +14342,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -14564,7 +14398,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14595,6 +14428,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -14652,7 +14486,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14680,6 +14513,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -14736,7 +14570,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14767,6 +14600,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -14821,7 +14655,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14854,6 +14687,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -14908,7 +14742,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -14965,6 +14798,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -15025,7 +14859,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15082,6 +14915,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -15112,7 +14946,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      2048
+      1024
      ]
     },
     "in_shape": [
@@ -15141,7 +14975,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15198,6 +15031,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -15253,7 +15087,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15310,6 +15143,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -15365,7 +15199,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15422,6 +15255,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -15479,7 +15313,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15533,6 +15366,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -15589,7 +15423,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15646,6 +15479,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -15700,7 +15534,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15757,6 +15590,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -15781,8 +15615,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -15811,7 +15644,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15868,6 +15700,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -15927,7 +15760,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -15984,6 +15816,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -16043,7 +15876,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16100,6 +15932,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -16155,7 +15988,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16212,6 +16044,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -16267,7 +16100,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16324,6 +16156,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -16381,7 +16214,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16435,6 +16267,7 @@
      "type": null,
      "value": 100
     },
+    "batch_size": 128,
     "bin_width": 0.01,
     "data_root": null,
     "download": true,
@@ -16491,7 +16324,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16548,6 +16380,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -16572,8 +16405,7 @@
     "hidden_sizes": {
      "type": null,
      "value": [
-      512,
-      256
+      512
      ]
     },
     "in_shape": [
@@ -16602,7 +16434,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16659,6 +16490,7 @@
      "type": null,
      "value": 6
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -16707,7 +16539,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16764,6 +16595,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 64,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -16818,7 +16650,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16875,6 +16706,7 @@
      "type": null,
      "value": 20
     },
+    "batch_size": 32,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -16929,7 +16761,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -16986,6 +16817,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -17036,7 +16868,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -17093,6 +16924,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": {
      "type": null,
@@ -17143,7 +16975,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -17200,6 +17031,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "binning": "n_time_bins",
     "data_root": null,
     "download": true,
@@ -17252,7 +17084,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
@@ -17309,6 +17140,7 @@
      "type": null,
      "value": 10
     },
+    "batch_size": 128,
     "data_root": null,
     "direct_coding": true,
     "download": true,
@@ -17357,7 +17189,6 @@
     "timeout": null
    },
    "runtime": {
-    "batch_size": 256,
     "device": "cuda",
     "epochs": 20,
     "log_level": "INFO",
