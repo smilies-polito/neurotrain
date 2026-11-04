@@ -107,6 +107,9 @@ class TPTrainer(BaseTrainer):
         optimizer:                External optimizer (overrides use_optimizer).
         input_shape:              Required for CNN networks (e.g. (2, 128, 128)).
                                   Used to infer the S projection matrix size.
+
+    Raises ValueError if ``network.out_beta != 1``: the output-layer update uses the undecayed
+    trace, the exact CE gradient only for a pure running-sum integrator head.
     """
 
     SCHEDULES = ("batch", "step")
@@ -136,6 +139,15 @@ class TPTrainer(BaseTrainer):
                 "[B,B] inter-sample similarity matrix; with B=1 log_softmax collapses "
                 "to 0 and all gradients vanish.  This is a fundamental algorithmic "
                 "constraint (paper Sec 3.2)."
+            )
+
+        out_beta = float(getattr(network, "out_beta", 1.0))
+        if out_beta != 1.0:
+            raise ValueError(
+                f"TP requires the integrator head to have out_beta == 1 (got {out_beta}): the "
+                "output update uses the undecayed trace of the last hidden layer, which is the "
+                "exact cross-entropy gradient only for a pure running-sum head. Build the "
+                "network with out_beta=1."
             )
 
         self.network = network

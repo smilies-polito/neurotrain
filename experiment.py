@@ -267,8 +267,8 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
 
     # ── NeuroBench evaluation ──────────────────────────────────────────────
     nb_results = {}
-    # NeuroBench reads the test set: skipped for HPO trials (D14) and for pruned runs.
-    if _pruned_exc is None and trial is None and spec.runtime.get("neurobench", True):
+    # NeuroBench reads the test set a second time (D16: once): off by default, skipped for HPO trials (D14) and pruned runs.
+    if _pruned_exc is None and trial is None and spec.runtime.get("neurobench", False):
         log.info("Running NeuroBench evaluation...")
         try:
             nb_results = run_neurobench(

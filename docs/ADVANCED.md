@@ -98,10 +98,10 @@ lr:
   max: 1e-1
   log: true          # log-scale sampling
 
-loss_type:
-  value: ce_rate
+grad_clip:
+  value: 1.0
   type: categorical
-  list: [ce_rate, mse_count, ce_count]
+  list: [null, 1.0, 5.0]
 ```
 
 ### Model Specialization

@@ -169,23 +169,40 @@ def default_params(cfg: dict, prefix: str = "") -> dict:
 
 
 def _enqueue_defaults_once(study: "optuna.Study", defaults: dict, journal: Path | None) -> None:
-    """Enqueue ``defaults`` as the first trial, exactly once however many workers join.
+    """Enqueue ``defaults`` as a trial unless the study already holds one with those parameters.
 
-    With a journal file the first worker to create a marker file next to it enqueues; the others
-    find it and skip.  Without one (single process) enqueue only into an empty study.
+    The check is on the study itself (``skip_if_exists`` also sees queued and running trials), so a
+    re-run after a crash never enqueues twice and a deleted study never loses its trial 0.  With a
+    journal, workers serialise check + enqueue on an advisory ``flock`` of ``<journal>.enqueue-lock``
+    (released by the OS if a worker dies; the file carries no state).
     """
     if not defaults:
         return
-    if journal is not None:
-        import os
-
-        try:
-            os.close(os.open(str(journal) + ".defaults", os.O_CREAT | os.O_EXCL | os.O_WRONLY))
-        except FileExistsError:
-            return
-    elif study.get_trials(deepcopy=False):
+    if journal is None:
+        study.enqueue_trial(defaults, skip_if_exists=True)
         return
-    study.enqueue_trial(defaults)
+    import fcntl
+
+    with open(str(journal) + ".enqueue-lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            study.enqueue_trial(defaults, skip_if_exists=True)
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def finished_trials_callback(n_trials: int):
+    """Stop the study once ``n_trials`` trials have finished (COMPLETE, PRUNED or FAIL).
+
+    RUNNING trials are not counted: a crashed worker leaves one behind for good, and counting it
+    would end the study short.  The price is that concurrent workers may overshoot by a few.
+    """
+    from optuna.study import MaxTrialsCallback
+    from optuna.trial import TrialState
+
+    return MaxTrialsCallback(
+        n_trials, states=(TrialState.COMPLETE, TrialState.PRUNED, TrialState.FAIL)
+    )
 
 
 def run_study(
@@ -261,14 +278,12 @@ def run_study(
     )
 
     # n_trials is the study's total: with several workers each one stops when the shared study
-    # holds that many trials (running ones included), so no worker overshoots.
-    from optuna.study import MaxTrialsCallback
-
+    # has that many finished trials (a stale RUNNING trial of a crashed worker does not count).
     try:
         study.optimize(
             objective,
             n_trials=None if journal else cfg["n_trials"],
-            callbacks=[MaxTrialsCallback(cfg["n_trials"], states=None)] if journal else None,
+            callbacks=[finished_trials_callback(cfg["n_trials"])] if journal else None,
             timeout=cfg["timeout"],
             gc_after_trial=True,  # force gc.collect() between trials to prevent GPU memory accumulation
         )

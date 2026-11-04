@@ -4,6 +4,10 @@ Run everything with `make test`, one report with `make test-<name>`. The command
 environment is the `RUN` variable in the `Makefile` (default `.venv/bin/`; `RUN=` inside an
 already-active env; the container command on HPC). All tests are CPU-only and need no download.
 
+## Ticket codes
+
+Entries are labelled with the ticket of the launch-ready spec that they test (`neurotrain-planning/code/alessio/6_launch-ready/spec.md`; D-numbers are its decisions). NET: networks and readout (NET1 integrator head and `logits()`, NET3 RC recurrent bias, NET5 initial firing rate, NET6 heatmap widths). FW: framework protocol (FW3 train/validation/test split, FW4 trial budget and trial 0 = defaults, FW5 search spaces, FW6 batch size per dataset, FW7 Adam for every trainer, FW8 update schedule, FW9 cosine LR and best-validation epoch, FW10 N seeds per final config). DS: dataset loaders. TR: per-trainer algorithm fixes (TR2 E-prop, TR3 OTTT, TR4 TP, TR7 DECOLLE). A letter suffix (NET1b, FW8c) is a sub-step of the ticket. Entries without a code test review fixes.
+
 ## How to read a report
 
 A report follows one sample through one component, in coloured panels, in this order:
@@ -364,3 +368,19 @@ Expected:
 - `PASS summary -> mean ± std matching the three metrics.json`
 - `PASS seeds 0, 1, 2 give different train order / same validation and test sets -> yes`
 - `PASS summary -> carries the test number`
+
+### test_report_optuna_robust.py  (`make test-optuna-robust`)
+Review fixes on the journal path. Trial 0 = defaults is decided by looking at the study (`skip_if_exists` under an advisory lock), not by a marker file; the budget counts only finished trials, so a stale RUNNING trial of a crashed worker does not end the study short. Seam: `run_study` with `journal:` storage, synthetic objective.
+Expected:
+- `PASS stale RUNNING trial: 3 finished trials still reached`
+- `PASS re-run of the same journal: defaults enqueued once`
+- `PASS re-run reaches the larger budget (4 trials)`
+- `PASS no .defaults marker file`
+
+### test_report_cosine_coverage.py  (`make test-cosine-coverage`)
+For each of the ten trainers built from the default trainer YAML, `experiment`'s cosine schedule steps every torch optimizer alive after the run (found independently with the garbage collector), or the trainer has none and a warning was logged.
+Expected:
+- `PASS <trainer>: every optimizer is scheduled, or none exists and experiment warned` (ten lines)
+
+### test_report_tr4_tp.py, addition
+`test_tp_rejects_decaying_output_head`: `TPTrainer` raises `ValueError` mentioning `out_beta` when the network head has `out_beta != 1` (the output trace is the exact CE gradient only for a pure running sum).

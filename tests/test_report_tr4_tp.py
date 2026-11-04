@@ -179,6 +179,17 @@ def test_output_update_uses_undecayed_trace():
     assert not torch.allclose(ref_paper, ref_decayed, atol=1e-6, rtol=1e-4)
 
 
+def test_tp_rejects_decaying_output_head():
+    import pytest
+
+    from networks import NETWORK_REGISTRY
+    from trainers import TRAINER_REGISTRY
+
+    net = NETWORK_REGISTRY["fc_snn"](in_shape=(IN,), num_classes=C, hidden_sizes=[HID], out_beta=0.9)
+    with pytest.raises(ValueError, match="out_beta"):
+        TRAINER_REGISTRY["tp"](network=net, lr=1e-3, batch_size=B)
+
+
 def _maxdiff(a, b):
     return max(float((x - y).abs().max()) for x, y in zip(a, b))
 
