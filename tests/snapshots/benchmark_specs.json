@@ -7195,7 +7195,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7308,7 +7308,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7420,7 +7420,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7528,7 +7528,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7636,7 +7636,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7746,7 +7746,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7852,7 +7852,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -7959,7 +7959,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8066,7 +8066,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8178,7 +8178,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8290,7 +8290,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8398,7 +8398,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8506,7 +8506,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8616,7 +8616,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8722,7 +8722,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8829,7 +8829,7 @@
      "value": 0.3
     },
     "update_rate_hz": 1000.0,
-    "use_optimizer": false,
+    "use_optimizer": true,
     "weight_l1": 0.0,
     "weight_l2": 0.0
    }
@@ -8922,7 +8922,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9017,7 +9017,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9111,7 +9111,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9201,7 +9201,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9291,7 +9291,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9383,7 +9383,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9471,7 +9471,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9560,7 +9560,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9649,7 +9649,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9743,7 +9743,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9837,7 +9837,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -9927,7 +9927,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -10017,7 +10017,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -10109,7 +10109,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -10197,7 +10197,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -10286,7 +10286,7 @@
      "fc",
      "rec"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   }
  ],
@@ -12019,12 +12019,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12121,12 +12122,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12222,12 +12224,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12319,12 +12322,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12416,12 +12420,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12515,12 +12520,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12610,12 +12616,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12706,12 +12713,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12802,12 +12810,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -12903,12 +12912,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13004,12 +13014,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13101,12 +13112,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13198,12 +13210,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13297,12 +13310,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13392,12 +13406,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13488,12 +13503,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13577,12 +13593,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13672,12 +13689,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13767,12 +13785,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13858,12 +13877,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -13949,12 +13969,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -14042,12 +14063,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -14131,12 +14153,13 @@
     },
     "lr": {
      "log": true,
-     "max": 0.5,
-     "min": 0.0001,
+     "max": 0.1,
+     "min": 1e-05,
      "type": "float",
-     "value": 0.1
+     "value": 0.001
     },
     "name": "ottt",
+    "optimizer": "adam",
     "sanitize_grads": false,
     "supported_net_types": [
      "fc",
@@ -14230,7 +14253,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14321,7 +14344,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14411,7 +14434,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14497,7 +14520,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14583,7 +14606,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14671,7 +14694,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14755,7 +14778,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   },
   {
@@ -14840,7 +14863,7 @@
     "supported_net_types": [
      "fc"
     ],
-    "use_optimizer": false
+    "use_optimizer": true
    }
   }
  ],

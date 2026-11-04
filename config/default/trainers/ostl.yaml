@@ -7,6 +7,6 @@ lr:
   max: 1.0e-1
   log: true
 grad_clip: 0.0
-use_optimizer: false
+use_optimizer: true
 feedback_alignment: false
 ostl_complete: false

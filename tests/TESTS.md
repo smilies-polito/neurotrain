@@ -204,3 +204,12 @@ Expected:
 - `PASS same test sample, run seeds 42 and 43: identical`
 - `PASS train sample, run seeds 42 and 43: different`
 - `PASS with and without worker processes: identical`
+
+### test_report_adam.py  (`make test-adam`)
+FW7 (D20). Every trainer defaults to Adam and changes its parameters only through `optimizer.step()`. Seam: `experiment._train_and_evaluate` on synthetic data (2 epochs of 3 batches, T = 5) for each of the ten trainers built from its default trainer YAML; a global optimizer pre/post-step hook compares every trainer parameter between steps. The hand-written SGD of OSTL, ETLP and STSF is still reachable with `use_optimizer: false`; OTTT's SGD with momentum 0.9 with `optimizer: sgd`. DECOLLE had no optimizer (hand-written SGD): it now writes its local gradients into `p.grad` and steps Adam, one group per layer so `lr_scale_per_layer` still works.
+`tests/snapshots/benchmark_specs.json` was regenerated for the changed defaults, and only for them: `use_optimizer` true for OSTL, ETLP, STSF; the new OTTT key `optimizer: adam`; OTTT `lr` default 0.1 -> 1e-3 with range 1e-5..1e-1 (was 1e-4..5e-1), because 0.1 was the SGD value and is far too large for Adam (1e-3 is the OTTT paper's Adam value for DVSGesture).
+Expected:
+- `PASS <trainer>: default optimizer is Adam` (bptt, decolle, eprop, esd_rtrl, etlp, ostl, osttp, ottt, stsf, tp)
+- `PASS <trainer>: parameters change only through optimizer.step()` (same ten)
+- `PASS OTTT with optimizer: sgd in the config: SGD with momentum, as before`
+- `PASS OSTL with use_optimizer: false: hand-written SGD, no optimizer, weights still move`

@@ -62,7 +62,7 @@ class STSFTrainer(BaseTrainer):
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
         update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
-        use_optimizer: bool = False,
+        use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
     ):
         super().__init__()

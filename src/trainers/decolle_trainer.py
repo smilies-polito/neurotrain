@@ -139,10 +139,9 @@ class DECOLLETrainer(BaseTrainer):
     [IMPLEMENTATION] This trainer keeps DECOLLE logic outside the network.
 
     [DIVERGENCE — Optimizer] The paper (Sec. 2.3.4) uses AdaMax with
-    β₁=0, β₂=0.95 and lr=1e-9. This implementation applies vanilla SGD
-    (direct weight.data.add_) with no adaptive moment estimation. This
-    significantly changes the optimization dynamics and may require
-    different learning rates to reproduce paper results.
+    β₁=0, β₂=0.95 and lr=1e-9. This implementation writes the local gradient
+    estimates into ``p.grad`` and steps Adam (FW7, the same optimizer as every
+    other trainer), not AdaMax.
 
     [DIVERGENCE — Dropout] The paper (Table 2, Sec. 3.3) applies dropout
     (p=0.5) after every spiking layer, kept active even during testing.
@@ -177,7 +176,6 @@ class DECOLLETrainer(BaseTrainer):
     ):
         super().__init__()
         self._init_schedule(update_schedule)
-        self._pending: dict = {}  # batch: param -> summed update, applied after the sequence
 
         self.network = network
         self.lr = lr
@@ -210,6 +208,24 @@ class DECOLLETrainer(BaseTrainer):
         self.S_prev: List[Optional[torch.Tensor]] = []
 
         self._diag: dict = {}
+
+        self.optimizer = self._make_optimizer()
+
+    def _make_optimizer(self) -> torch.optim.Optimizer:
+        """Adam over the weights, biases and recurrent weights the local rule updates (FW7).
+
+        One parameter group per layer, so ``lr_scale_per_layer`` can give layer k the rate lr * 10**k.
+        """
+        groups = []
+        for k, info in enumerate(self.layer_info):
+            params = [self._get_syn_weight(info.synapse)]
+            if self._get_syn_bias(info.synapse) is not None:
+                params.append(self._get_syn_bias(info.synapse))
+            if info.is_recurrent:
+                params.append(info.neuron.recurrent.weight)
+            lr = self.lr * (10**k) if self.lr_scale_per_layer else self.lr
+            groups.append({"params": params, "lr": lr})
+        return torch.optim.Adam(groups)
 
     def _get_syn_weight(self, syn):
         if hasattr(syn, "weight"):
@@ -426,40 +442,33 @@ class DECOLLETrainer(BaseTrainer):
     # Weight and bias update primitives
     # ══════════════════════════════════════════════════════════════════════
 
-    def _add_to(self, param: torch.Tensor, delta: torch.Tensor) -> None:
-        """`step`: apply the update now. `batch`: add it to the pending sum (FW8b)."""
-        if self.update_schedule == "step":
-            param.data.add_(delta)
-        else:
-            prev = self._pending.get(param)
-            self._pending[param] = delta if prev is None else prev + delta
+    def _add_to(self, param: torch.Tensor, grad: torch.Tensor) -> None:
+        """Add the local gradient estimate to ``param.grad``; the optimizer applies it (FW7)."""
+        grad = grad.detach()
+        param.grad = grad.clone() if param.grad is None else param.grad.add_(grad)
 
-    def _flush_pending(self) -> None:
-        """Apply the summed updates of the sequence: one weight update of the whole network."""
-        if self._pending:
-            for param, delta in self._pending.items():
-                param.data.add_(delta)
-            self._pending = {}
-            self._count_update()
+    def _optimizer_step(self) -> None:
+        """One weight update of the whole network on the gradients accumulated so far."""
+        self.optimizer.step()
+        self.optimizer.zero_grad(set_to_none=True)
+        self._count_update()
 
     def _update_linear(self, weight: torch.Tensor, mod: torch.Tensor,
-                       p: torch.Tensor, lr: float, bs: int) -> float:
+                       p: torch.Tensor, bs: int) -> float:
         """
-        [DIVERGENCE — Optimizer] Applies vanilla SGD: W -= lr * dW.
-        The paper (Sec. 2.3.4) uses AdaMax (β₁=0, β₂=0.95, lr=1e-9),
-        which provides per-parameter adaptive scaling. This difference
-        may require substantial learning rate tuning to match paper results.
+        Accumulates dW into ``weight.grad`` (the optimizer applies it, FW7); returns its norm.
+        The paper (Sec. 2.3.4) uses AdaMax (β₁=0, β₂=0.95, lr=1e-9); we use Adam.
         """
         dw = torch.einsum("bi,bj->ij", mod, p) / bs
-        self._add_to(weight, -lr * dw)
-        return lr * dw.norm().item()
+        self._add_to(weight, dw)
+        return dw.norm().item()
 
     def _update_conv(self, weight: torch.Tensor, mod_map: torch.Tensor,
-                     p_map: torch.Tensor, lr: float, bs: int,
+                     p_map: torch.Tensor, bs: int,
                      stride: Tuple[int, ...], padding: Tuple[int, ...],
                      dilation: Tuple[int, ...] = (1, 1)) -> float:
         """
-        [DIVERGENCE — Optimizer] Same vanilla SGD note as _update_linear.
+        Same as _update_linear for a conv weight.
         """
         C_out, C_in, kH, kW = weight.shape
 
@@ -486,20 +495,20 @@ class DECOLLETrainer(BaseTrainer):
         dw_flat = torch.einsum("bcl,bkl->ck", mod_flat, col) / bs
         dw = dw_flat.view(C_out, C_in, kH, kW)
 
-        self._add_to(weight, -lr * dw)
-        return lr * dw.norm().item()
+        self._add_to(weight, dw)
+        return dw.norm().item()
 
     def _update_linear_bias(self, bias: torch.Tensor, mod: torch.Tensor,
-                            lr: float, bs: int) -> float:
+                            bs: int) -> float:
         db = mod.sum(dim=0) / bs
-        self._add_to(bias, -lr * db)
-        return lr * db.norm().item()
+        self._add_to(bias, db)
+        return db.norm().item()
 
     def _update_conv_bias(self, bias: torch.Tensor, mod_map: torch.Tensor,
-                          lr: float, bs: int) -> float:
+                          bs: int) -> float:
         db = mod_map.sum(dim=(0, 2, 3)) / bs
-        self._add_to(bias, -lr * db)
-        return lr * db.norm().item()
+        self._add_to(bias, db)
+        return db.norm().item()
 
     # ══════════════════════════════════════════════════════════════════════
     # Local readout helper
@@ -696,12 +705,8 @@ class DECOLLETrainer(BaseTrainer):
 
                     mod = supervised_mod + reg_u_grad
 
-                # (f-i) Effective learning rate
-                layer_lr = self.lr * (10 ** k) if self.lr_scale_per_layer else self.lr
-
                 # (f-ii) Weight and bias update
-                # [DIVERGENCE — Optimizer] Vanilla SGD applied here.
-                # See class docstring and _update_linear docstring for details.
+                # Gradients go to .grad; Adam applies them (see the class docstring).
                 syn = info.synapse
                 weight = self._get_syn_weight(syn)
                 bias = self._get_syn_bias(syn)
@@ -747,26 +752,26 @@ class DECOLLETrainer(BaseTrainer):
                         ) / scale
 
                     dw_norm = self._update_conv(
-                        weight, mod_for_conv, p_k, layer_lr, B,
+                        weight, mod_for_conv, p_k, B,
                         stride=stride, padding=padding, dilation=dilation,
                     )
                     diag_dw[k] += dw_norm / T
 
                     if bias is not None:
                         db_norm = self._update_conv_bias(
-                            bias, mod_for_conv, layer_lr, B
+                            bias, mod_for_conv, B
                         )
                         diag_db[k] += db_norm / T
 
                 else:
                     dw_norm = self._update_linear(
-                        weight, mod, p_k, layer_lr, B,
+                        weight, mod, p_k, B,
                     )
                     diag_dw[k] += dw_norm / T
 
                     if bias is not None:
                         db_norm = self._update_linear_bias(
-                            bias, mod, layer_lr, B
+                            bias, mod, B
                         )
                         diag_db[k] += db_norm / T
 
@@ -775,13 +780,14 @@ class DECOLLETrainer(BaseTrainer):
                     rec_weight = info.neuron.recurrent.weight
                     mod_flat = mod.flatten(1) if mod.dim() > 2 else mod
                     self._update_linear(
-                        rec_weight, mod_flat, self.P_rec[k], layer_lr, B,
+                        rec_weight, mod_flat, self.P_rec[k], B,
                     )
 
             if do_update and self.update_schedule == "step":
-                self._count_update()  # one count per time step, all layers
+                self._optimizer_step()  # one step per time step, all layers
 
-        self._flush_pending()  # batch: one step on the sum (no-op under step)
+        if self.update_schedule == "batch":
+            self._optimizer_step()  # one step on the gradients summed over the sequence
 
         loss = total_loss / max(n_loss, 1)
         pred = local_accum.argmax(dim=1, keepdim=True)
