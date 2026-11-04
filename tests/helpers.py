@@ -22,7 +22,7 @@ def build_campaign(tmp_dir: Path, text: str, mode: str = "custom"):
 
 
 def synthetic_loader(n_batches: int = 3, n_features: int = 20, n_classes: int = 4):
-    """Return a loader factory with the dataset-registry signature: ``(batch_size, T, **kw) -> (train, test)``.
+    """Return a loader factory with the dataset-registry signature: ``(batch_size, T, **kw) -> (train, validation, test)``.
 
     Batches are random, CPU, time-major: data ``[T, B, n_features]``, target ``[B]``.
     """
@@ -39,7 +39,7 @@ def synthetic_loader(n_batches: int = 3, n_features: int = 20, n_classes: int = 
                 for _ in range(n_batches)
             ]
 
-        return make(), make()
+        return make(), make(), make()
 
     return loader
 

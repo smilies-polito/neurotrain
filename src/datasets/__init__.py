@@ -1,7 +1,7 @@
 """Dataset registry for SNN training.
 
 To add a new dataset:
-  1. Create src/datasets/my_loader.py with a loader function returning (train_loader, test_loader).
+  1. Create src/datasets/my_loader.py with a loader function returning (train_loader, val_loader, test_loader).
   2. Add two lines here:
        from datasets.my_loader import MyLoader
        LOADER_REGISTRY["mydataset"] = MyLoader

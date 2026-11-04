@@ -103,10 +103,11 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     The spec must already have plain (non-tunable-block) values — either
     normalised by normalize_optuna_attrs or resolved by suggest_from_cfg.
 
-    When `trial` is provided (Optuna HPO mode) the test accuracy is reported
+    When `trial` is provided (Optuna HPO mode) the *validation* accuracy is reported
     to Optuna after every epoch via trial.report() and trial.should_prune() is
-    checked.  If the pruner fires, a TrialPruned exception is raised *after*
-    GPU memory is freed so subsequent trials are not starved of memory.
+    checked; a trial never evaluates the test set (FW3, D14).  If the pruner fires, a
+    TrialPruned exception is raised *after* GPU memory is freed so subsequent trials
+    are not starved of memory.
     """
     # ── Reproducibility ────────────────────────────────────────────────────
     seed = int(spec.runtime.get("seed", 42))
@@ -137,7 +138,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     log.info("Loading dataset: %s (T=%d, batch=%d)", dataset_name, T, batch_size)
     ds_cfg["seed"] = seed
     ds_cfg.setdefault("pin_memory", False)
-    train_loader, test_loader = LOADER_REGISTRY[dataset_name](
+    train_loader, val_loader, test_loader = LOADER_REGISTRY[dataset_name](
         batch_size=batch_size,
         **{k: v for k, v in _strip_metadata(ds_cfg).items() if v is not None}
     )
@@ -191,28 +192,33 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
 
     for epoch in range(1, epochs + 1):
         train_metrics = train_one_epoch(trainer, train_loader, device, progress=progress)
-        eval_metrics  = evaluate(network, test_loader, device, progress=progress)
-        test_acc      = eval_metrics["accuracy"]
+        val_metrics   = evaluate(network, val_loader, device, progress=progress)
+        val_acc       = val_metrics["accuracy"]
+        # An HPO trial selects and prunes on validation only; test is never touched (FW3, D14).
+        eval_metrics  = evaluate(network, test_loader, device, progress=progress) if trial is None else None
+        test_acc      = eval_metrics["accuracy"] if eval_metrics else None
 
         epoch_metrics.append({
             "epoch":          epoch,
             "train_loss":     train_metrics["loss"],
             "train_accuracy": train_metrics["accuracy"],
+            "val_accuracy":   val_acc,
             "test_accuracy":  test_acc,
             "train_time_s":   train_metrics["time_s"],
-            "eval_time_s":    eval_metrics["time_s"],
+            "eval_time_s":    (eval_metrics or val_metrics)["time_s"],
             "train_peak_memory_mb": train_metrics["peak_memory_mb"],
-            "eval_peak_memory_mb":  eval_metrics["peak_memory_mb"],
+            "eval_peak_memory_mb":  (eval_metrics or val_metrics)["peak_memory_mb"],
         })
         log.info(
-            "Epoch %d/%d — loss: %.4f  train_acc: %.4f  test_acc: %.4f",
+            "Epoch %d/%d — loss: %.4f  train_acc: %.4f  val_acc: %.4f  test_acc: %s",
             epoch, epochs,
-            train_metrics["loss"], train_metrics["accuracy"], test_acc,
+            train_metrics["loss"], train_metrics["accuracy"], val_acc,
+            "n/a" if test_acc is None else f"{test_acc:.4f}",
         )
 
         # ── Optuna pruning (HPO mode only) ───────────────────────────────
         if trial is not None:
-            trial.report(test_acc, step=epoch)
+            trial.report(val_acc, step=epoch)
             if trial.should_prune():
                 import optuna as _op
                 _pruned_exc = _op.TrialPruned()
@@ -222,11 +228,16 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
 
     elapsed = time.time() - t0
     final_test_acc = epoch_metrics[-1]["test_accuracy"] if epoch_metrics else 0.0
-    log.info("Training done in %.1f s. Final test accuracy: %.4f", elapsed, final_test_acc)
+    best_val_acc = max((m["val_accuracy"] for m in epoch_metrics), default=0.0)
+    log.info(
+        "Training done in %.1f s. Best validation accuracy: %.4f. Final test accuracy: %s",
+        elapsed, best_val_acc, "n/a" if final_test_acc is None else f"{final_test_acc:.4f}",
+    )
 
     # ── NeuroBench evaluation ──────────────────────────────────────────────
     nb_results = {}
-    if _pruned_exc is None and spec.runtime.get("neurobench", True):  # skip for pruned trials
+    # NeuroBench reads the test set: skipped for HPO trials (D14) and for pruned runs.
+    if _pruned_exc is None and trial is None and spec.runtime.get("neurobench", True):
         log.info("Running NeuroBench evaluation...")
         try:
             nb_results = run_neurobench(
@@ -243,7 +254,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     update_schedule = trainer.update_schedule
 
     # Drop the heavy objects; _train_and_evaluate's cleanup step runs right after we return.
-    del trainer, train_loader, test_loader, network
+    del trainer, train_loader, val_loader, test_loader, network
 
     if _pruned_exc is not None:
         raise _pruned_exc
@@ -254,6 +265,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         "model":          model_name,
         "dataset":        dataset_name,
         "test_accuracy":  final_test_acc,
+        "val_accuracy":   best_val_acc,
         "train_loss":     epoch_metrics[-1]["train_loss"] if epoch_metrics else 0.0,
         "elapsed_s":      elapsed,
         "seed":           seed,
@@ -360,7 +372,7 @@ def _main(spec: ExperimentSpec, out: Path) -> None:
         save_experiment_config(trial_dir, trial_spec)
         save_experiment_metrics(trial_dir, metrics)
 
-        return float(metrics["test_accuracy"])
+        return float(metrics["val_accuracy"])  # best validation accuracy over the trial's epochs
 
     seed = int(spec.runtime.get("seed", 42))
     optuna_cfg = {**spec.optuna, "seed": seed}
