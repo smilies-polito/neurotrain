@@ -11,6 +11,14 @@ import torch
 import torch.nn as nn
 
 
+def predictions(logits: torch.Tensor) -> torch.Tensor:
+    """Predicted class per sample, [batch]. An exact tie for the maximum is -1 (always wrong), so a
+    silent network is not rewarded by ``argmax`` picking class 0. Shared by evaluate() and the trainers."""
+    top = logits.max(dim=1, keepdim=True).values
+    unique = (logits == top).sum(dim=1) == 1
+    return logits.argmax(dim=1).masked_fill(~unique, -1)
+
+
 class BaseSNN(nn.Module, ABC):
     """
     Abstract base class for SNN models.

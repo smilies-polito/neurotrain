@@ -10,8 +10,8 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import snntorch.functional as SF
 
+from networks.base_snn import predictions
 from trainers.base_trainer import BaseTrainer
 
 
@@ -27,7 +27,6 @@ class BPTTTrainer(BaseTrainer):
         network: FCNetwork instance to train
         lr: Learning rate
         batch_size: Batch size for training
-        loss_type: Type of loss function ("mse_count", "ce_count", "ce_rate")
         optimizer: PyTorch optimizer instance
         loss_fn: snnTorch loss function
     """
@@ -41,7 +40,7 @@ class BPTTTrainer(BaseTrainer):
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
         update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
-        loss_type: str = "ce_rate",
+        loss_type: str | None = None,  # unused since NET1b (the loss is always last-step CE); kept so configs still build
         quant: bool = False,
         use_optimizer: bool = True,
         optimizer=None,
@@ -54,7 +53,7 @@ class BPTTTrainer(BaseTrainer):
             network: Neural network to train
             lr: Learning rate
             batch_size: Training batch size
-            loss_type: Loss function type ("mse_count", "ce_count", "ce_rate")
+            loss_type: Ignored (the spike-count loss path is gone; the loss is last-step CE)
             quant: Quantization flag (unused for BPTT, kept for interface compatibility)
             use_optimizer: Whether to use optimizer (always True for BPTT)
             optimizer: Pre-configured optimizer (if None, creates Adam)
@@ -75,13 +74,6 @@ class BPTTTrainer(BaseTrainer):
             # Create optimizer - will be recreated in to() if device changes
             self.optimizer = torch.optim.Adam(network.parameters(), lr=lr)
         
-        # Use snnTorch's built-in loss functions
-        loss_functions = {
-            "mse_count": SF.mse_count_loss(),
-            "ce_count": SF.ce_count_loss(),
-            "ce_rate": SF.ce_rate_loss(),
-        }
-        self.loss_fn = loss_functions.get(loss_type, SF.ce_rate_loss())
         self.loss_type = loss_type
         self.grad_clip = grad_clip
 
@@ -107,32 +99,18 @@ class BPTTTrainer(BaseTrainer):
             # Reset network state
             self.network.reset()
             
-            # Forward pass through all timesteps, accumulating spikes
-            spk_rec = []
+            # Forward pass through all timesteps, recording the output membrane
             mem_rec = []
             
             for t in range(num_timesteps):
                 spks, mems = self.network(data[t])
-                spk_rec.append(spks[-1])  # Output layer spikes
                 mem_rec.append(mems[-1])  # Output layer membrane
             
             # Stack into tensors [num_steps, batch, classes]
-            spk_out = torch.stack(spk_rec, dim=0)
             mem_out = torch.stack(mem_rec, dim=0)
             
-            # Choose loss based on whether the output layer is a pure integrator.
-            # When out_integrator=True the output Leaky never fires (threshold=1e9),
-            # so spk_out is all-zeros and spike-based losses give a flat gradient.
-            # Instead use cross-entropy on the final-timestep membrane potential,
-            # which gives a dense, well-conditioned gradient signal — the standard
-            # approach in the SNN-BPTT literature (Yin et al. 2021, etc.).
-            use_mem_loss = bool(getattr(self.network, "out_integrator", False))
-            if use_mem_loss:
-                # mem_out: [T, B, C] — take the last timestep
-                loss = F.cross_entropy(mem_out[-1], target)
-            else:
-                # These functions expect [num_steps, batch, num_classes] format
-                loss = self.loss_fn(spk_out, target)
+            # Loss: cross-entropy on the head's membrane at the last step (Yin et al. 2021).
+            loss = F.cross_entropy(mem_out[-1], target)
 
             # Backward pass
             self.optimizer.zero_grad()
@@ -144,13 +122,8 @@ class BPTTTrainer(BaseTrainer):
 
         # Compute predictions (no gradients needed)
         with torch.no_grad():
-            if use_mem_loss:
-                # Use final-timestep membrane for argmax (integrator accumulates across T)
-                pred = mem_out[-1].argmax(dim=1, keepdim=True)
-            else:
-                spk_sum = spk_out.sum(dim=0)  # Sum over time
-                pred = spk_sum.argmax(dim=1, keepdim=True)
-        
+            pred = predictions(self.network.logits()).unsqueeze(1)
+
         return loss.detach(), pred
 
     def reset(self):

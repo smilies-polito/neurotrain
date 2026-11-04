@@ -13,6 +13,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from networks.base_snn import predictions
 from trainers.base_trainer import BaseTrainer
 
 
@@ -221,7 +222,6 @@ class OTTTTrainer(BaseTrainer):
 
         hooks = self._register_trace_hooks()
         total_loss = torch.tensor(0.0, device=device)
-        spk_sum = None
 
         try:
             with torch.enable_grad():
@@ -233,15 +233,9 @@ class OTTTTrainer(BaseTrainer):
 
                     # FORWARD PASS of the network at current timestep
                     x_t = data[t]
-                    spk_rec, mem_rec = self.network(x_t)
-                    spk_out = spk_rec[-1]
-                    # Static-image OTTT path uses CE on last-layer membrane/logits readout.
+                    _, mem_rec = self.network(x_t)
+                    # Per-step loss on the head's membrane.
                     logits = mem_rec[-1]
-
-                    if spk_sum is None:
-                        spk_sum = spk_out.detach()
-                    else:
-                        spk_sum = spk_sum + spk_out.detach()
 
                     # Keep paper/repo semantics: each timestep contributes 1/T of sequence loss.
                     if self.loss_lambda > 0.0:
@@ -270,7 +264,7 @@ class OTTTTrainer(BaseTrainer):
                 handle.remove()
             self._zero_all_grads()
 
-        pred = spk_sum.argmax(dim=1, keepdim=True)
+        pred = predictions(self.network.logits()).unsqueeze(1)
         return total_loss, pred
 
     def reset(self):

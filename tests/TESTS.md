@@ -225,3 +225,11 @@ Ticket 16 (D22). Several processes join one Optuna study by name through a journ
 Expected:
 - `PASS two workers, 4-trial study: 4 distinct trials, none lost or duplicated`
 - `PASS trial 0 = defaults with two workers: enqueued once`
+
+### test_report_net1_trainers.py  (`make test-net1-trainers`)
+NET1b (D2, D4, D7). BPTT, OTTT and TP take their training-time prediction from `network.logits()` (ties count as wrong, same rule as `evaluate()`), so the accuracy they log equals the evaluated one. BPTT has no spike-count loss path (loss = last-step CE on the head); OTTT keeps its per-step loss; TP no longer checks for an integrator flag. Seam: `experiment._train_and_evaluate` on a synthetic loader with train batches = test batches, 1 epoch, T = 5, lr = 0 (frozen weights) for the prediction and loss checks, lr = 1e-2 for the movement check; read back through `metrics.json`, the trainer's per-batch (loss, pred), and an independent forward of the same net.
+Expected:
+- `PASS bptt, ottt, tp: predictions during training vs evaluate() on the same batches, frozen weights -> identical`
+- `PASS bptt, ottt, tp: loss timing (last step / every step) -> unchanged`
+- `PASS bptt, ottt: same predictions with a spiking head -> identical (read from logits())`
+- `PASS bptt, ottt, tp: training moves the parameters -> yes`

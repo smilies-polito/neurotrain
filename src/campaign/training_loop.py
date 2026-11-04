@@ -11,6 +11,8 @@ from contextlib import contextmanager
 import torch
 from torch.utils.data import DataLoader
 
+from networks.base_snn import predictions
+
 try:
     from tqdm import tqdm as _tqdm
 except ImportError:
@@ -154,10 +156,7 @@ def _evaluate(
             network(data[t])
 
         logits = network.logits()
-        top    = logits.max(dim=1, keepdim=True).values
-        unique = (logits == top).sum(dim=1) == 1
-        preds  = logits.argmax(dim=1)
-        correct += (preds.eq(target) & unique).sum().item()
+        correct += predictions(logits).eq(target).sum().item()
         total   += target.size(0)
 
     return correct / total if total > 0 else 0.0
