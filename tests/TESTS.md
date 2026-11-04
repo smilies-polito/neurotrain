@@ -211,3 +211,9 @@ Expected:
 - `PASS metrics.json initial_firing_rate: one value per hidden layer, in [0, 1]`
 - `PASS silent network (threshold very high): 0 for every layer`
 - `PASS training result with and without the measurement, same seed: identical`
+
+### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
+NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
+Expected:
+- `PASS recurrent Linear bias → None`
+- `PASS hidden spikes over T with zero input, fresh network → 0`
