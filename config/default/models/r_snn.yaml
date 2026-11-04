@@ -75,7 +75,7 @@ eprop:
   hidden_sizes:
     value: [256]
     type: null
-  # E-prop trains with a κ-smoothed analog readout; beta=1.0 sum is a good-enough approximation
+  # E-prop reads the network's integrator head as its readout (κ = out_beta); required
   out_integrator: true
 
 # ES-D-RTRL predicts from final timestep membrane → integrator head avoids spike-reset noise

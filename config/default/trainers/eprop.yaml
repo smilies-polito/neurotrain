@@ -13,7 +13,6 @@ gamma:                # pseudo-derivative dampening γ_pd (Methods, default 0.3)
   max: 0.5
 dt: null
 tau_mem: null
-tau_out: null
 threshold: null
 lr_layer_norm: [1.0, 1.0, 1.0]
 use_optimizer: true

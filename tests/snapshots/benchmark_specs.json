@@ -3903,7 +3903,6 @@
      "rec"
     ],
     "tau_mem": null,
-    "tau_out": null,
     "threshold": null,
     "update_every": 1,
     "update_last": false,
@@ -4011,7 +4010,6 @@
      "rec"
     ],
     "tau_mem": null,
-    "tau_out": null,
     "threshold": null,
     "update_every": 1,
     "update_last": false,
@@ -4119,7 +4117,6 @@
      "rec"
     ],
     "tau_mem": null,
-    "tau_out": null,
     "threshold": null,
     "update_every": 1,
     "update_last": false,
@@ -4223,7 +4220,6 @@
      "rec"
     ],
     "tau_mem": null,
-    "tau_out": null,
     "threshold": null,
     "update_every": 1,
     "update_last": false,
@@ -4327,7 +4323,6 @@
      "rec"
     ],
     "tau_mem": null,
-    "tau_out": null,
     "threshold": null,
     "update_every": 1,
     "update_last": false,
@@ -4433,7 +4428,6 @@
      "rec"
     ],
     "tau_mem": null,
-    "tau_out": null,
     "threshold": null,
     "update_every": 1,
     "update_last": false,
@@ -4535,7 +4529,6 @@
      "rec"
     ],
     "tau_mem": null,
-    "tau_out": null,
     "threshold": null,
     "update_every": 1,
     "update_last": false,
@@ -4637,7 +4630,6 @@
      "rec"
     ],
     "tau_mem": null,
-    "tau_out": null,
     "threshold": null,
     "update_every": 1,
     "update_last": false,

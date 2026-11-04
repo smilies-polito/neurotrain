@@ -36,7 +36,7 @@ def _spec(trainer: str, schedule: str | None):
     model = {"name": "fc_snn", "in_shape": [20], "num_classes": 4, "hidden_sizes": [8]}
     if trainer == "eprop":
         model["name"] = "r_snn"
-    if trainer == "tp":
+    if trainer in ("tp", "eprop"):
         model["out_integrator"] = True
     t = {"name": trainer, "lr": 1e-3}
     if schedule is not None:

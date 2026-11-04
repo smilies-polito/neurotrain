@@ -39,6 +39,12 @@ class BaseSNN(nn.Module, ABC):
             raise RuntimeError("logits() needs a forward pass first.")
         return self._logits
 
+    @staticmethod
+    def predictions(logits: torch.Tensor) -> torch.Tensor:
+        """Predicted class per sample, [batch]; an exact tie for the maximum gives -1 (counts as wrong)."""
+        unique = (logits == logits.max(dim=1, keepdim=True).values).sum(dim=1) == 1
+        return torch.where(unique, logits.argmax(dim=1), torch.full_like(logits[:, 0], -1, dtype=torch.long))
+
     @property
     def fully_connected(self) -> bool: return "fully_connected" in self.net_tags
 

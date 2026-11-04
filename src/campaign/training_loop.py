@@ -153,11 +153,8 @@ def _evaluate(
         for t in range(data.size(0)):
             network(data[t])
 
-        logits = network.logits()
-        top    = logits.max(dim=1, keepdim=True).values
-        unique = (logits == top).sum(dim=1) == 1
-        preds  = logits.argmax(dim=1)
-        correct += (preds.eq(target) & unique).sum().item()
+        preds   = network.predictions(network.logits())
+        correct += preds.eq(target).sum().item()
         total   += target.size(0)
 
     return correct / total if total > 0 else 0.0

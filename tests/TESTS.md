@@ -214,6 +214,14 @@ Expected:
 - `PASS network that never spikes, batch where argmax(0) would be right -> accuracy 0 (tie counts as wrong)`
 - `PASS evaluate() on a spiking-head and an integrator-head network -> both predict from logits()`
 
+### test_report_net1_eprop_decolle.py  (`make test-net1-eprop-decolle`)
+NET1c (D5, D6). E-prop has no readout of its own: it reads the network's integrator head, κ is the head's `out_beta`, and its prediction is `logits()`; `tau_out` is gone (the config sets `out_integrator: true` for E-prop). DECOLLE's prediction is `logits()` too (the head is its top local readout), so for both the accuracy logged in training equals `evaluate()`; ties give -1 in both (`BaseSNN.predictions`). Seam: `experiment._train_and_evaluate` on the synthetic loader, 2 epochs, T = 5, `out_beta` = 0.8 (far from E-prop's former κ = e^(-1/30)); E-prop's learning signal read from the output-weight gradient (one update at the last step), then both trainers frozen (lr 0) and compared with `evaluate` on one batch.
+Expected:
+- `PASS E-prop: readout parameters owned by the trainer -> none`
+- `PASS E-prop: κ used by the learning signal -> equals the head's out_beta`
+- `PASS DECOLLE: prediction vs logits() -> identical`
+- `PASS E-prop and DECOLLE: train-time prediction vs evaluate(), frozen weights -> identical`
+
 ### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
 NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
 Expected:

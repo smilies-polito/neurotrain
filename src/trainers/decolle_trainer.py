@@ -784,7 +784,7 @@ class DECOLLETrainer(BaseTrainer):
         self._flush_pending()  # batch: one step on the sum (no-op under step)
 
         loss = total_loss / max(n_loss, 1)
-        pred = local_accum.argmax(dim=1, keepdim=True)
+        pred = self.network.predictions(self.network.logits()).unsqueeze(1)
 
         self._diag = {
             "spike_rates": diag_spike,
@@ -806,31 +806,13 @@ class DECOLLETrainer(BaseTrainer):
         Inference only.
 
         [PAPER-compatible] Forward dynamics only, no learning update.
-        [IMPLEMENTATION] Prediction uses the accumulated local readout of the
-        last detected DECOLLE layer, which is appropriate for conv networks
-        where the final spiking layer is a feature map rather than class logits.
+        [IMPLEMENTATION] Prediction is ``network.logits()``: the head is DECOLLE's top local
+        readout, so training and ``evaluate()`` predict the same way.
         """
-        T, B = data.shape[0], data.shape[1]
         self.network.reset()
-
-        local_accum = torch.zeros(B, self.n_classes, device=data.device)
-
-        for t in range(T):
-            spk_list, mem_list = self.network(data[t])
-
-            last_idx = self.n_layers - 1
-            last_info = self.layer_info[last_idx]
-            spk_k = spk_list[last_idx]
-            mem_k = mem_list[last_idx]
-
-            is_output = (last_idx == self.n_layers - 1) and (last_info.n_output_features == self.n_classes)
-
-            if is_output:
-                local_accum += mem_k
-            else:
-                local_accum += self._local_readout(spk_k, last_idx)
-
-        return local_accum.argmax(dim=1, keepdim=True)
+        for t in range(data.shape[0]):
+            self.network(data[t])
+        return self.network.predictions(self.network.logits()).unsqueeze(1)
 
     # ══════════════════════════════════════════════════════════════════════
     # Utilities

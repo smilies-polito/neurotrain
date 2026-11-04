@@ -41,7 +41,7 @@ Equation map (paper → code):
   Eq. 6      │ LIF membrane dynamics              │ v_t  (from network)
   Eq. 7      │ Spike generation z_j^t = H(v-θ)   │ z_t  (from network)
   Eq. 8–10   │ ALIF threshold adaptation          │ [ALIF] blocks
-  Eq. 11     │ Leaky analog readout               │ vo   (in trainer)
+  Eq. 11     │ Leaky analog readout               │ vo   (the network's head)
   Eq. 12     │ Low-pass filter F_α                │ x_in_bar, z_bar_prev
   Eq. 13–14  │ Eligibility vector recursion       │ ε via x_in_bar, z_bar
   Eq. 22     │ LIF ε_{ji} = F_α(z_i^t)           │ z_bar_prev
@@ -57,7 +57,7 @@ Equation map (paper → code):
 Where spikes z_t are used in the e-prop computation:
 ──────────────────────────────────────────────────────────────────────
   z_t (binary spikes from Eq. 7) feeds into three places:
-    1. Analog readout (Eq. 11):  vo = κ·vo + z_t @ W_out^T + b_out
+    1. Analog readout (Eq. 11):  vo = κ·vo + z_t @ W_out^T   (the network's integrator head, κ = out_beta)
     2. Recurrent eligibility vector (Eq. 22):  z_bar_prev = F_α(z^{t-1})
        → z_t is added to z_bar AFTER computing e_rec at this timestep,
          so e_rec uses z^{t-1} as required by the paper.
@@ -125,7 +125,6 @@ class EpropTrainer(BaseTrainer):
     PAPER_DEFAULTS = {
         "dt":      1.0,       # ms — simulation timestep
         "tau_m":   20.0,      # ms — membrane time constant (Eq. 6)
-        "tau_out": 30.0,      # ms — readout time constant (Eq. 11)
         "v_th":    0.03,      # threshold voltage (Methods; TU Graz code)
         "gamma":   0.3,       # pseudo-derivative dampening (Methods)
         # [ALIF]
@@ -145,7 +144,6 @@ class EpropTrainer(BaseTrainer):
         gamma: float = None,
         dt: float = None,
         tau_mem: float = None,
-        tau_out: float = None,
         threshold: float = None,
         lr_layer_norm: tuple = (1.0, 1.0, 1.0),
         quant: bool = False,
@@ -171,7 +169,6 @@ class EpropTrainer(BaseTrainer):
             gamma:      Pseudo-derivative dampening γ_pd (default: 0.3, Methods).
             dt:         Simulation timestep δt in ms (default: 1.0, Methods).
             tau_mem:    Membrane time constant τ_m in ms (default: 20.0, Eq. 6).
-            tau_out:    Readout time constant τ_out in ms (default: 30.0, Eq. 11).
             threshold:  Firing threshold v_th (default: 0.03, Methods).
             lr_layer_norm: Per-layer learning rate modulation (not in paper).
             use_optimizer: If True, apply e-prop gradients through an optimizer (Adam by default). If False, apply pure online synaptic updates directly to the weight tensors.
@@ -207,12 +204,10 @@ class EpropTrainer(BaseTrainer):
         P = self.PAPER_DEFAULTS
         _dt      = dt        if dt        is not None else P["dt"]
         _tau_mem = tau_mem    if tau_mem   is not None else P["tau_m"]
-        _tau_out = tau_out    if tau_out   is not None else P["tau_out"]
 
         # α = exp(-δt/τ_m) — membrane decay for eligibility vectors (Eq. 6, 22)
         self.alpha = math.exp(-_dt / _tau_mem)
-        # κ = exp(-δt/τ_out) — readout decay for trace smoothing (Eq. 11, 28)
-        self.kappa = math.exp(-_dt / _tau_out)
+        # κ = the head's decay out_beta — readout decay for trace smoothing (Eq. 11, 28)
         # v_th — threshold for pseudo-derivative (Methods, below Eq. 9)
         self.threshold = threshold if threshold is not None else P["v_th"]
         # γ_pd — dampening factor for pseudo-derivative (Methods, below Eq. 9)
@@ -245,14 +240,7 @@ class EpropTrainer(BaseTrainer):
                 f"Expected .recurrent.weight (snnTorch RLeaky)."
             )
 
-        self._w_out = network.fc_out.weight                   # [n_out, n_rec]
-
-        # [Point 2] Output bias b_k^out from Eq. 11.
-        # If the network's fc_out has a bias, use it; otherwise default to 0.
-        if network.fc_out.bias is not None:
-            self._b_out = network.fc_out.bias                 # [n_out]
-        else:
-            self._b_out = None  # No bias — simplification noted in [D] section
+        self._w_out = network.fc_out.weight                   # [n_out, n_rec] (the head's weight)
 
         # ── Optimizer / update mode ──
         # If use_optimizer is False, weight updates are applied directly
@@ -267,11 +255,16 @@ class EpropTrainer(BaseTrainer):
         else:
             self.optimizer = None
 
+    @property
+    def kappa(self) -> float:
+        """κ (Eq. 11, 28): the integrator head's decay, ``out_beta`` of the network."""
+        return self.network.out_beta
+
     # ══════════════════════════════════════════════════════════════════════
     #  Single-timestep forward pass for e-prop
     # ══════════════════════════════════════════════════════════════════════
 
-    def _eprop_step(self, x: torch.Tensor, vo: torch.Tensor):
+    def _eprop_step(self, x: torch.Tensor):
         """
         Run one timestep: recurrent dynamics via network, analog readout in trainer.
 
@@ -285,7 +278,6 @@ class EpropTrainer(BaseTrainer):
 
         Args:
             x:  Input [batch, n_in] (flattened)
-            vo: Previous analog output membrane [batch, n_out]
 
         Returns:
             z_t: Recurrent spikes z_j^t ∈ {0,1} [batch, n_rec]  (Eq. 7)
@@ -304,18 +296,15 @@ class EpropTrainer(BaseTrainer):
         #   v_j^{t+1} = α·v_j^t + W_rec·z^t + W_in·x^{t+1} - z_j^t·v_th
         #   z_j^{t+1} = H(v_j^{t+1} - v_th)
         # This matches Eq. 6–7. Note: NO refractory period [D1].
-        spk_rec, mem_rec = self.network.forward(x_net)
+        spk_rec, mem_rec = self.network(x_net)
 
         z_t = spk_rec[0]   # spikes z_j^t ∈ {0,1}  [batch, n_rec]
         v_t = mem_rec[0]   # membrane v_j^t          [batch, n_rec]
 
         # [Point 2] Analog readout (Eq. 11):
         #   y_k^t = κ · y_k^{t-1} + Σ_j W^out_{kj} · z_j^t + b_k^out
-        vo_new = self.kappa * vo + z_t @ self._w_out.t()
-        if self._b_out is not None:
-            vo_new = vo_new + self._b_out
-
-        return z_t, v_t, vo_new
+        # Computed by the network's integrator head: its membrane is the readout y^t.
+        return z_t, v_t, self.network.logits().detach()
 
     # ══════════════════════════════════════════════════════════════════════
     #  Pseudo-derivative  (Methods section, between Eqs. 9 and 10)
@@ -457,15 +446,14 @@ class EpropTrainer(BaseTrainer):
         # [ALIF] eps_a = torch.zeros(batch_size, n_rec, n_rec, device=device)
         # [ALIF] eps_a_in = torch.zeros(batch_size, n_rec, n_in, device=device)
 
-        # Analog readout membrane y_k^t (Eq. 11, owned by trainer)
-        vo = torch.zeros(batch_size, n_out, device=device)
+        # Analog readout membrane y_k^t (Eq. 11) is the network head's membrane.
         vo_sum = None
         acc = None  # summed gradients over the sequence, for update_schedule "batch"
 
         for t in range(num_timesteps):
 
             # ── Forward: z_t (spikes, Eq. 7), v_t (membrane, Eq. 6), vo (Eq. 11) ──
-            z_t, v_t, vo = self._eprop_step(data[t], vo)
+            z_t, v_t, vo = self._eprop_step(data[t])
 
             vo_sum = vo.clone() if vo_sum is None else (vo_sum + vo)
 
@@ -535,7 +523,7 @@ class EpropTrainer(BaseTrainer):
 
         # ── Final prediction and monitoring loss ──
         with torch.no_grad():
-            pred = vo_sum.argmax(dim=1, keepdim=True)
+            pred = self.network.predictions(self.network.logits()).unsqueeze(1)
             # [Point 1] Cross-entropy loss for monitoring, matching paper's
             # E = -Σ_{t,k} π*_k log π_k. We compute it on the accumulated
             # output vo_sum as a summary statistic. Note: the actual e-prop
