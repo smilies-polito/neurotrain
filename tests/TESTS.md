@@ -211,3 +211,8 @@ Expected:
 - `PASS tunable keys of DECOLLE / E-prop -> no delta, gamma, lr_layer_norm`
 - `PASS OTTT loss_lambda, 1000 samples -> 0 reachable`
 - `PASS config that sets lr_layer_norm for E-prop -> fails, naming the key`
+### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
+NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
+Expected:
+- `PASS recurrent Linear bias → None`
+- `PASS hidden spikes over T with zero input, fresh network → 0`
