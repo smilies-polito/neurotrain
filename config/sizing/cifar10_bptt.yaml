@@ -1,0 +1,22 @@
+# Ticket 18 (D12): sizing pass. BPTT on CIFAR-10 under the fixed protocol (validation split,
+# cosine LR, batch 128 from the dataset YAML, Adam). No HPO, defaults only, one seed.
+# Conv: medium preset, accepted if test accuracy >= 80%. FC / RC: NET6 widths as reference points.
+#
+#   python run_exp_campaign.py --custom config/sizing/cifar10_bptt.yaml --name sizing_cifar10
+bptt_conv_medium_cifar10:
+  trainer: {name: bptt}
+  model: {name: conv_snn, preset: medium}
+  dataset: {name: CIFAR10}
+  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}
+
+bptt_fc_cifar10:
+  trainer: {name: bptt}
+  model: {name: fc_snn, hidden_sizes: [1024, 512]}
+  dataset: {name: CIFAR10}
+  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}
+
+bptt_rc_cifar10:
+  trainer: {name: bptt}
+  model: {name: r_snn, hidden_sizes: [512]}
+  dataset: {name: CIFAR10}
+  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}
