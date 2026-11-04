@@ -32,7 +32,7 @@ Expected:
 - `PASS progress bar over 20 dummy steps: reaches 20/20 and shows a time-left number`
 
 ### test_report_config_precedence.py  (`make test-config-precedence`)
-Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve as in `tests/snapshots/benchmark_specs.json`, saved before the change and unchanged except that FW8b dropped the `deferred` (OSTL) and `online_updates` (OTTT) keys from it: those defaults were removed from the trainer YAMLs because the per-batch default is now set by `update_schedule`, so the resolved specs no longer contain them.
+Checks that a value the user writes in an experiment config wins over the default model YAML, including its trainer section, whether written flat or under `default:` / dataset / trainer sections (FW1). Benchmark mode (no user values) must resolve as in `tests/snapshots/benchmark_specs.json`, saved before the change and unchanged except that FW6 moved the batch size into each dataset block (dataset `batch_size` added, `runtime.batch_size` default removed) and FW8b dropped the `deferred` (OSTL) and `online_updates` (OTTT) keys from it: those defaults were removed from the trainer YAMLs because the per-batch default is now set by `update_schedule`, so the resolved specs no longer contain them.
 Expected:
 - `PASS VGG9 + OTTT, user model.default.scale_after_lif = 3.0: final 3.0 (trainer section says 2.74)`
 - `PASS same value written flat: final 3.0`
@@ -220,6 +220,21 @@ Expected:
 - `PASS each of the five: trains on the integrator head -> runs, parameters move` (finite)
 - `PASS each of the five: train-time prediction vs evaluate(), frozen weights -> identical`
 
+
+### test_report_batch_per_dataset.py  (`make test-batch-per-dataset`)
+FW6 (D19). Each dataset YAML sets the batch size used by every trainer: 128 for MNIST, F-MNIST, CIFAR-10, SVHN, NMNIST and SHD; 64 for DVS-CIFAR10; 32 for DVSGesture. A `runtime.batch_size` or dataset-block `batch_size` written by the user still wins. Gradient accumulation is not written. Seam: benchmark-mode campaign build over every trainer, model and dataset, read through `experiment.batch_size_of`; no training.
+Expected:
+- `PASS mnist: resolved batch size, every trainer -> 128` (same line for fashionmnist, cifar10, svhn, nmnist, shd)
+- `PASS dvscifar10: resolved batch size, every trainer -> 64`
+- `PASS dvsgesture: resolved batch size, every trainer -> 32`
+- `PASS trainer section setting its own batch size -> no longer present`
+
+### test_report_search_spaces.py  (`make test-search-spaces`)
+FW5 (D18). The table trainers' search spaces lose the knobs that do nothing: DECOLLE `delta` is fixed at 0.5 (only the boxcar surrogate reads it); E-prop `gamma` is fixed at 0.3 and `lr_layer_norm` is removed (the trainer no longer takes it, so a config that sets it fails the key check); OTTT `loss_lambda` is a linear 0 to 0.5 grid (step 0.05, so 0 = pure cross-entropy is reachable; float blocks now accept `step`). `tests/snapshots/benchmark_specs.json` was regenerated for exactly these changes. Seam: the campaign build for each `config/benchmarking/<trainer>.yaml` and `optuna_opt.suggest_from_cfg` on a real study with a random sampler. No training.
+Expected:
+- `PASS tunable keys of DECOLLE / E-prop -> no delta, gamma, lr_layer_norm`
+- `PASS OTTT loss_lambda, 1000 samples -> 0 reachable`
+- `PASS config that sets lr_layer_norm for E-prop -> fails, naming the key`
 ### test_report_recurrent_bias.py  (`make test-recurrent-bias`)
 NET3 (D8). The recurrent Linear inside each RLeaky of the RC network has `bias=False`, like the input and output Linears, so no hidden neuron fires with zero input at initialisation. Seam: `NETWORK_REGISTRY["r_snn"]`, tiny RC built fresh, zero input, T = 20, CPU.
 Expected:

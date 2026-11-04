@@ -11,11 +11,12 @@ lr:
   max: 5.0e-1
   log: true
 # CE/MSE interpolation weight. 0 = pure cross-entropy. Tune via Optuna for each dataset.
+# Linear grid (no log) so that 0 is a reachable value.
 loss_lambda:
   value: 0.0
   type: float
-  min: 1.0e-4
+  min: 0.0
   max: 0.5
-  log: true
+  step: 0.05
 grad_clip: 0.0
 sanitize_grads: false

@@ -1,4 +1,5 @@
 name: SHD
+batch_size: 128   # D19: used by every trainer; gradient accumulation only if a cell runs out of memory
 supported_net_types: [fc, rec]   # flat 700-channel sequence, no spatial dims
 T:
   value: 100   # must equal duration / bin_width; change them together
