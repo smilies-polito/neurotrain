@@ -26,6 +26,10 @@ From: ubuntu:24.04
     python3 -m venv /opt/venv
     export PATH=/opt/venv/bin:$PATH
     pip install --no-cache-dir --upgrade pip
+    # numpy/scipy are pinned for every later install: without this, a later package
+    # (numba, matplotlib, torch extras) pulled numpy 2.x and broke the scipy build.
+    printf 'numpy==1.26.0\nscipy==1.11.4\n' > /opt/constraints.txt
+    export PIP_CONSTRAINT=/opt/constraints.txt
     pip install --no-cache-dir "numpy==1.26.0"
     pip install --no-cache-dir "scikit-learn==1.6.1"
     pip install --no-cache-dir "scipy==1.11.4"
