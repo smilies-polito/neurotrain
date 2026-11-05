@@ -14596,7 +14596,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -14712,7 +14712,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -14827,7 +14827,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -14938,7 +14938,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15049,7 +15049,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15162,7 +15162,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15271,7 +15271,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15381,7 +15381,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15490,7 +15490,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15605,7 +15605,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15720,7 +15720,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15831,7 +15831,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -15942,7 +15942,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16055,7 +16055,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16164,7 +16164,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16273,7 +16273,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16377,7 +16377,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16487,7 +16487,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16597,7 +16597,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16703,7 +16703,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16809,7 +16809,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -16917,7 +16917,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001
@@ -17021,7 +17021,7 @@
     },
     "lr": {
      "log": true,
-     "max": 0.05,
+     "max": 0.1,
      "min": 1e-05,
      "type": "float",
      "value": 0.0001

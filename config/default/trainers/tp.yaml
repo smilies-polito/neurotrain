@@ -9,7 +9,7 @@ lr:
   value: 1.0e-4
   type: float
   min: 1.0e-5
-  max: 5.0e-2
+  max: 1.0e-1
   log: true
 # α: target-path membrane decay (Eq 1). Paper: 0.53 (DVSGesture/CIFAR10), 0.18 (DVSCIFAR10).
 alpha:
