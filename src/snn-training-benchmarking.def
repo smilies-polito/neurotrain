@@ -1,5 +1,5 @@
 Bootstrap: docker
-From: ubuntu:22.04
+From: ubuntu:24.04
 
 %post
     # Update base system
@@ -9,6 +9,7 @@ From: ubuntu:22.04
     apt-get install -y \
         python3 \
         python3-pip \
+        python3-venv \
         git \
         vim \
         curl \
@@ -19,30 +20,36 @@ From: ubuntu:22.04
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 
-    # Install Python dependencies
-    pip3 install --no-cache-dir numpy==1.26.0
-    pip3 install --no-cache-dir scikit-learn==1.6.1
-    pip3 install --no-cache-dir scipy==1.11.4
-    pip3 install --no-cache-dir pandas==2.2.3
-    pip3 install --no-cache-dir snntorch==0.9.4
-    pip3 install --no-cache-dir tonic==1.6.0
-    pip3 install --no-cache-dir neurobench==2.1.0
-    pip3 install --no-cache-dir matplotlib
-    pip3 install --no-cache-dir torchvision
-    pip3 install --no-cache-dir torchaudio  # Required for NeuroBench SpeechCommands
-    pip3 install --no-cache-dir torchcodec  # Required for torchaudio audio loading
-    pip3 install --no-cache-dir optuna>=4.8.0
-    pip3 install --no-cache-dir optuna-dashboard>=0.20.0
-    pip3 install --no-cache-dir pytorch_lightning  # Required for NeuroBench WISDM dataset
-    pip3 install --no-cache-dir pyyaml
-    pip3 install --no-cache-dir tqdm
-    pip3 install --no-cache-dir aedat==2.2.0
+    # Install Python dependencies into a virtualenv (Ubuntu 24.04 ships Python 3.12,
+    # which the code needs, and blocks system-wide pip). Every version constraint is
+    # quoted: unquoted ">=" is parsed by the shell as output redirection.
+    python3 -m venv /opt/venv
+    export PATH=/opt/venv/bin:$PATH
+    pip install --no-cache-dir --upgrade pip
+    pip install --no-cache-dir "numpy==1.26.0"
+    pip install --no-cache-dir "scikit-learn==1.6.1"
+    pip install --no-cache-dir "scipy==1.11.4"
+    pip install --no-cache-dir "pandas==2.2.3"
+    pip install --no-cache-dir "snntorch==0.9.4"
+    pip install --no-cache-dir "tonic==1.6.0"
+    pip install --no-cache-dir "neurobench==2.3.0"  # requirements.txt: neurobench>=2.3.0
+    pip install --no-cache-dir matplotlib
+    # torch family in one command so the three builds match
+    pip install --no-cache-dir torch torchvision torchaudio  # torchaudio: NeuroBench SpeechCommands
+    pip install --no-cache-dir torchcodec  # Required for torchaudio audio loading
+    pip install --no-cache-dir "optuna>=4.8.0"
+    pip install --no-cache-dir "optuna-dashboard>=0.20.0"
+    pip install --no-cache-dir pytorch_lightning  # Required for NeuroBench WISDM dataset
+    pip install --no-cache-dir "pyyaml>=6.0"
+    pip install --no-cache-dir tqdm
+    pip install --no-cache-dir "aedat==2.2.0"
+    pip install --no-cache-dir "pytest>=7.4.0"  # make test runs inside the image
 
 
 %environment
     # Environment variables set at runtime
     export LC_ALL=C
-    export PATH=/usr/local/bin:$PATH
+    export PATH=/opt/venv/bin:/usr/local/bin:$PATH
 
 %runscript
     # What runs when you execute the container
