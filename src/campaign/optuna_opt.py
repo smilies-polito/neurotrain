@@ -191,6 +191,12 @@ def _enqueue_defaults_once(study: "optuna.Study", defaults: dict, journal: Path 
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+def _finished_states():
+    from optuna.trial import TrialState
+
+    return (TrialState.COMPLETE, TrialState.PRUNED, TrialState.FAIL)
+
+
 def finished_trials_callback(n_trials: int):
     """Stop the study once ``n_trials`` trials have finished (COMPLETE, PRUNED or FAIL).
 
@@ -198,11 +204,8 @@ def finished_trials_callback(n_trials: int):
     would end the study short.  The price is that concurrent workers may overshoot by a few.
     """
     from optuna.study import MaxTrialsCallback
-    from optuna.trial import TrialState
 
-    return MaxTrialsCallback(
-        n_trials, states=(TrialState.COMPLETE, TrialState.PRUNED, TrialState.FAIL)
-    )
+    return MaxTrialsCallback(n_trials, states=_finished_states())
 
 
 def run_study(
@@ -285,14 +288,23 @@ def run_study(
 
     # n_trials is the study's total: with several workers each one stops when the shared study
     # has that many finished trials (a stale RUNNING trial of a crashed worker does not count).
+    # A study that already holds its budget runs nothing (restarts and late workers add no trial);
+    # one below it runs only the remainder.
+    finished_states = _finished_states()
+    finished = sum(t.state in finished_states for t in study.get_trials(deepcopy=False))
+    remaining = cfg["n_trials"] - finished
     try:
-        study.optimize(
-            objective,
-            n_trials=None if journal else cfg["n_trials"],
-            callbacks=[finished_trials_callback(cfg["n_trials"])] if journal else None,
-            timeout=cfg["timeout"],
-            gc_after_trial=True,  # force gc.collect() between trials to prevent GPU memory accumulation
-        )
+        if remaining > 0:
+            study.optimize(
+                objective,
+                n_trials=None if journal else remaining,
+                callbacks=[finished_trials_callback(cfg["n_trials"])] if journal else None,
+                timeout=cfg["timeout"],
+                gc_after_trial=True,  # force gc.collect() between trials to prevent GPU memory accumulation
+                # A numerical divergence is a FAIL trial that counts toward the budget; any other
+                # exception (e.g. out of memory) is an infrastructure failure and stops the worker.
+                catch=(FloatingPointError,),
+            )
     finally:
         _write_artifacts(study, out_dir)
         if tmp_db and tmp_db.exists():
