@@ -249,7 +249,12 @@ def run_study(
     # Workers sharing a journal must not share a sampler seed (they would repeat each other's
     # proposals), and TPE counts the trials still running (constant_liar).  Single-process runs
     # keep their seed.
-    shared = isinstance(cfg["storage"], str) and cfg["storage"].startswith("journal:")
+    user_storage = cfg["storage"]
+    journal = (
+        Path(user_storage[len("journal:"):]).expanduser()
+        if isinstance(user_storage, str) and user_storage.startswith("journal:") else None
+    )
+    shared = journal is not None
     sampler   = _build_sampler(
         cfg["sampler"], None if shared else cfg.get("seed"), cfg["n_startup_trials"], shared
     )
@@ -259,13 +264,9 @@ def run_study(
     # Use /tmp for the live DB to avoid NFS/Lustre locking issues; copy to
     # out_dir once the study finishes.  A user-supplied storage: value bypasses
     # this and is used directly.
-    user_storage = cfg["storage"]
-    journal = None
     if user_storage:
         tmp_db  = None
         storage = open_storage(user_storage)
-        if isinstance(user_storage, str) and user_storage.startswith("journal:"):
-            journal = Path(user_storage[len("journal:"):]).expanduser()
     else:
         tmp_db  = Path(f"/tmp/optuna_{spec_name}_{uuid.uuid4().hex[:8]}.db")
         storage = f"sqlite:///{tmp_db}"
