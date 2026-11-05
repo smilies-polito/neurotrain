@@ -372,6 +372,7 @@ class EpropTrainer(BaseTrainer):
     #  Core e-prop loop
     # ══════════════════════════════════════════════════════════════════════
 
+    @torch.no_grad()
     def _train_recurrent_online(
         self,
         data: torch.Tensor,

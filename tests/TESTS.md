@@ -384,3 +384,11 @@ Expected:
 
 ### test_report_tr4_tp.py, addition
 `test_tp_rejects_decaying_output_head`: `TPTrainer` raises `ValueError` mentioning `out_beta` when the network head has `out_beta != 1` (the output trace is the exact CE gradient only for a pure running sum).
+
+### test_report_eprop_no_autograd.py  (`make test-eprop-no-autograd`)
+E-prop's manual update runs without autograd when called the way the campaign calls it (default grad mode, no outer `no_grad`); before, the graph of every step was retained (about 8 GB against 250 MB at T=100, 512 units, B=32) and SHD would not fit. Seam: `EpropTrainer.train_sample` on a small RC (40 -> 30 -> 5, integrator head, batch 16) with the default Adam; a spy on `optimizer.step` records the gradients handed to it, compared with the same batch run under an outer `no_grad`. Memory is the bytes autograd saves for backward in one step, via `saved_tensors_hooks`, at T=25 and T=100. The fix is `@torch.no_grad()` on `EpropTrainer._train_recurrent_online`; gradients are unchanged, so `make test-tr2-eprop` still validates the numbers.
+Expected:
+- `PASS gradients handed to the optimizer -> requires_grad false, no grad_fn`
+- `PASS gradients vs the same batch under an outer no_grad -> identical`
+- `PASS tensors kept per training step at T=25 vs T=100 -> no growth with T`
+- `PASS loss after ~50 steps on one batch -> falls`
