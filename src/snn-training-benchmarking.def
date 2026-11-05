@@ -39,7 +39,9 @@ From: ubuntu:24.04
     pip install --no-cache-dir "neurobench==2.3.0"  # requirements.txt: neurobench>=2.3.0
     pip install --no-cache-dir matplotlib
     # torch family in one command so the three builds match
-    pip install --no-cache-dir torch torchvision torchaudio  # torchaudio: NeuroBench SpeechCommands
+    # CUDA 12.8 wheels: Legion's NVIDIA driver supports CUDA 12.8 at most, and the default (CUDA 13.x)
+    # wheels fail there with "driver too old", so torch silently falls back to the CPU.
+    pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 torch torchvision torchaudio  # torchaudio: NeuroBench SpeechCommands
     pip install --no-cache-dir torchcodec  # Required for torchaudio audio loading
     pip install --no-cache-dir "optuna>=4.8.0"
     pip install --no-cache-dir "optuna-dashboard>=0.20.0"
