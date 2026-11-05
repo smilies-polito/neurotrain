@@ -824,6 +824,14 @@ class DECOLLETrainer(BaseTrainer):
     def get_diagnostics(self) -> dict:
         return dict(self._diag) if self._diag else {}
 
+    def checkpoint_state(self) -> dict:
+        """The fixed random readouts G and H (D22)."""
+        return {"G": self.G.state_dict(), "H": self.H.state_dict()}
+
+    def load_checkpoint_state(self, state: dict) -> None:
+        self.G.load_state_dict(state["G"])
+        self.H.load_state_dict(state["H"])
+
     def reset(self) -> None:
         self.network.reset()
         self._reset_traces()

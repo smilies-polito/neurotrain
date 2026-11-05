@@ -429,3 +429,13 @@ Expected:
 - `PASS gradients vs the same batch under an outer no_grad -> identical`
 - `PASS tensors kept per training step at T=25 vs T=100 -> no growth with T`
 - `PASS loss after ~50 steps on one batch -> falls`
+
+### test_report_trainer_state.py  (`make test-trainer-state`)
+Ticket 07 (D22). Whenever a run saves its best-validation weights it also writes `best_trainer_state.pt` beside `best_weights.pt` with that epoch's trainer state: TP's learned S, DECOLLE's fixed G and H (`checkpoint_state()` on the trainer; `trainers.base_trainer.load_trainer_state(trainer, weights_path)` reads it back). The weights file is unchanged, trainers with no such state write nothing, optimizer state is not saved. Seam: `experiment._train_and_evaluate` on a tiny FC (TP, BPTT) and Conv (DECOLLE), two epochs with epoch 1 made the best by a wrapped `evaluate`, which also records the trainer's state at each epoch. A fresh Python process rebuilds a differently initialised trainer, loads weights and state, and runs one fixed batch against an in-process reference built from the recorded epoch-1 copies; spies on TP's target-path spikes, DECOLLE's local readouts and the gradients reaching `optimizer.step`. CPU, a few seconds.
+Expected:
+- `PASS TP S from the file -> equals S at epoch 1, not at the last epoch`
+- `PASS DECOLLE G and H from the file -> equal the trainer's`
+- `PASS reload in a fresh process, same batch -> same TP target trajectory, loss and gradients; same DECOLLE local readouts`
+- `PASS network validation predictions after reload -> unchanged`
+- `PASS BPTT run -> no extra file, weights file as before`
+- `PASS weights file of TP and DECOLLE -> still the network state dict only`

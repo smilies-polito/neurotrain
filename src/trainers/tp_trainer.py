@@ -789,6 +789,13 @@ class TPTrainer(BaseTrainer):
             self.optimizer.zero_grad()
         self._count_update()
 
+    def checkpoint_state(self) -> dict:
+        """The learned target propagator S (D22)."""
+        return {"S": self.S.state_dict()}
+
+    def load_checkpoint_state(self, state: dict) -> None:
+        self.S.load_state_dict(state["S"])
+
     def reset(self):
         """Reset network state (snntorch hidden state) between sequences."""
         self.network.reset()

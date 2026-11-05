@@ -47,6 +47,7 @@ from campaign.training_loop import evaluate, measure_initial_firing_rate, train_
 from datasets import LOADER_REGISTRY
 from networks import NETWORK_REGISTRY
 from trainers import TRAINER_REGISTRY
+from trainers.base_trainer import trainer_state_path
 from campaign.neurobench_eval import run_neurobench
 
 
@@ -80,6 +81,14 @@ def _cleanup_trial() -> None:
     SpikingNeuron.instances.clear()
     gc.collect()
     torch.cuda.empty_cache()
+
+
+def _save_best(network, trainer, weights_path: Path) -> None:
+    """Best-epoch weights, plus the trainer's own state in a file beside them if it has any (D22)."""
+    torch.save(network.state_dict(), weights_path)
+    state = trainer.checkpoint_state()
+    if state is not None:
+        torch.save(state, trainer_state_path(weights_path))
 
 
 def _train_and_evaluate(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=None) -> dict:
@@ -216,7 +225,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         if val_acc > best_val:  # strict: the first of equal epochs wins
             best_val, best_epoch = val_acc, epoch
             if select_best and weights_path is not None:
-                torch.save(network.state_dict(), weights_path)
+                _save_best(network, trainer, weights_path)
 
         epoch_metrics.append({
             "epoch":          epoch,
@@ -248,7 +257,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     if not select_best and epoch_metrics:
         best_val, best_epoch = epoch_metrics[-1]["val_accuracy"], epochs  # last epoch reported
         if weights_path is not None and _pruned_exc is None:
-            torch.save(network.state_dict(), weights_path)
+            _save_best(network, trainer, weights_path)
     elif epoch_metrics and weights_path is not None and weights_path.is_file():
         network.load_state_dict(torch.load(weights_path, map_location=device))  # best-validation weights
 
