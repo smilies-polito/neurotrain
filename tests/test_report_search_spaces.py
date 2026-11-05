@@ -18,6 +18,8 @@ TABLE_TRAINERS = [
     "bptt", "decolle", "eprop", "esd_rtrl", "etlp", "ostl", "osttp", "ottt", "stsf", "tp",
 ]
 N_SAMPLES = 1000
+# The five rules of the detailed table (spec 8_launch-fixes, D1/D2).
+DETAILED_TABLE = ["bptt", "decolle", "eprop", "ottt", "tp"]
 
 
 def _search_space(trainer: str) -> dict:
@@ -93,6 +95,27 @@ def test_ottt_loss_lambda_can_reach_zero():
     assert max(samples) > 0.3
 
 
+def _lr_block(trainer: str) -> dict:
+    from campaign.campaign_builder import from_benchmarking
+
+    return from_benchmarking(CONFIG / "benchmarking" / f"{trainer}.yaml")[0].trainer["lr"]
+
+
+@pytest.mark.parametrize("trainer", DETAILED_TABLE)
+def test_lr_range_is_the_same_for_every_table_trainer(trainer):
+    block = _lr_block(trainer)
+    assert (block["min"], block["max"], block.get("log")) == (1e-5, 1e-1, True)
+
+
+def test_tp_default_lr_is_the_papers():
+    assert _lr_block("tp")["value"] == 1e-4
+
+
+@pytest.mark.parametrize("trainer", DETAILED_TABLE)
+def test_weight_decay_is_not_searched(trainer):
+    assert "weight_decay" not in _search_space(trainer)
+
+
 def test_eprop_lr_layer_norm_is_rejected_naming_the_key(tmp_campaign):
     from campaign.experiment_spec import ConfigError
 
@@ -121,6 +144,10 @@ def test_search_spaces_report(tmp_campaign):
     except ConfigError as e:
         error = " ".join(str(e).split())
 
+    lr = {t: _lr_block(t) for t in DETAILED_TABLE}
+    lr_rows = [f"{t:<9} {b['min']:g} to {b['max']:g}  default {b['value']:g}" for t, b in lr.items()]
+    wd = [t for t in DETAILED_TABLE if "weight_decay" in spaces[t]]
+
     dead_decolle = {"delta"} & set(spaces["decolle"])
     dead_eprop = {"gamma", "lr_layer_norm"} & set(spaces["eprop"])
 
@@ -139,6 +166,9 @@ def test_search_spaces_report(tmp_campaign):
                 f"equal 0  {n_zero}",
                 "E-prop with lr_layer_norm:",
                 error,
+                "learning-rate range of each table trainer:",
+                *lr_rows,
+                f"weight_decay in a table trainer's search space  {wd or 'absent'}",
             ],
         },
         {
@@ -146,6 +176,11 @@ def test_search_spaces_report(tmp_campaign):
                 dead_decolle or dead_eprop
             ),
             f"OTTT loss_lambda, {N_SAMPLES} samples -> 0 reachable": n_zero > 0,
+            "learning-rate range of each table trainer -> the same, 1e-5 to 1e-1": all(
+                (b["min"], b["max"]) == (1e-5, 1e-1) for b in lr.values()
+            ),
+            "TP default learning rate -> 1e-4": lr["tp"]["value"] == 1e-4,
+            "weight_decay in any table trainer's search space -> absent": not wd,
             "config that sets lr_layer_norm for E-prop -> fails, naming the key": "lr_layer_norm"
             in error,
         },

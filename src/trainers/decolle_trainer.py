@@ -733,12 +733,18 @@ class DECOLLETrainer(BaseTrainer):
 
                     kH, kW = weight.shape[2], weight.shape[3]
 
-                    # The neuron sits after the pool: send mod back through it (exact pool backward).
+                    # The neuron sits after the pool: send mod back through it.
+                    # [DIVERGENCE — Pool switches] The switches (which position each window selected) come
+                    # from the current of THIS step, conv(s_pre), the one the forward pool saw, and are
+                    # applied to the filtered trace p_k. Not exact: the true local derivative of the
+                    # trace-driven current would need the history of switches over past steps.
                     mod_for_conv = mod
                     if info.pool is not None:
                         with torch.enable_grad():
                             cur = F.conv2d(
-                                p_k, weight.detach(), stride=stride, padding=padding, dilation=dilation
+                                s_pre, weight.detach(),
+                                None if bias is None else bias.detach(),
+                                stride=stride, padding=padding, dilation=dilation,
                             ).requires_grad_(True)
                             mod_for_conv = torch.autograd.grad(info.pool(cur), cur, grad_outputs=mod)[0]
 
@@ -817,6 +823,14 @@ class DECOLLETrainer(BaseTrainer):
 
     def get_diagnostics(self) -> dict:
         return dict(self._diag) if self._diag else {}
+
+    def checkpoint_state(self) -> dict:
+        """The fixed random readouts G and H (D22)."""
+        return {"G": self.G.state_dict(), "H": self.H.state_dict()}
+
+    def load_checkpoint_state(self, state: dict) -> None:
+        self.G.load_state_dict(state["G"])
+        self.H.load_state_dict(state["H"])
 
     def reset(self) -> None:
         self.network.reset()

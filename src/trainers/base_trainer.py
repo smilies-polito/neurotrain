@@ -1,5 +1,6 @@
 import logging
 from abc import ABC, abstractmethod
+from pathlib import Path
 
 import torch
 import torch.nn as nn
@@ -53,6 +54,14 @@ class BaseTrainer(ABC, nn.Module):
         """Call once per optimizer step of the whole network."""
         self.update_count += n
 
+    def checkpoint_state(self) -> dict | None:
+        """State that belongs to the trained system besides the network's weights (D22), saved
+        beside the best-epoch weights. ``None`` (default): the trainer has none. No optimizer state."""
+        return None
+
+    def load_checkpoint_state(self, state: dict) -> None:
+        """Inverse of ``checkpoint_state``."""
+
     @abstractmethod
     def train_sample(
         self, data: torch.Tensor, target: torch.Tensor
@@ -71,3 +80,20 @@ class BaseTrainer(ABC, nn.Module):
         Must be implemented by subclasses.
         """
         ...
+
+
+TRAINER_STATE_FILE = "best_trainer_state.pt"
+
+
+def trainer_state_path(weights_path) -> "Path":
+    """The trainer-state file that sits beside a ``best_weights.pt`` (D22)."""
+    return Path(weights_path).with_name(TRAINER_STATE_FILE)
+
+
+def load_trainer_state(trainer: "BaseTrainer", weights_path) -> bool:
+    """Load the state saved beside ``weights_path`` into ``trainer``. False if there is none."""
+    path = trainer_state_path(weights_path)
+    if not path.is_file():
+        return False
+    trainer.load_checkpoint_state(torch.load(path, map_location="cpu"))
+    return True

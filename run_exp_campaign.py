@@ -34,7 +34,7 @@ from campaign.campaign_builder import from_benchmarking, from_custom
 from campaign.experiment_spec import ExperimentSpec
 from campaign.results import (
     copy_input_config,
-    load_experiment_metrics,
+    load_experiment_result,
     save_campaign_summary,
 )
 
@@ -238,7 +238,7 @@ def main() -> None:
                 spec.runtime["progress"] = not args.no_progress
                 _run_inline(spec, exp_out)
 
-                metrics = load_experiment_metrics(exp_out)
+                metrics = load_experiment_result(exp_out)
                 if metrics:
                     all_metrics.append(metrics)
                     save_campaign_summary(campaign_dir, all_metrics)
@@ -260,6 +260,9 @@ def main() -> None:
 
         # ── Print final report ──────────────────────────────────────────────────
         _print_summary(all_metrics, failed, campaign_dir)
+
+    if failed:  # the log already names them; Slurm and later stages need the status (D16)
+        sys.exit(1)
 
 
 def _run_inline(spec: ExperimentSpec, out_dir: Path) -> None:

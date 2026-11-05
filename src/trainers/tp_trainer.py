@@ -580,8 +580,8 @@ class TPTrainer(BaseTrainer):
             x_t = data[t]                   # [B, *features]
             x_flat = x_t.flatten(1)         # [B, F] — for input trace only
 
-            if self.optimizer:
-                self.optimizer.zero_grad()
+            # Per-step schedule: _apply_step clears after each step. Batch schedule: .grad must
+            # keep summing over the whole sequence, so nothing is cleared inside the loop.
 
             # --- Alg 1 lines 5-6: input-level trace update ---
             eps_in = self.beta * eps_in.detach() + x_flat
@@ -660,8 +660,11 @@ class TPTrainer(BaseTrainer):
             # mem_out^t = mem_out^{t-1} + W_out · s_{L-1}^t
             # Uses the last hidden block's student spike from network.forward().
             # .flatten(1) is needed for VGG9 where the last conv output is spatial.
+            # No autograd: the output update is the closed-form delta rule below, so the
+            # integrator must not keep a temporal graph.
             h_last = spk_rec[self.n_blocks - 1].flatten(1).detach()
-            mem_out = mem_out + self.output_layer(spk_rec[self.n_blocks - 1].flatten(1))
+            with torch.no_grad():
+                mem_out = mem_out + self.output_layer(h_last)
             out_trace = h_last if out_trace is None else out_trace + h_last
 
             # ==============================================================
@@ -785,6 +788,13 @@ class TPTrainer(BaseTrainer):
             self.optimizer.step()
             self.optimizer.zero_grad()
         self._count_update()
+
+    def checkpoint_state(self) -> dict:
+        """The learned target propagator S (D22)."""
+        return {"S": self.S.state_dict()}
+
+    def load_checkpoint_state(self, state: dict) -> None:
+        self.S.load_state_dict(state["S"])
 
     def reset(self):
         """Reset network state (snntorch hidden state) between sequences."""

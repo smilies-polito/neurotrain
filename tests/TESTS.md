@@ -273,6 +273,9 @@ Expected:
 - `PASS OTTT loss_lambda, 1000 samples -> 0 reachable`
 - `PASS config that sets lr_layer_norm for E-prop -> fails, naming the key`
 
+### test_report_search_spaces.py, ticket 08 amendment
+Protocol amendments (spec 8_launch-fixes, ticket 08, D1/D2): every detailed-table trainer (BPTT, DECOLLE, E-prop, OTTT, TP) has the same learning-rate range, log 1e-5 to 1e-1 (TP's was up to 5e-2; its default stays 1e-4), and no `weight_decay` in any search space (it is fixed at 0 by absence). `tests/snapshots/benchmark_specs.json` changed only for TP's `lr.max` (0.05 -> 0.1, 23 entries).
+
 ### test_report_heatmap_widths.py  (`make test-heatmap-widths`)
 NET6. The heatmap (Experiment E) configs carry the widths decided on 30 Oct (spec D10), the same for every trainer: FC 256 / 800 / 1024-512 / 512 / 1024 / 1024-512 / 512 and RC 256 / 256 / 512 / 256 / 1024 / 512 / 512 (MNIST / F-MNIST / CIFAR10+SVHN / NMNIST / DVSGesture / DVS-CIFAR10 / SHD). Conv and VGG9 unchanged. Changes in `config/default/models`: FC DVSGesture 2048 -> 1024; RC CIFAR10 and SVHN 512-256 -> 512; E-prop's own RC width override (256) removed. Benchmark snapshot `tests/snapshots/benchmark_specs.json` regenerated for these 28 resolved specs (hidden sizes only), because it covers the benchmarking configs. Seam: `from_benchmarking` over every trainer x FC/RC x dataset, hidden sizes read from the resolved spec; no training.
 Expected:
@@ -315,6 +318,16 @@ Expected:
 - `PASS two workers, 4-trial study: 4 distinct trials, none lost or duplicated`
 - `PASS trial 0 = defaults with two workers: enqueued once`
 
+### test_report_sampler_and_pruner.py  (`make test-sampler-and-pruner`)
+Ticket 04 (D8, D9). Workers sharing a journal get no fixed TPE seed and `constant_liar` on, so each draws its own proposals; single-process runs keep their seed. The pruner config accepts `type: percentile` (percentile, n_warmup_steps, n_startup_trials passed through to Optuna; with `direction: maximize`, percentile 75 cuts the bottom quarter). Seams: `campaign.optuna_opt.run_study` with 8 real worker processes on a temp journal (synthetic objective, TPE, CPU); `run_study` twice on default storage with a fixed seed against a plain Optuna TPE study with that seed; `_build_pruner` driven by scripted trials reporting epoch by epoch.
+Expected:
+- `PASS 8 workers, 40-trial study: no two trials share a full parameter set`
+- `PASS trial 0: the defaults, once`
+- `PASS single process, same seed twice: same proposals as before this ticket`
+- `PASS pruner: percentile 75, warm-up 15, 10 start-up trials: builds with those values`
+- `PASS scripted trial in the bottom quarter at epoch 14, then 15: kept, then pruned`
+- `PASS scripted trial above the bottom quarter at epoch 15: kept`
+
 ### test_report_net1_trainers.py  (`make test-net1-trainers`)
 NET1b (D2, D4, D7). BPTT, OTTT and TP take their training-time prediction from `network.logits()` (ties count as wrong, same rule as `evaluate()`), so the accuracy they log equals the evaluated one. BPTT has no spike-count loss path (loss = last-step CE on the head); OTTT keeps its per-step loss; TP no longer checks for an integrator flag. Seam: `experiment._train_and_evaluate` on a synthetic loader with train batches = test batches, 1 epoch, T = 5, lr = 0 (frozen weights) for the prediction and loss checks, lr = 1e-2 for the movement check; read back through `metrics.json`, the trainer's per-batch (loss, pred), and an independent forward of the same net.
 Expected:
@@ -349,6 +362,15 @@ Expected:
 - `PASS injected NaN in a gradient -> raises, not zeroed, no step taken`
 - `PASS network without beta -> no silent default decay`
 
+### test_report_tp_gradient_sum.py  (`make test-tp-gradient-sum`)
+Launch-fixes ticket 01 (TP, D4). Under the production Adam path, TP's per-batch update uses the gradient summed over all timesteps, for hidden, recurrent, S (target propagator) and output weights, and the manual output update keeps no temporal graph. Seam: `TPTrainer.train_sample` in default grad mode on a tiny FC, RC and Conv, T=5, with the trainer's own real Adam; a spy wraps `optimizer.step` and records each group's `.grad`. The expected gradient is the sum of per-timestep contributions read from a per-step-schedule run (spy without the real step, so weights stay put), plus a hand-written derivation (Eq 11-15) for FC and RC. Before the fix the gradient cleared at every timestep, so only the last one reached Adam.
+Expected:
+- `PASS gradient at step vs independent sum of per-timestep contributions, each parameter group → cosine 1.000 and same norm, on FC, RC and Conv`
+- `PASS optimizer steps in one batch, batch schedule → 1`
+- `PASS output-weight gradient handed to Adam → no grad_fn`
+- `PASS per-step schedule → one step per timestep, gradients not summed across steps`
+- `PASS loss after ~50 steps on one batch → falls`
+
 ### test_report_tr4_tp.py  (`make test-tr4-tp`)
 Checks the two TP fixes of TR4 on a tiny RC and a tiny FC with synthetic input: the target path carries the recurrent term on RC, and the output-layer update uses the undecayed trace. Expected gradients come from an independent hand-written derivation in the test (Eq 1, 2, 11-15 with autograd for the RC; the delta rule with a plain running sum for the FC). Each check also verifies that the old variant (no recurrent term, beta-decayed trace) gives a different gradient, so the match is meaningful. The VGG9 head and post-spike `Scale` stay Heatmap-only.
 Expected:
@@ -360,6 +382,15 @@ Ticket 22 (D26). DECOLLE's Conv local readouts read the whole pooled feature map
 Expected:
 - `PASS local readout input size per Conv layer → the full pooled feature map, not channels only`
 - `PASS local gradient through a pooling layer vs autograd → match`
+
+### test_report_decolle_pool_switches.py  (`make test-decolle-pool-switches`)
+Launch fixes ticket 03 (D6). On a pooled Conv block DECOLLE takes its pooling switches from the current of the timestep (the one that went through the pool) and applies them to the filtered trace; before, they came from the trace, so credit could return to a position the forward pool did not select. Still an approximation (an exact local derivative would need the history of switches), stated in the code comments. Seam: `TRAINER_REGISTRY["decolle"]` on `conv_snn`, `train_sample` with its own Adam; a spy reads the modulation map handed to the Conv update and the `.grad` reaching the optimizer. Sample: 1x1 conv (weight 1), one 2x2 pool window, inputs `[2,0]` then `[0,1]`, beta 0.9 (trace after step 2 by hand `[1.8, 1]`, current `[0, 1]`), CPU; then T=1 tiny Conv, medium Conv at T=6, and 50 steps on one batch.
+Expected:
+- `PASS position chosen at timestep 2 → position 1, the one the forward pool selected`
+- `PASS modulation sent back at timestep 2 → reaches position 1 only`
+- `PASS T=1 → same update as the existing autograd comparison`
+- `PASS medium Conv at T=6, one training step → runs, gradients finite`
+- `PASS loss after ~50 steps on one batch → falls`
 
 ### test_report_seed_loop.py  (`make test-seed-loop`)
 FW10 (D21). A final run (non-HPO spec with `runtime.n_seeds = N`) trains seeds 0 .. N-1 of the config, each in its own folder `seed_<s>/` (config.yaml, metrics.json, best weights), then writes `summary.json` with the mean and sample std of every numeric per-run number (test accuracy included: this is where an HPO-selected config gets its test number, since study metrics have none). The summary is not named `metrics.json`, so `results_figure` reads the seed folders as the runs. Seam: `experiment._main`, real `MNISTLoader` on a tiny MNIST in a temp folder, BPTT, FC, 2 epochs, N = 3, CPU; a wrapper on the registry entry records the seed and the validation / test ids.
@@ -384,3 +415,39 @@ Expected:
 
 ### test_report_tr4_tp.py, addition
 `test_tp_rejects_decaying_output_head`: `TPTrainer` raises `ValueError` mentioning `out_beta` when the network head has `out_beta != 1` (the output trace is the exact CE gradient only for a pure running sum).
+
+### test_report_runner_results.py  (`make test-runner-results`)
+Ticket 06 (D16, D21). The campaign runner goes through every cell, then exits non-zero if any failed (the log and the final report name them; no status file). A final-run cell (`runtime.n_seeds`) counts as a pass when its `summary.json` and every seed folder's `metrics.json` exist, and gets one row in the campaign summary (mean of each summarised number, std as `<name>_std`); a missing seed folder makes it a failure. Seam: `run_exp_campaign.py` as a process (real argv, custom-mode YAML) with a stubbed training step that writes the files a real run leaves, CPU.
+Expected:
+- `PASS two cells, both pass -> exit 0`
+- `PASS first cell raises, second passes -> second still runs, exit non-zero, log names the first`
+- `PASS five-seed cell -> counted as a pass, one row in the campaign summary`
+- `PASS five-seed cell with a missing seed folder -> counted as failed, exit non-zero`
+- `PASS HPO cell -> behaves as before`
+
+### test_report_eprop_no_autograd.py  (`make test-eprop-no-autograd`)
+E-prop's manual update runs without autograd when called the way the campaign calls it (default grad mode, no outer `no_grad`); before, the graph of every step was retained (about 8 GB against 250 MB at T=100, 512 units, B=32) and SHD would not fit. Seam: `EpropTrainer.train_sample` on a small RC (40 -> 30 -> 5, integrator head, batch 16) with the default Adam; a spy on `optimizer.step` records the gradients handed to it, compared with the same batch run under an outer `no_grad`. Memory is the bytes autograd saves for backward in one step, via `saved_tensors_hooks`, at T=25 and T=100. The fix is `@torch.no_grad()` on `EpropTrainer._train_recurrent_online`; gradients are unchanged, so `make test-tr2-eprop` still validates the numbers.
+Expected:
+- `PASS gradients handed to the optimizer -> requires_grad false, no grad_fn`
+- `PASS gradients vs the same batch under an outer no_grad -> identical`
+- `PASS tensors kept per training step at T=25 vs T=100 -> no growth with T`
+- `PASS loss after ~50 steps on one batch -> falls`
+
+### test_report_failed_trials.py  (`make test-failed-trials`)
+Ticket 05 (D10, D11). In `run_study`, a numerical divergence (`FloatingPointError`, what OTTT raises) is recorded as a FAIL trial that counts toward the budget and the worker carries on; any other exception (e.g. out of memory) still stops the worker and reaches the caller. A study that already holds its budget runs no trial when reopened; one below it runs only the remainder. Seam: `run_study` on a temp journal with a synthetic objective that counts its calls; the trial table is `optuna/trials.csv`.
+Expected:
+- `PASS objective raises the divergence error on call 3 of 10 -> 10 calls, one FAIL, study finishes`
+- `PASS objective raises a generic RuntimeError -> worker stops, the error reaches the caller`
+- `PASS reopen a study at its budget -> zero objective calls`
+- `PASS reopen a study below its budget -> runs only the remainder`
+- `PASS trial counts by state -> COMPLETE, PRUNED and FAIL listed in the trial table`
+
+### test_report_trainer_state.py  (`make test-trainer-state`)
+Ticket 07 (D22). Whenever a run saves its best-validation weights it also writes `best_trainer_state.pt` beside `best_weights.pt` with that epoch's trainer state: TP's learned S, DECOLLE's fixed G and H (`checkpoint_state()` on the trainer; `trainers.base_trainer.load_trainer_state(trainer, weights_path)` reads it back). The weights file is unchanged, trainers with no such state write nothing, optimizer state is not saved. Seam: `experiment._train_and_evaluate` on a tiny FC (TP, BPTT) and Conv (DECOLLE), two epochs with epoch 1 made the best by a wrapped `evaluate`, which also records the trainer's state at each epoch. A fresh Python process rebuilds a differently initialised trainer, loads weights and state, and runs one fixed batch against an in-process reference built from the recorded epoch-1 copies; spies on TP's target-path spikes, DECOLLE's local readouts and the gradients reaching `optimizer.step`. CPU, a few seconds.
+Expected:
+- `PASS TP S from the file -> equals S at epoch 1, not at the last epoch`
+- `PASS DECOLLE G and H from the file -> equal the trainer's`
+- `PASS reload in a fresh process, same batch -> same TP target trajectory, loss and gradients; same DECOLLE local readouts`
+- `PASS network validation predictions after reload -> unchanged`
+- `PASS BPTT run -> no extra file, weights file as before`
+- `PASS weights file of TP and DECOLLE -> still the network state dict only`

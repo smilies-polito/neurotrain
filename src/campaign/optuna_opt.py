@@ -191,6 +191,12 @@ def _enqueue_defaults_once(study: "optuna.Study", defaults: dict, journal: Path 
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+def _finished_states():
+    from optuna.trial import TrialState
+
+    return (TrialState.COMPLETE, TrialState.PRUNED, TrialState.FAIL)
+
+
 def finished_trials_callback(n_trials: int):
     """Stop the study once ``n_trials`` trials have finished (COMPLETE, PRUNED or FAIL).
 
@@ -198,11 +204,8 @@ def finished_trials_callback(n_trials: int):
     would end the study short.  The price is that concurrent workers may overshoot by a few.
     """
     from optuna.study import MaxTrialsCallback
-    from optuna.trial import TrialState
 
-    return MaxTrialsCallback(
-        n_trials, states=(TrialState.COMPLETE, TrialState.PRUNED, TrialState.FAIL)
-    )
+    return MaxTrialsCallback(n_trials, states=_finished_states())
 
 
 def run_study(
@@ -243,20 +246,27 @@ def run_study(
 
     cfg = {**_DEFAULT_OPTUNA_CFG, **optuna_cfg}
 
-    sampler   = _build_sampler(cfg["sampler"], cfg.get("seed"), cfg["n_startup_trials"])
+    # Workers sharing a journal must not share a sampler seed (they would repeat each other's
+    # proposals), and TPE counts the trials still running (constant_liar).  Single-process runs
+    # keep their seed.
+    user_storage = cfg["storage"]
+    journal = (
+        Path(user_storage[len("journal:"):]).expanduser()
+        if isinstance(user_storage, str) and user_storage.startswith("journal:") else None
+    )
+    shared = journal is not None
+    sampler   = _build_sampler(
+        cfg["sampler"], None if shared else cfg.get("seed"), cfg["n_startup_trials"], shared
+    )
     pruner    = _build_pruner(cfg["pruner"])
     direction = cfg["direction"]
 
     # Use /tmp for the live DB to avoid NFS/Lustre locking issues; copy to
     # out_dir once the study finishes.  A user-supplied storage: value bypasses
     # this and is used directly.
-    user_storage = cfg["storage"]
-    journal = None
     if user_storage:
         tmp_db  = None
         storage = open_storage(user_storage)
-        if isinstance(user_storage, str) and user_storage.startswith("journal:"):
-            journal = Path(user_storage[len("journal:"):]).expanduser()
     else:
         tmp_db  = Path(f"/tmp/optuna_{spec_name}_{uuid.uuid4().hex[:8]}.db")
         storage = f"sqlite:///{tmp_db}"
@@ -279,14 +289,23 @@ def run_study(
 
     # n_trials is the study's total: with several workers each one stops when the shared study
     # has that many finished trials (a stale RUNNING trial of a crashed worker does not count).
+    # A study that already holds its budget runs nothing (restarts and late workers add no trial);
+    # one below it runs only the remainder.
+    finished_states = _finished_states()
+    finished = sum(t.state in finished_states for t in study.get_trials(deepcopy=False))
+    remaining = cfg["n_trials"] - finished
     try:
-        study.optimize(
-            objective,
-            n_trials=None if journal else cfg["n_trials"],
-            callbacks=[finished_trials_callback(cfg["n_trials"])] if journal else None,
-            timeout=cfg["timeout"],
-            gc_after_trial=True,  # force gc.collect() between trials to prevent GPU memory accumulation
-        )
+        if remaining > 0:
+            study.optimize(
+                objective,
+                n_trials=None if journal else remaining,
+                callbacks=[finished_trials_callback(cfg["n_trials"])] if journal else None,
+                timeout=cfg["timeout"],
+                gc_after_trial=True,  # force gc.collect() between trials to prevent GPU memory accumulation
+                # A numerical divergence is a FAIL trial that counts toward the budget; any other
+                # exception (e.g. out of memory) is an infrastructure failure and stops the worker.
+                catch=(FloatingPointError,),
+            )
     finally:
         _write_artifacts(study, out_dir)
         if tmp_db and tmp_db.exists():
@@ -305,13 +324,15 @@ def run_study(
 
 
 def _build_sampler(
-    name: str | None, seed: int | None, n_startup_trials: int = 10
+    name: str | None, seed: int | None, n_startup_trials: int = 10, constant_liar: bool = False
 ) -> "optuna.samplers.BaseSampler":
     import optuna.samplers as s
 
     name = (name or "tpe").lower()
     if name == "tpe":
-        return s.TPESampler(seed=seed, n_startup_trials=n_startup_trials)
+        return s.TPESampler(
+            seed=seed, n_startup_trials=n_startup_trials, constant_liar=constant_liar
+        )
     if name == "random":
         return s.RandomSampler(seed=seed)
     if name in ("cmaes", "cma-es"):
@@ -346,6 +367,8 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
         if ptype == "median":
             cfg.setdefault("n_warmup_steps", MEDIAN_WARMUP_EPOCHS)
             return p.MedianPruner(**cfg)
+        if ptype == "percentile":
+            return p.PercentilePruner(**cfg)
         if ptype in ("hyperband", "hb"):
             return p.HyperbandPruner(**cfg)
         if ptype == "threshold":
@@ -356,7 +379,7 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
             return p.NopPruner()
         raise ValueError(
             f"Unknown Optuna pruner type '{ptype}' in dict config. "
-            "Expected: median | hyperband | threshold | none."
+            "Expected: median | percentile | hyperband | threshold | none."
         )
 
     # ----------------------------------------------------------------- None
