@@ -349,6 +349,15 @@ Expected:
 - `PASS injected NaN in a gradient -> raises, not zeroed, no step taken`
 - `PASS network without beta -> no silent default decay`
 
+### test_report_tp_gradient_sum.py  (`make test-tp-gradient-sum`)
+Launch-fixes ticket 01 (TP, D4). Under the production Adam path, TP's per-batch update uses the gradient summed over all timesteps, for hidden, recurrent, S (target propagator) and output weights, and the manual output update keeps no temporal graph. Seam: `TPTrainer.train_sample` in default grad mode on a tiny FC, RC and Conv, T=5, with the trainer's own real Adam; a spy wraps `optimizer.step` and records each group's `.grad`. The expected gradient is the sum of per-timestep contributions read from a per-step-schedule run (spy without the real step, so weights stay put), plus a hand-written derivation (Eq 11-15) for FC and RC. Before the fix the gradient cleared at every timestep, so only the last one reached Adam.
+Expected:
+- `PASS gradient at step vs independent sum of per-timestep contributions, each parameter group → cosine 1.000 and same norm, on FC, RC and Conv`
+- `PASS optimizer steps in one batch, batch schedule → 1`
+- `PASS output-weight gradient handed to Adam → no grad_fn`
+- `PASS per-step schedule → one step per timestep, gradients not summed across steps`
+- `PASS loss after ~50 steps on one batch → falls`
+
 ### test_report_tr4_tp.py  (`make test-tr4-tp`)
 Checks the two TP fixes of TR4 on a tiny RC and a tiny FC with synthetic input: the target path carries the recurrent term on RC, and the output-layer update uses the undecayed trace. Expected gradients come from an independent hand-written derivation in the test (Eq 1, 2, 11-15 with autograd for the RC; the delta rule with a plain running sum for the FC). Each check also verifies that the old variant (no recurrent term, beta-decayed trace) gives a different gradient, so the match is meaningful. The VGG9 head and post-spike `Scale` stay Heatmap-only.
 Expected:
