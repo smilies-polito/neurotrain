@@ -451,3 +451,16 @@ Expected:
 - `PASS network validation predictions after reload -> unchanged`
 - `PASS BPTT run -> no extra file, weights file as before`
 - `PASS weights file of TP and DECOLLE -> still the network state dict only`
+
+### test_report_table_manifests.py  (`make test-table-manifests`)
+Ticket 09 (D12). The five custom-mode manifests `config/table/{bptt,ottt,tp,decolle,eprop}_hpo.yaml` hold exactly the 24 cells of the detailed table (6/6/6/3/3 by trainer; TP runs the same six cells as BPTT and OTTT, DECOLLE the FC and two Conv cells, E-prop the three RC cells): widths (FC 800; RC 256 / 1024 / 512), medium Conv preset, T and batch from the dataset YAMLs, 40 trials x 30 epochs, TPE with 10 start-up trials, percentile pruner (75, warm-up 15, 10 start-up trials), cosine, best-validation selection, `neurobench: false`, a journal per cell. Seam: `campaign.campaign_builder.from_custom` (the framework's own config code) on the real files and on wrong copies; the expected table is written out in the test.
+Expected:
+- `PASS all five manifests: 24 cells, no duplicates`
+- `PASS cells by trainer 6/6/6/3/3 (bptt, ottt, tp, decolle, eprop)`
+- `PASS each cell's width, preset, T, batch, trials, epochs and pruner as in the table`
+- `PASS extra cell: fails and names it`
+- `PASS wrong budget (20 epochs): fails and names it`
+- `PASS small Conv: fails and names the preset`
+- `PASS missing cell: fails and names it`
+- `PASS wrong pruner percentile: fails`
+- `PASS wrong width: fails`

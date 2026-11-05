@@ -1,0 +1,90 @@
+# Detailed table, OTTT HPO: 6 cells (ticket 09, D12). One study per cell, run by the wrapper:
+#   make dry-run CONFIG=config/table/ottt_hpo.yaml NAME=table_ottt
+# Protocol: 40 trials (10 TPE start-up, trial 0 = defaults), percentile pruner (75th, warm-up 15 epochs,
+# 10 start-up trials), 30 epochs, Adam, cosine LR, best-validation epoch, neurobench off.
+# T and batch size come from config/default/datasets; the Conv is the medium preset (64C3-128C3-MP-256C3-MP-256C3-MP-FC).
+# Widths: F-MNIST FC 800, RC 256; DVSGesture RC 1024; SHD RC 512. Journal paths are relative to the run directory.
+
+ottt_fc_fmnist:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    direction: maximize
+    sampler: tpe
+    pruner: {type: percentile, percentile: 75, n_warmup_steps: 15, n_startup_trials: 10}
+    storage: journal:logs/table/ottt_fc_fmnist.journal
+  trainer: {name: ottt}
+  model: {name: fc_snn, hidden_sizes: [800]}
+  dataset: {name: FashionMNIST}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+
+ottt_rc_fmnist:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    direction: maximize
+    sampler: tpe
+    pruner: {type: percentile, percentile: 75, n_warmup_steps: 15, n_startup_trials: 10}
+    storage: journal:logs/table/ottt_rc_fmnist.journal
+  trainer: {name: ottt}
+  model: {name: r_snn, hidden_sizes: [256]}
+  dataset: {name: FashionMNIST}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+
+ottt_conv_cifar10:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    direction: maximize
+    sampler: tpe
+    pruner: {type: percentile, percentile: 75, n_warmup_steps: 15, n_startup_trials: 10}
+    storage: journal:logs/table/ottt_conv_cifar10.journal
+  trainer: {name: ottt}
+  model: {name: conv_snn, preset: medium}
+  dataset: {name: CIFAR10}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+
+ottt_conv_dvsgesture:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    direction: maximize
+    sampler: tpe
+    pruner: {type: percentile, percentile: 75, n_warmup_steps: 15, n_startup_trials: 10}
+    storage: journal:logs/table/ottt_conv_dvsgesture.journal
+  trainer: {name: ottt}
+  model: {name: conv_snn, preset: medium}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+
+ottt_rc_dvsgesture:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    direction: maximize
+    sampler: tpe
+    pruner: {type: percentile, percentile: 75, n_warmup_steps: 15, n_startup_trials: 10}
+    storage: journal:logs/table/ottt_rc_dvsgesture.journal
+  trainer: {name: ottt}
+  model: {name: r_snn, hidden_sizes: [1024]}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+
+ottt_rc_shd:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    direction: maximize
+    sampler: tpe
+    pruner: {type: percentile, percentile: 75, n_warmup_steps: 15, n_startup_trials: 10}
+    storage: journal:logs/table/ottt_rc_shd.journal
+  trainer: {name: ottt}
+  model: {name: r_snn, hidden_sizes: [512]}
+  dataset: {name: SHD}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
