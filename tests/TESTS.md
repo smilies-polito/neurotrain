@@ -384,3 +384,12 @@ Expected:
 
 ### test_report_tr4_tp.py, addition
 `test_tp_rejects_decaying_output_head`: `TPTrainer` raises `ValueError` mentioning `out_beta` when the network head has `out_beta != 1` (the output trace is the exact CE gradient only for a pure running sum).
+
+### test_report_runner_results.py  (`make test-runner-results`)
+Ticket 06 (D16, D21). The campaign runner goes through every cell, then exits non-zero if any failed (the log and the final report name them; no status file). A final-run cell (`runtime.n_seeds`) counts as a pass when its `summary.json` and every seed folder's `metrics.json` exist, and gets one row in the campaign summary (mean of each summarised number, std as `<name>_std`); a missing seed folder makes it a failure. Seam: `run_exp_campaign.py` as a process (real argv, custom-mode YAML) with a stubbed training step that writes the files a real run leaves, CPU.
+Expected:
+- `PASS two cells, both pass -> exit 0`
+- `PASS first cell raises, second passes -> second still runs, exit non-zero, log names the first`
+- `PASS five-seed cell -> counted as a pass, one row in the campaign summary`
+- `PASS five-seed cell with a missing seed folder -> counted as failed, exit non-zero`
+- `PASS HPO cell -> behaves as before`

@@ -93,6 +93,33 @@ def load_experiment_metrics(exp_dir: Path) -> dict:
     return metrics
 
 
+def load_experiment_result(exp_dir: Path) -> dict:
+    """Result row of one campaign cell, or {} when the cell has no complete result (D21).
+
+    A single run or an HPO cell leaves ``metrics.json``. A final run (``runtime.n_seeds``) leaves
+    ``summary.json`` and one ``seed_<s>/metrics.json`` per seed: it counts only when every seed in the
+    summary has its metrics. The row carries the mean of each summarised number under its own name and
+    the std under ``<name>_std``.
+    """
+    metrics = load_experiment_metrics(exp_dir)
+    if metrics:
+        return metrics
+    path = exp_dir / "summary.json"
+    if not path.exists():
+        return {}
+    try:
+        summary = json.loads(path.read_text())
+        folders = summary["folders"]
+        if len(folders) != summary["n_seeds"] or not all((exp_dir / f / "metrics.json").exists() for f in folders):
+            return {}
+        row = {k: summary[k] for k in ("name", "trainer", "model", "dataset", "n_seeds")}
+        for k, v in summary["metrics"].items():
+            row[k], row[f"{k}_std"] = v["mean"], v["std"]
+    except (KeyError, TypeError, ValueError):
+        return {}
+    return row
+
+
 def save_campaign_summary(
     campaign_dir: Path,
     all_metrics: list[dict],
