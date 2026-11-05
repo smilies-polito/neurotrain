@@ -58,6 +58,11 @@ class _SHDFixed(SHD):
         with h5py.File(os.path.join(self.location_on_system, self.data_filename), "r") as f:
             return f["labels"][:].astype(int).tolist()
 
+    @targets.setter
+    def targets(self, _value) -> None:
+        # tonic >= 1.6 assigns ``self.targets = []`` in Dataset.__init__; the labels always come from the file.
+        pass
+
 
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
 

@@ -464,3 +464,9 @@ Expected:
 - `PASS missing cell: fails and names it`
 - `PASS wrong pruner percentile: fails`
 - `PASS wrong width: fails`
+
+### test_report_shd_targets.py  (`make test-shd-targets`)
+Found when the image first loaded SHD on Legion (tonic 1.6.0). tonic's `Dataset.__init__` assigns `self.targets = []`, and the loader's read-only `targets` property made `_SHDFixed(...)` raise `AttributeError`; no other test builds the real tonic class. The property now has a setter that ignores the assignment (labels always come from the HDF5 file). Seam: `_SHDFixed` on a tiny HDF5 file standing in for SHD, no download, CPU.
+Expected:
+- `PASS _SHDFixed(save_to, train=True) on tonic's real base class -> builds, no AttributeError`
+- `PASS targets -> the labels of the file`
