@@ -370,6 +370,15 @@ Expected:
 - `PASS local readout input size per Conv layer → the full pooled feature map, not channels only`
 - `PASS local gradient through a pooling layer vs autograd → match`
 
+### test_report_decolle_pool_switches.py  (`make test-decolle-pool-switches`)
+Launch fixes ticket 03 (D6). On a pooled Conv block DECOLLE takes its pooling switches from the current of the timestep (the one that went through the pool) and applies them to the filtered trace; before, they came from the trace, so credit could return to a position the forward pool did not select. Still an approximation (an exact local derivative would need the history of switches), stated in the code comments. Seam: `TRAINER_REGISTRY["decolle"]` on `conv_snn`, `train_sample` with its own Adam; a spy reads the modulation map handed to the Conv update and the `.grad` reaching the optimizer. Sample: 1x1 conv (weight 1), one 2x2 pool window, inputs `[2,0]` then `[0,1]`, beta 0.9 (trace after step 2 by hand `[1.8, 1]`, current `[0, 1]`), CPU; then T=1 tiny Conv, medium Conv at T=6, and 50 steps on one batch.
+Expected:
+- `PASS position chosen at timestep 2 → position 1, the one the forward pool selected`
+- `PASS modulation sent back at timestep 2 → reaches position 1 only`
+- `PASS T=1 → same update as the existing autograd comparison`
+- `PASS medium Conv at T=6, one training step → runs, gradients finite`
+- `PASS loss after ~50 steps on one batch → falls`
+
 ### test_report_seed_loop.py  (`make test-seed-loop`)
 FW10 (D21). A final run (non-HPO spec with `runtime.n_seeds = N`) trains seeds 0 .. N-1 of the config, each in its own folder `seed_<s>/` (config.yaml, metrics.json, best weights), then writes `summary.json` with the mean and sample std of every numeric per-run number (test accuracy included: this is where an HPO-selected config gets its test number, since study metrics have none). The summary is not named `metrics.json`, so `results_figure` reads the seed folders as the runs. Seam: `experiment._main`, real `MNISTLoader` on a tiny MNIST in a temp folder, BPTT, FC, 2 epochs, N = 3, CPU; a wrapper on the registry entry records the seed and the validation / test ids.
 Expected:
