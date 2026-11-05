@@ -429,3 +429,12 @@ Expected:
 - `PASS gradients vs the same batch under an outer no_grad -> identical`
 - `PASS tensors kept per training step at T=25 vs T=100 -> no growth with T`
 - `PASS loss after ~50 steps on one batch -> falls`
+
+### test_report_failed_trials.py  (`make test-failed-trials`)
+Ticket 05 (D10, D11). In `run_study`, a numerical divergence (`FloatingPointError`, what OTTT raises) is recorded as a FAIL trial that counts toward the budget and the worker carries on; any other exception (e.g. out of memory) still stops the worker and reaches the caller. A study that already holds its budget runs no trial when reopened; one below it runs only the remainder. Seam: `run_study` on a temp journal with a synthetic objective that counts its calls; the trial table is `optuna/trials.csv`.
+Expected:
+- `PASS objective raises the divergence error on call 3 of 10 -> 10 calls, one FAIL, study finishes`
+- `PASS objective raises a generic RuntimeError -> worker stops, the error reaches the caller`
+- `PASS reopen a study at its budget -> zero objective calls`
+- `PASS reopen a study below its budget -> runs only the remainder`
+- `PASS trial counts by state -> COMPLETE, PRUNED and FAIL listed in the trial table`
