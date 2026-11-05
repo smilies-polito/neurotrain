@@ -315,6 +315,16 @@ Expected:
 - `PASS two workers, 4-trial study: 4 distinct trials, none lost or duplicated`
 - `PASS trial 0 = defaults with two workers: enqueued once`
 
+### test_report_sampler_and_pruner.py  (`make test-sampler-and-pruner`)
+Ticket 04 (D8, D9). Workers sharing a journal get no fixed TPE seed and `constant_liar` on, so each draws its own proposals; single-process runs keep their seed. The pruner config accepts `type: percentile` (percentile, n_warmup_steps, n_startup_trials passed through to Optuna; with `direction: maximize`, percentile 75 cuts the bottom quarter). Seams: `campaign.optuna_opt.run_study` with 8 real worker processes on a temp journal (synthetic objective, TPE, CPU); `run_study` twice on default storage with a fixed seed against a plain Optuna TPE study with that seed; `_build_pruner` driven by scripted trials reporting epoch by epoch.
+Expected:
+- `PASS 8 workers, 40-trial study: no two trials share a full parameter set`
+- `PASS trial 0: the defaults, once`
+- `PASS single process, same seed twice: same proposals as before this ticket`
+- `PASS pruner: percentile 75, warm-up 15, 10 start-up trials: builds with those values`
+- `PASS scripted trial in the bottom quarter at epoch 14, then 15: kept, then pruned`
+- `PASS scripted trial above the bottom quarter at epoch 15: kept`
+
 ### test_report_net1_trainers.py  (`make test-net1-trainers`)
 NET1b (D2, D4, D7). BPTT, OTTT and TP take their training-time prediction from `network.logits()` (ties count as wrong, same rule as `evaluate()`), so the accuracy they log equals the evaluated one. BPTT has no spike-count loss path (loss = last-step CE on the head); OTTT keeps its per-step loss; TP no longer checks for an integrator flag. Seam: `experiment._train_and_evaluate` on a synthetic loader with train batches = test batches, 1 epoch, T = 5, lr = 0 (frozen weights) for the prediction and loss checks, lr = 1e-2 for the movement check; read back through `metrics.json`, the trainer's per-batch (loss, pred), and an independent forward of the same net.
 Expected:
