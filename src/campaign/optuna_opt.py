@@ -243,7 +243,13 @@ def run_study(
 
     cfg = {**_DEFAULT_OPTUNA_CFG, **optuna_cfg}
 
-    sampler   = _build_sampler(cfg["sampler"], cfg.get("seed"), cfg["n_startup_trials"])
+    # Workers sharing a journal must not share a sampler seed (they would repeat each other's
+    # proposals), and TPE counts the trials still running (constant_liar).  Single-process runs
+    # keep their seed.
+    shared = isinstance(cfg["storage"], str) and cfg["storage"].startswith("journal:")
+    sampler   = _build_sampler(
+        cfg["sampler"], None if shared else cfg.get("seed"), cfg["n_startup_trials"], shared
+    )
     pruner    = _build_pruner(cfg["pruner"])
     direction = cfg["direction"]
 
@@ -305,13 +311,15 @@ def run_study(
 
 
 def _build_sampler(
-    name: str | None, seed: int | None, n_startup_trials: int = 10
+    name: str | None, seed: int | None, n_startup_trials: int = 10, constant_liar: bool = False
 ) -> "optuna.samplers.BaseSampler":
     import optuna.samplers as s
 
     name = (name or "tpe").lower()
     if name == "tpe":
-        return s.TPESampler(seed=seed, n_startup_trials=n_startup_trials)
+        return s.TPESampler(
+            seed=seed, n_startup_trials=n_startup_trials, constant_liar=constant_liar
+        )
     if name == "random":
         return s.RandomSampler(seed=seed)
     if name in ("cmaes", "cma-es"):
@@ -346,6 +354,8 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
         if ptype == "median":
             cfg.setdefault("n_warmup_steps", MEDIAN_WARMUP_EPOCHS)
             return p.MedianPruner(**cfg)
+        if ptype == "percentile":
+            return p.PercentilePruner(**cfg)
         if ptype in ("hyperband", "hb"):
             return p.HyperbandPruner(**cfg)
         if ptype == "threshold":
@@ -356,7 +366,7 @@ def _build_pruner(cfg: "str | dict | None") -> "optuna.pruners.BasePruner":
             return p.NopPruner()
         raise ValueError(
             f"Unknown Optuna pruner type '{ptype}' in dict config. "
-            "Expected: median | hyperband | threshold | none."
+            "Expected: median | percentile | hyperband | threshold | none."
         )
 
     # ----------------------------------------------------------------- None
