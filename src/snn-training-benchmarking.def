@@ -48,6 +48,7 @@ From: ubuntu:24.04
     pip install --no-cache-dir tqdm
     pip install --no-cache-dir "aedat==2.2.0"
     pip install --no-cache-dir "pytest>=7.4.0"  # make test runs inside the image
+    pip install --no-cache-dir rich  # tests/conftest.py imports it (not listed in requirements.txt)
 
 
 %environment
