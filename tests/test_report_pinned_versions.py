@@ -34,11 +34,14 @@ def _pins():
         "dependencies"
     ]
     container = [
-        line.split("pip3 install", 1)[1].replace("--no-cache-dir", "").strip()
+        re.split(r"pip3? install", line, maxsplit=1)[1]
+        .replace("--no-cache-dir", "")
+        .replace('"', "")
+        .strip()
         for line in (ROOT / "src" / "snn-training-benchmarking.def")
         .read_text()
         .splitlines()
-        if "pip3 install" in line
+        if re.search(r"pip3? install", line)
     ]
     return {
         "requirements.txt": {p: _pin(requirements, p) for p in PACKAGES},
