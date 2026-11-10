@@ -17,8 +17,10 @@ Design note — student path via network.forward():
     • Target path  (purple): one-hot c* projected via S → propagated through W_l → s̃_l^t
   The STUDENT path is computed by calling network(data[t]) at each timestep — the
   network's own snntorch dynamics (beta, reset mechanism, surrogate) are adopted.
-  The TARGET path is emulated by the trainer using the network's weight matrices
-  directly, with the trainer's own alpha/vth/ArcTan-surrogate dynamics.
+  The TARGET path runs the network's weight matrices through copies of the network's own
+  spiking neurons (one copy per hidden block, separate state), so both paths share one set
+  of dynamics: decay, threshold, reset rule and surrogate (paper Eq 1-2; the reference
+  builds both paths with one factory, traces_propagation models/tp_mlp.py _create_lif_layer).
 
   TBPTT is naturally prevented: torch.autograd.grad(..., retain_graph=False) frees
   the computation graph after each timestep's gradient computation.  snntorch's
@@ -26,11 +28,11 @@ Design note — student path via network.forward():
   but its grad_fn is gone — so the next timestep's gradient only flows through the
   current-step computation, not through time.
 
-Design note — target path dynamics:
-  The target path uses the trainer's own ArcTan surrogate (_spike) applied to:
-    ṽ_l^t = α·ṽ_l^{t-1} + W_l·s̃_{l-1}^t - V_th·s̃_l^{t-1}   (Eq 1)
-  This gives the trainer independent control over the target path regardless of
-  the network's snntorch configuration.
+Design note — target path recurrence (RC):
+  Block 0 of the target path is the target propagator: S on the input side and its own
+  recurrent matrix R̃_0 (reference: target_propagator.rc), trained with S only when
+  train_target_propagator is set. Deeper blocks share W_l and R_l with the student, as the
+  reference runs them on the concatenated student/target batch.
 
 Design note — output layer (paper Sec 3.1):
   During training the TP algorithm uses a pure Leaky Integrator at the output:
@@ -63,6 +65,7 @@ Design note — batch size constraint (paper Sec 3.2):
   this implementation.
 """
 
+import copy
 from typing import List, Optional, Tuple
 
 import snntorch as snn
@@ -95,14 +98,10 @@ class TPTrainer(BaseTrainer):
                                   [B,B] similarity matrix; with B=1 log_softmax
                                   collapses to 0 and all gradients vanish
                                   (paper Sec 3.2, fundamental algorithmic requirement).
-        alpha:                    TARGET-PATH membrane decay (α in paper Eq 1).
-                                  The student path uses the network's own snntorch beta.
         beta:                     Eligibility trace decay (β in paper Eq 11-12).
-        vth:                      TARGET-PATH spike threshold (V_th in paper Eq 2).
-                                  The student path uses the network's own threshold.
-        surrogate_scale:          ArcTan surrogate gradient scale for the TARGET path.
-                                  The student path uses the network's own surrogate.
-        train_target_propagator:  Whether to train the projection matrix S.
+                                  The membrane decay α, threshold V_th and surrogate of
+                                  both paths are the network's own.
+        train_target_propagator:  Whether to train the target propagator (S, and R̃_0 on RC).
         use_optimizer:            If True, create an internal SGD optimizer.
         optimizer:                External optimizer (overrides use_optimizer).
         input_shape:              Required for CNN networks (e.g. (2, 128, 128)).
@@ -121,10 +120,7 @@ class TPTrainer(BaseTrainer):
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
         update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
-        alpha: float = 0.98,
         beta: float = 0.98,
-        vth: float = 1.0,
-        surrogate_scale: float = 1.0,
         train_target_propagator: bool = True,
         use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
@@ -153,10 +149,7 @@ class TPTrainer(BaseTrainer):
         self.network = network
         self.lr = lr
         self.batch_size = batch_size
-        self.alpha = alpha           # α: target-path membrane decay (Eq 1)
         self.beta = beta             # β: trace decay (Eq 11, 12)
-        self.vth = vth               # V_th: target-path spike threshold (Eq 2)
-        self.surrogate_scale = surrogate_scale
         self.train_target_propagator = train_target_propagator
         self._input_shape = tuple(input_shape) if input_shape is not None else None
 
@@ -169,14 +162,21 @@ class TPTrainer(BaseTrainer):
         # S projects the one-hot target c* ∈ R^C to the first hidden layer's space
         self.S = self._init_S()
 
-        # Optimizer: includes all network params + S.
+        # Target path neurons: copies of the student's (same dynamics, separate state).
+        self.target_neurons = self._build_target_neurons()
+        # The target propagator's parameters: S, plus R̃_0 on RC.
+        self.target_propagator_params = [self.S.weight]
+        if self.recurrent_weights:
+            self.target_propagator_params.append(self.target_neurons[0].recurrent.weight)
+
+        # Optimizer: includes all network params + the target propagator.
         # network.parameters() already covers recurrent weights for RSNN.
         if optimizer is not None:
             self.optimizer = optimizer
         elif use_optimizer:
             params = list(self.network.parameters())
             if self.train_target_propagator:
-                params.append(self.S.weight)
+                params += self.target_propagator_params
             self.optimizer = torch.optim.Adam(params, lr=lr)
         else:
             self.optimizer = None
@@ -435,12 +435,37 @@ class TPTrainer(BaseTrainer):
                 dummy = torch.zeros(1, *input_shape, device=dev)
                 out = layer(dummy)                            # (1, C, H, W)
                 if pool_fn is not None:
-                    out = pool_fn((out >= self.vth).float())  # apply pool shape
+                    out = pool_fn(out)                        # pooled shape only
             s_out_size = out[0].numel()
 
-        S = nn.Linear(self.n_classes, s_out_size, bias=False)
-        nn.init.kaiming_normal_(S.weight)
-        return S
+        # Default nn.Linear init, as the reference's target propagator (norm "none").
+        return nn.Linear(self.n_classes, s_out_size, bias=False)
+
+    def _student_neurons(self) -> List[nn.Module]:
+        """The spiking neuron of each hidden block, in block order."""
+        if hasattr(self.network, 'synapses'):          # FCSNN
+            return list(self.network.neurons[:self.n_blocks])
+        if hasattr(self.network, 'input_layers'):      # RSNN
+            return list(self.network.recurrent_layers)
+        return [getattr(self.network, f'lif{i}') for i in range(1, self.n_blocks + 1)]
+
+    def _build_target_neurons(self) -> nn.ModuleList:
+        """
+        One copy of each student neuron for the target path: same decay, threshold, reset and
+        surrogate, separate state. On RC, block 0 gets its own recurrent matrix R̃_0 (default
+        init, the reference's target_propagator.rc); deeper blocks share the student's R_l.
+        """
+        copies = nn.ModuleList()
+        for l, neuron in enumerate(self._student_neurons()):
+            twin = copy.deepcopy(neuron)
+            if self.recurrent_weights:
+                if l == 0:
+                    n = neuron.recurrent.in_features
+                    twin.recurrent = nn.Linear(n, n, bias=False)
+                else:
+                    twin.recurrent = neuron.recurrent
+            copies.append(twin)
+        return copies
 
     # -------------------------------------------------------------------------
     # TBPTT prevention — detach network hidden states between timesteps
@@ -484,35 +509,12 @@ class TPTrainer(BaseTrainer):
             elif hasattr(self.network, 'lif_out') and self.network.lif_out.mem is not None:
                 self.network.lif_out.mem = self.network.lif_out.mem.detach()
 
-    # -------------------------------------------------------------------------
-    # Spike function with ArcTan surrogate gradient — used for the TARGET path
-    # -------------------------------------------------------------------------
-
-    class _SpikeFunction(torch.autograd.Function):
-        """
-        Forward: hard threshold Θ(v - V_th).
-        Backward: ArcTan surrogate  scale / (1 + (π·(v - V_th))²).
-
-        Used for the TARGET path only.  The student path uses the network's
-        own surrogate gradient (applied inside network.forward()).
-        (Eq 2, surrogate type "1" from reference)
-        """
-        @staticmethod
-        def forward(ctx, v, vth, scale):
-            ctx.save_for_backward(v)
-            ctx.vth = vth
-            ctx.scale = scale
-            return (v >= vth).float()
-
-        @staticmethod
-        def backward(ctx, grad_output):
-            v, = ctx.saved_tensors
-            surrogate = ctx.scale / (1.0 + (torch.pi * (v - ctx.vth)).pow(2))
-            return grad_output * surrogate, None, None
-
-    def _spike(self, v: torch.Tensor) -> torch.Tensor:
-        """Θ(v - V_th) with ArcTan surrogate gradient (target path, Eq 2)."""
-        return self._SpikeFunction.apply(v, self.vth, self.surrogate_scale)
+    def _detach_target_hidden(self):
+        """Same as _detach_network_hidden, for the target path's neuron copies."""
+        for neuron in self.target_neurons:
+            neuron.mem = neuron.mem.detach()
+            if hasattr(neuron, 'spk'):                 # RLeaky keeps its last spike
+                neuron.spk = neuron.spk.detach()
 
     # -------------------------------------------------------------------------
     # Training
@@ -534,8 +536,7 @@ class TPTrainer(BaseTrainer):
           - _detach_network_hidden() is called before each forward to prevent TBPTT.
           - For VGG9: spk_rec[l] from network.forward() already includes pooling.
 
-        Target path: emulated by the trainer.
-          - Uses alpha/vth/ArcTan-surrogate (trainer-controlled, Eq 1).
+        Target path: the network's weights through copies of its neurons (self.target_neurons).
           - Starts from c* projected via S at layer 0 (Alg 1 line 13-14).
         """
         T = data.size(0)
@@ -549,11 +550,9 @@ class TPTrainer(BaseTrainer):
         # Reset network and initialize trainer state
         # ------------------------------------------------------------------
         self.network.reset()
+        for neuron in self.target_neurons:
+            neuron.reset_mem()
 
-        # Target path state (trainer-managed)
-        v_t = [None] * self.n_blocks       # target membranes     ṽ_l^t  (pre-pool)
-        s_t_raw = [None] * self.n_blocks   # target spikes pre-pool s̃_l^t (for reset term)
-        s_t = [None] * self.n_blocks       # target spikes post-pool (input to next layer)
         eps_t = [None] * self.n_blocks     # target traces         ε̃_l^t  (Eq 12)
 
         # Student eligibility traces — built from network.forward() spikes
@@ -592,6 +591,7 @@ class TPTrainer(BaseTrainer):
             # Detach hidden states first to prevent TBPTT through freed graphs.
             # ----------------------------------------------------------
             self._detach_network_hidden()
+            self._detach_target_hidden()
             spk_rec, mem_rec = self.network(x_t)
             # spk_rec[l] for l in range(n_blocks) = hidden student spikes at layer l.
             # Pooling is already applied inside network.forward() for all CNN architectures.
@@ -607,7 +607,7 @@ class TPTrainer(BaseTrainer):
                 eps_prev_s = eps_s[l] if eps_s[l] is not None else torch.zeros_like(spk_s)
                 eps_s[l] = self.beta * eps_prev_s.detach() + spk_s
 
-                # --- Target path (Eq 1, Eq 2, Eq 12) ---
+                # --- Target path (Eq 1, Eq 2, Eq 12): input current of block l ---
                 if l == 0:
                     # Alg 1 line 14: W_l = S, s̃_0^t = c*
                     linear_t = self.S(cur_t)   # [B, s_out_size]
@@ -627,28 +627,14 @@ class TPTrainer(BaseTrainer):
                     else:
                         linear_t = layer(cur_t)           # pool after spike or no pool
 
-                v_prev_t = v_t[l] if v_t[l] is not None else torch.zeros_like(linear_t)
-                s_prev_raw = s_t_raw[l] if s_t_raw[l] is not None else torch.zeros_like(linear_t)
-
-                # RC: the target path carries the layer's recurrent term, like the student's
-                # RLeaky: + W_rec s~_l^{t-1} (previous target spike, detached: no TBPTT).
-                if self.recurrent_weights and l < len(self.recurrent_weights):
-                    linear_t = linear_t + self.recurrent_weights[l](s_prev_raw.detach())
-
-                v_t[l] = (
-                    self.alpha * v_prev_t.detach()
-                    + linear_t
-                    - self.vth * s_prev_raw.detach()
-                )
-
-                spk_t_raw = self._spike(v_t[l])
-                s_t_raw[l] = spk_t_raw
+                # The student's neuron dynamics (decay, threshold, reset, surrogate; on RC the
+                # recurrent term R s~_l^{t-1}, previous spike detached: no TBPTT).
+                spk_t_raw, _ = self.target_neurons[l](linear_t)
                 # Pool after spike only for VGG9-style (l>0); l=0 is handled by the reshape above.
                 if pool_fn is not None and not self.pool_before_spike and l > 0:
                     spk_t = pool_fn(spk_t_raw)            # post-spike pool (VGG9-style)
                 else:
                     spk_t = spk_t_raw
-                s_t[l] = spk_t
 
                 # Eq 12: ε̃_l^t = β·ε̃_l^{t-1} + s̃_l^t (use post-pool for trace)
                 eps_prev_t = eps_t[l] if eps_t[l] is not None else torch.zeros_like(spk_t)
@@ -717,40 +703,25 @@ class TPTrainer(BaseTrainer):
 
                 # Eq 18: ∂E_l/∂W_l via autograd.
                 # Student gradient: loss_l → eps_s[l] → spk_rec[l] → network.forward() → layer.weight
-                # Target gradient (l>0): loss_l → eps_t[l] → spk_t → v_t[l] → layer(cur_t) → layer.weight
-                # Target gradient (l=0): loss_l → eps_t[0] → spk_t → v_t[0] → S(c*) → S.weight
+                # Target gradient (l>0): loss_l → eps_t[l] → spk_t → target neuron → layer(cur_t) → layer.weight
+                # Target gradient (l=0): loss_l → eps_t[0] → spk_t → S(c*) → S.weight (+ R̃_0 on RC)
                 # Recurrent gradient (RSNN): loss_l → eps_s[l] → spk_rec[l] → rlif(cur) → rlif.recurrent.weight
+                #   (for l>0 also through the target path, which shares R_l);
                 #   rlif.spk (prev spike) is detached → gradient uses current-step value only (no TBPTT)
                 grad_params = [layer.weight]
-                if l == 0 and self.train_target_propagator:
-                    grad_params.append(self.S.weight)
                 if self.recurrent_weights and l < len(self.recurrent_weights):
                     grad_params.append(self.recurrent_weights[l].weight)
+                if l == 0 and self.train_target_propagator:
+                    grad_params += self.target_propagator_params
 
                 grads = torch.autograd.grad(
                     loss_l, grad_params, retain_graph=False
                 )
-
-                k = 0
-                if layer.weight.grad is None:
-                    layer.weight.grad = grads[k]
-                else:
-                    layer.weight.grad += grads[k]
-                k += 1
-
-                if l == 0 and self.train_target_propagator:
-                    if self.S.weight.grad is None:
-                        self.S.weight.grad = grads[k]
+                for param, grad in zip(grad_params, grads):
+                    if param.grad is None:
+                        param.grad = grad
                     else:
-                        self.S.weight.grad += grads[k]
-                    k += 1
-
-                if self.recurrent_weights and l < len(self.recurrent_weights):
-                    rw = self.recurrent_weights[l]
-                    if rw.weight.grad is None:
-                        rw.weight.grad = grads[k]
-                    else:
-                        rw.weight.grad += grads[k]
+                        param.grad += grad
 
             # ==============================================================
             # Output layer: delta rule (Sec 3.1)
@@ -790,11 +761,16 @@ class TPTrainer(BaseTrainer):
         self._count_update()
 
     def checkpoint_state(self) -> dict:
-        """The learned target propagator S (D22)."""
-        return {"S": self.S.state_dict()}
+        """The learned target propagator: S, plus R̃_0 on RC (D22)."""
+        state = {"S": self.S.state_dict()}
+        if self.recurrent_weights:
+            state["R0"] = self.target_neurons[0].recurrent.state_dict()
+        return state
 
     def load_checkpoint_state(self, state: dict) -> None:
         self.S.load_state_dict(state["S"])
+        if self.recurrent_weights:
+            self.target_neurons[0].recurrent.load_state_dict(state["R0"])
 
     def reset(self):
         """Reset network state (snntorch hidden state) between sequences."""

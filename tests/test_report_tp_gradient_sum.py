@@ -44,14 +44,15 @@ def _net(kind):
     torch.manual_seed(0)
     if kind == "conv":
         net = NETWORK_REGISTRY["conv_snn"](
-            in_shape=SHAPES[kind], num_classes=C,
+            in_shape=SHAPES[kind], num_classes=C, surrogate="atan",
             channels=[4], kernel_sizes=[3], pool_sizes=[2], paddings=[1],
         )
         with torch.no_grad():
             net.conv1.weight.mul_(3.0)
         return net
     name = {"fc": "fc_snn", "rc": "r_snn"}[kind]
-    net = NETWORK_REGISTRY[name](in_shape=SHAPES[kind], num_classes=C, hidden_sizes=[10])
+    net = NETWORK_REGISTRY[name](in_shape=SHAPES[kind], num_classes=C, hidden_sizes=[10],
+                                 beta=ALPHA, threshold=VTH, surrogate="atan")
     with torch.no_grad():
         first = net.synapses[0] if kind == "fc" else net.input_layers[0]
         first.weight.mul_(3.0)  # make the hidden layer fire
@@ -77,8 +78,7 @@ def _trainer(net, schedule):
     from trainers.tp_trainer import TPTrainer
 
     return TPTrainer(
-        net, lr=1e-3, batch_size=B, alpha=ALPHA, beta=BETA, vth=VTH,
-        surrogate_scale=SCALE, update_schedule=schedule,
+        net, lr=1e-3, batch_size=B, beta=BETA, update_schedule=schedule,
     )
 
 
@@ -89,6 +89,7 @@ def _names(trainer):
     out["hidden W"] = trainer.blocks[0][0].weight
     if trainer.recurrent_weights:
         out["recurrent W"] = trainer.recurrent_weights[0].weight
+        out["target R0"] = trainer.target_neurons[0].recurrent.weight
     return out
 
 
@@ -142,10 +143,12 @@ def _hand_reference(kind):
     """Sum over t of d E_0^t / d (hidden W, recurrent W, S), written out without the trainer."""
     data, target = _data_for(kind)
     net = copy.deepcopy(_net(kind))
-    S = copy.deepcopy(_trainer(_net(kind), "batch").S)
+    trainer = _trainer(_net(kind), "batch")
+    S = copy.deepcopy(trainer.S)
     rlif = net.recurrent_layers[0] if kind == "rc" else None
+    R0 = copy.deepcopy(trainer.target_neurons[0].recurrent) if rlif else None
     w_in = (net.input_layers[0] if kind == "rc" else net.synapses[0]).weight
-    params = [w_in] + ([rlif.recurrent.weight] if rlif else []) + [S.weight]
+    params = [w_in] + ([rlif.recurrent.weight] if rlif else []) + [S.weight] + ([R0.weight] if rlif else [])
     grads = [torch.zeros_like(p) for p in params]
     HID = w_in.shape[0]
 
@@ -164,16 +167,23 @@ def _hand_reference(kind):
         spk_rec, _ = net(data[t])
         eps_t_in = BETA * eps_t_in + c
         eps_s = BETA * eps_s.detach() + spk_rec[0]
-        rec = F.linear(s_prev.detach(), rlif.recurrent.weight) if rlif else 0.0
-        v = ALPHA * v.detach() + S(c) + rec - VTH * s_prev.detach()
-        s = _ArcTan.apply(v)
+        # Target neuron = the student's: FC Leaky resets with the previous spike; RC RLeaky
+        # (reset_delay=False) resets at once, on its own recurrent R~_0.
+        if rlif:
+            reset = (v.detach() >= VTH).float()
+            v = ALPHA * v.detach() + S(c) + R0(s_prev.detach()) - reset * VTH
+            s = _ArcTan.apply(v)
+            v = v - (s.detach() - reset) * VTH
+        else:
+            v = ALPHA * v.detach() + S(c) - VTH * s_prev.detach()
+            s = _ArcTan.apply(v)
         eps_t = BETA * eps_t.detach() + s
         s_prev = s
         y = F.softmax(-torch.cdist(eps_t_in, eps_t_in), dim=1).detach()
         loss = (-y * F.log_softmax(eps_s @ eps_t.t(), dim=1)).sum(1).mean()
         gs = torch.autograd.grad(loss, params, allow_unused=True)
         grads = [a + (b if b is not None else 0.0) for a, b in zip(grads, gs)]
-    names = ["hidden W"] + (["recurrent W"] if rlif else []) + ["S"]
+    names = ["hidden W"] + (["recurrent W"] if rlif else []) + ["S"] + (["target R0"] if rlif else [])
     return dict(zip(names, grads))
 
 

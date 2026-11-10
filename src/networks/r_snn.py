@@ -8,9 +8,9 @@ from typing import Sequence, Tuple
 import snntorch as snn
 import torch
 import torch.nn as nn
-from snntorch import surrogate
 
 from networks.base_snn import BaseSNN
+from networks._components import build_spike_grad
 
 
 class RSNN(BaseSNN):
@@ -37,7 +37,7 @@ class RSNN(BaseSNN):
         hidden_sizes: Sequence[int] = (256,),
         beta: float = 0.9,
         threshold: float = 1.0,
-        spike_grad=None,
+        surrogate: str = "fast_sigmoid",
         reset_mechanism: str = "subtract",
         out_beta: float = 1.0,
     ) -> None:
@@ -61,8 +61,7 @@ class RSNN(BaseSNN):
         if any(v <= 0 for v in hidden_sizes):
             raise ValueError("All hidden layer sizes must be positive integers.")
 
-        if spike_grad is None:
-            spike_grad = surrogate.fast_sigmoid(slope=25)
+        spike_grad = build_spike_grad(surrogate)
 
         input_size = int(prod(self.in_shape))
         self.input_size = input_size

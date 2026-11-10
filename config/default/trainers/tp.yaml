@@ -1,7 +1,7 @@
 # Trace Propagation (TP) trainer config.
 # Paper: Pes et al. 2026 — paper optimizer is Adam, lr=1e-4.
-# NOTE: the Python constructor default for alpha is 0.98; the YAML value (0.53) wins
-# through the campaign loader and matches the paper's CIFAR10/DVSGesture recipe.
+# The membrane decay α, threshold V_th and surrogate of both paths are the network's own
+# (model: beta, threshold, surrogate), as in the paper's Eq 1-2 and the reference code.
 
 name: tp
 supported_net_types: [fc, rec, conv, vgg9]
@@ -11,26 +11,11 @@ lr:
   min: 1.0e-5
   max: 1.0e-1
   log: true
-# α: target-path membrane decay (Eq 1). Paper: 0.53 (DVSGesture/CIFAR10), 0.18 (DVSCIFAR10).
-alpha:
-  value: 0.53
-  type: float
-  min: 0.05
-  max: 0.99
 # β: eligibility trace decay (Eq 11-12). Paper: 0.98 (DVSGesture/CIFAR10), 0.19 (DVSCIFAR10).
 beta:
   value: 0.98
   type: float
   min: 0.5
   max: 0.99
-# V_th: target-path threshold. Paper: 1.0 (most datasets), 0.5 (DVSCIFAR10).
-vth:
-  value: 1.0
-  type: float
-  min: 0.3
-  max: 1.5
-surrogate_scale:
-  value: 1.0
-  type: null
 train_target_propagator: true
 use_optimizer: true

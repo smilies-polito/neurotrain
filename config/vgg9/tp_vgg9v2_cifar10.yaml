@@ -21,21 +21,11 @@ tp_vgg9v2_cifar10:
       min: 1.0e-5
       max: 5.0e-2
       log: true
-    alpha:
-      value: 0.53
-      type: float
-      min: 0.05
-      max: 0.99
     beta:
       value: 0.98
       type: float
       min: 0.5
       max: 0.99
-    vth:
-      value: 1.0
-      type: float
-      min: 0.3
-      max: 1.5
   model:
     name: vgg9
     default:

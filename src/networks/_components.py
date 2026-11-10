@@ -69,6 +69,17 @@ class ATanSurrogate(nn.Module):
         return _ATanSurrogateFn.apply(input_, self.scale)
 
 
+def build_spike_grad(name: str):
+    """Surrogate by config name: "fast_sigmoid" (snnTorch, slope 25) or "atan" (ATanSurrogate,
+    scale 1: the TP paper's surrogate, traces_propagation type "1")."""
+    if name == "fast_sigmoid":
+        from snntorch import surrogate
+        return surrogate.fast_sigmoid(slope=25)
+    if name == "atan":
+        return ATanSurrogate(1.0)
+    raise ValueError(f"unknown surrogate '{name}': use 'fast_sigmoid' or 'atan'")
+
+
 # ---------------------------------------------------------------------------
 # Unified weight-standardized conv
 # ---------------------------------------------------------------------------

@@ -1,5 +1,7 @@
-"""Report for TR4: TP's target path carries the recurrent term on RC, and the output-layer update
-uses the undecayed trace of the last hidden layer (the exact CE gradient for an integrator head).
+"""Report for TR4: TP's target path carries the recurrent term on RC (block 0 through the target
+propagator's own R~_0, as the reference's target_propagator.rc), runs the network's own neuron
+dynamics, and the output-layer update uses the undecayed trace of the last hidden layer (the exact
+CE gradient for an integrator head).
 CPU only, a few seconds.
 
 Run with ``make test-tr4-tp``.
@@ -46,7 +48,7 @@ def _rc_net():
 
     torch.manual_seed(0)
     net = NETWORK_REGISTRY["r_snn"](
-        in_shape=(IN,), num_classes=C, hidden_sizes=[HID]
+        in_shape=(IN,), num_classes=C, hidden_sizes=[HID], beta=ALPHA, threshold=VTH, surrogate="atan"
     )
     with torch.no_grad():
         net.input_layers[0].weight.mul_(3.0)  # make the hidden layer fire
@@ -59,7 +61,7 @@ def _fc_net():
 
     torch.manual_seed(0)
     net = NETWORK_REGISTRY["fc_snn"](
-        in_shape=(IN,), num_classes=C, hidden_sizes=[HID]
+        in_shape=(IN,), num_classes=C, hidden_sizes=[HID], beta=ALPHA, threshold=VTH, surrogate="atan"
     )
     with torch.no_grad():
         net.synapses[0].weight.mul_(3.0)
@@ -70,22 +72,26 @@ def _trainer(net):
     from trainers.tp_trainer import TPTrainer
 
     return TPTrainer(
-        net, lr=1e-3, batch_size=B, alpha=ALPHA, beta=BETA, vth=VTH,
-        surrogate_scale=SCALE, use_optimizer=False,
+        net, lr=1e-3, batch_size=B, beta=BETA, use_optimizer=False,
     )
 
 
 # ---------------------------------------------------------------------------
 # RC: independent re-derivation of the hidden-layer gradients
 # ---------------------------------------------------------------------------
-def _reference_rc_grads(net, S, data, target, recurrent_term: bool):
-    """Gradients of sum_t E_0^t (Eq 13) wrt input, recurrent and S weights, written out by hand."""
+def _reference_rc_grads(net, S, R0, data, target, recurrent_term: bool):
+    """Gradients of sum_t E_0^t (Eq 13) wrt input, recurrent, S and R~_0 weights, written out by hand.
+
+    Target neuron = the student's RLeaky (subtract reset, reset_delay=False): reset = H(v - vth) of
+    the post-reset membrane, v' = alpha v + S c* + R~_0 s~(t-1) - reset vth, s~ = H(v' - vth),
+    then v = v' - (s~ - reset) vth."""
     net = copy.deepcopy(net)
     S = copy.deepcopy(S)
+    R0 = copy.deepcopy(R0)
     rlif = net.recurrent_layers[0]
     w_rec = rlif.recurrent.weight
     w_in = net.input_layers[0].weight
-    params = [w_in, w_rec, S.weight]
+    params = [w_in, w_rec, S.weight, R0.weight]
     grads = [torch.zeros_like(p) for p in params]
 
     c = F.one_hot(target, C).float()
@@ -104,9 +110,11 @@ def _reference_rc_grads(net, S, data, target, recurrent_term: bool):
         eps_t_in = BETA * eps_t_in + c
         eps_s = BETA * eps_s.detach() + spk_rec[0]
 
-        rec = F.linear(s_prev.detach(), w_rec) if recurrent_term else 0.0
-        v = ALPHA * v.detach() + S(c) + rec - VTH * s_prev.detach()
+        rec = R0(s_prev.detach()) if recurrent_term else 0.0
+        reset = (v.detach() >= VTH).float()
+        v = ALPHA * v.detach() + S(c) + rec - reset * VTH
         s = _ArcTan.apply(v)
+        v = v - (s.detach() - reset) * VTH
         eps_t = BETA * eps_t.detach() + s
         s_prev = s
 
@@ -122,13 +130,15 @@ def _rc_run():
     data, target = _data_and_target()
     net = _rc_net()
     trainer = _trainer(net)
-    ref_with = _reference_rc_grads(net, trainer.S, data, target, True)
-    ref_without = _reference_rc_grads(net, trainer.S, data, target, False)
+    R0 = trainer.target_neurons[0].recurrent
+    ref_with = _reference_rc_grads(net, trainer.S, R0, data, target, True)
+    ref_without = _reference_rc_grads(net, trainer.S, R0, data, target, False)
     trainer.train_sample(data, target)
     got = [
         net.input_layers[0].weight.grad.detach(),
         net.recurrent_layers[0].recurrent.weight.grad.detach(),
         trainer.S.weight.grad.detach(),
+        R0.weight.grad.detach(),
     ]
     return got, ref_with, ref_without
 
@@ -138,7 +148,7 @@ def test_rc_update_matches_formula_with_recurrent_term():
     for g, r in zip(got, ref_with):
         assert torch.allclose(g, r, atol=1e-6, rtol=1e-4)
     # the recurrent term must matter, otherwise the check proves nothing
-    assert not torch.allclose(got[1], ref_without[1], atol=1e-6, rtol=1e-4)
+    assert not torch.allclose(got[2], ref_without[2], atol=1e-6, rtol=1e-4)
 
 
 # ---------------------------------------------------------------------------
@@ -197,16 +207,16 @@ def _maxdiff(a, b):
 def test_report_tr4_tp():
     got, ref_with, ref_without = _rc_run()
     got_o, ref_paper, ref_decayed = _fc_run()
-    names = ["input W", "recurrent W", "S"]
+    names = ["input W", "recurrent W", "S", "target R0"]
 
     show(
         "TP, recurrent term and output trace",
         f"make test-tr4-tp\ntiny RC r_snn {IN}-{HID}-{C} and tiny FC {IN}-{HID}-{C}, binary input "
-        f"[T={T}, B={B}, {IN}], alpha={ALPHA} beta={BETA} vth={VTH}, CPU",
+        f"[T={T}, B={B}, {IN}], network beta={ALPHA} threshold={VTH} ArcTan surrogate, trace beta={BETA}, CPU",
         {
             "in": [f"input [T, B, features] = [{T}, {B}, {IN}]", f"classes {C}, update schedule batch"],
             "through": [
-                "RC: target v = alpha v + S c* + W_rec s~(t-1) - vth s~(t-1)",
+                "RC: target = the student's RLeaky on S c* + R~_0 s~(t-1) (own R~_0, not the student's W_rec)",
                 "FC: output update (softmax(mem_out) - c*) x trace, summed over t",
             ],
             "out": [
@@ -214,7 +224,7 @@ def test_report_tr4_tp():
                 f"FC output grad max |trainer - paper trace| = {float((got_o - ref_paper).abs().max()):.2e}",
             ],
             "numbers": [
-                f"RC recurrent grad, formula without the recurrent term: max diff {float((got[1] - ref_without[1]).abs().max()):.2e}",
+                f"RC S grad, formula without the recurrent term: max diff {float((got[2] - ref_without[2]).abs().max()):.2e}",
                 f"FC output grad, decayed trace (beta={BETA}): max diff {float((got_o - ref_decayed).abs().max()):.2e}",
             ],
         },
@@ -222,7 +232,7 @@ def test_report_tr4_tp():
             "RC update vs TP's formula with the recurrent term → match": all(
                 torch.allclose(g, r, atol=1e-6, rtol=1e-4) for g, r in zip(got, ref_with)
             )
-            and not torch.allclose(got[1], ref_without[1], atol=1e-6, rtol=1e-4),
+            and not torch.allclose(got[2], ref_without[2], atol=1e-6, rtol=1e-4),
             "output update trace → the paper's (not decayed)": torch.allclose(
                 got_o, ref_paper, atol=1e-6, rtol=1e-4
             )

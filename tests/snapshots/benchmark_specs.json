@@ -14582,12 +14582,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -14608,18 +14602,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -14698,12 +14682,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -14724,18 +14702,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -14813,12 +14781,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -14839,18 +14801,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -14924,12 +14876,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -14950,18 +14896,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15035,12 +14971,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15061,18 +14991,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15148,12 +15068,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15174,18 +15088,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15257,12 +15161,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15283,18 +15181,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15367,12 +15255,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15393,18 +15275,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15476,12 +15348,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15502,18 +15368,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15591,12 +15447,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15617,18 +15467,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15706,12 +15546,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15732,18 +15566,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15817,12 +15641,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15843,18 +15661,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -15928,12 +15736,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -15954,18 +15756,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16041,12 +15833,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16067,18 +15853,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16150,12 +15926,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16176,18 +15946,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16259,12 +16019,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16285,18 +16039,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16363,12 +16107,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16389,18 +16127,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16473,12 +16201,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16499,18 +16221,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16583,12 +16295,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16609,18 +16315,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16689,12 +16385,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16715,18 +16405,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16795,12 +16475,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16821,18 +16495,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -16903,12 +16567,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -16929,18 +16587,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   },
   {
@@ -17007,12 +16655,6 @@
     "seed": 42
    },
    "trainer": {
-    "alpha": {
-     "max": 0.99,
-     "min": 0.05,
-     "type": "float",
-     "value": 0.53
-    },
     "beta": {
      "max": 0.99,
      "min": 0.5,
@@ -17033,18 +16675,8 @@
      "conv",
      "vgg9"
     ],
-    "surrogate_scale": {
-     "type": null,
-     "value": 1.0
-    },
     "train_target_propagator": true,
-    "use_optimizer": true,
-    "vth": {
-     "max": 1.5,
-     "min": 0.3,
-     "type": "float",
-     "value": 1.0
-    }
+    "use_optimizer": true
    }
   }
  ]

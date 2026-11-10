@@ -50,21 +50,11 @@ tp_vgg9v2_dvscifar10:
       min: 1.0e-5
       max: 5.0e-3                    # tightened: prev HPO found 2.4e-4 ≪ old 5e-2 upper bound
       log: true
-    alpha:                           # target-path membrane decay; paper DVSCifar10 = 0.19
-      value: 0.19
-      type: float
-      min: 0.05
-      max: 0.50                      # CAPPED: constrain to leaky regime, prevents overfitting
     beta:                            # eligibility-trace decay; paper DVSCifar10 = 0.18
       value: 0.18
       type: float
       min: 0.05
       max: 0.50                      # same cap — old 0.99 ceiling led to stiff traces
-    vth:                             # target-path spike threshold; paper DVSCifar10 = 0.5
-      value: 0.5
-      type: float
-      min: 0.3
-      max: 1.0                       # tightened: prev HPO found 1.018 which was too high
   model:
     name: vgg9
     default:

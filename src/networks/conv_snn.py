@@ -5,9 +5,9 @@ from typing import Sequence, Tuple
 import snntorch as snn
 import torch
 import torch.nn as nn
-from snntorch import surrogate
 
 from networks.base_snn import BaseSNN
+from networks._components import build_spike_grad
 is_recurrent = False
 
 # Named stacks. Each entry is (channels, kernel_sizes, pool_sizes, paddings) per block; a pool size of 1 means no pooling.
@@ -41,7 +41,7 @@ class ConvSNN(BaseSNN):
         num_classes: int = 10,
         beta: float = 0.95,
         threshold: float = 1.0,
-        spike_grad=None,
+        surrogate: str = "fast_sigmoid",
         out_beta: float = 1.0,
         preset: str = "small",
         channels: Sequence[int] | None = None,
@@ -74,8 +74,7 @@ class ConvSNN(BaseSNN):
             raise ValueError(f"channels, kernel_sizes, pool_sizes and paddings need one entry per block, got {stack}.")
         self.stack = stack
 
-        if spike_grad is None:
-            spike_grad = surrogate.fast_sigmoid(slope=25)
+        spike_grad = build_spike_grad(surrogate)
 
         # --- Feature extractor: conv{i} -> pool{i} (optional) -> lif{i} ---
         layers = []

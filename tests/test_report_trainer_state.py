@@ -8,7 +8,7 @@ validation accuracy on the first call and a low one on the second, and records t
 at each call). The files it writes are read back with ``trainers.base_trainer.load_trainer_state``.
 Then a fresh Python process rebuilds the network and a differently initialised trainer, loads the
 weights and the state, and runs one fixed batch; the in-process reference gets the epoch-1 values
-straight from the recorded copies, not from the file. Spies: TP's ``_spike`` (the target path),
+straight from the recorded copies, not from the file. Spies: forward hooks on TP's target-path neurons,
 DECOLLE's ``_local_readout``, and the ``.grad`` that reaches ``optimizer.step``.
 """
 
@@ -69,14 +69,8 @@ def probe(kind, trainer):
     """One train_sample on the fixed batch: loss, the target path / local readouts, grads at step."""
     seen = {"path": [], "grads": []}
     if kind == "tp":
-        real = trainer._spike
-
-        def spy(v):
-            out = real(v)
-            seen["path"].append(out.detach().clone())
-            return out
-
-        trainer._spike = spy
+        for neuron in trainer.target_neurons:  # the target path's spikes
+            neuron.register_forward_hook(lambda m, i, o: seen["path"].append(o[0].detach().clone()))
     elif kind == "decolle":
         real = trainer._local_readout
 

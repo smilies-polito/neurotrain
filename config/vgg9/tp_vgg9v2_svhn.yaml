@@ -55,21 +55,11 @@ tp_vgg9v2_svhn:
       min: 1.0e-7                    # very conservative lower bound for long-run stability
       max: 5.0e-5                    # upper bound: slightly above the prev corrected value
       log: true
-    alpha:                           # target-path membrane decay; no SVHN reference in paper
-      value: 0.25                    # anchored near DVSCifar10 paper value (0.19)
-      type: float
-      min: 0.05
-      max: 0.50                      # capped: mirrors DVSCifar10 constraint to avoid overfitting
     beta:                            # eligibility-trace decay; prev 0.757 caused late overfitting
       value: 0.30
       type: float
       min: 0.05
       max: 0.70                      # lowered ceiling (was 0.99) — biases toward shorter memory
-    vth:                             # target-path spike threshold; no SVHN reference in paper
-      value: 0.80                    # previous HPO best: 0.818
-      type: float
-      min: 0.3
-      max: 1.5
   model:
     name: vgg9
     default:
