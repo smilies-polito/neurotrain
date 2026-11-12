@@ -1,0 +1,71 @@
+# Recurrent SNN (RSNN) with LIF neurons.
+# Required for eprop and esd_rtrl trainers.
+
+default:
+  name: r_snn_swap
+  net_type: rec
+  in_shape: [784]
+  hidden_sizes:
+    value: [256]
+    type: null   # architecture — keep fixed; override per dataset section below
+  num_classes: 10
+  beta:
+    value: 0.9
+    type: float
+    min: 0.8
+    max: 0.99
+  threshold:
+    value: 1.0
+    type: float
+    min: 0.5
+    max: 1.5
+  reset_mechanism: subtract
+  neuron: lif
+
+mnist:
+  in_shape: [784]
+  num_classes: 10
+  hidden_sizes:
+    value: [256]
+
+fashionmnist:
+  in_shape: [784]
+  num_classes: 10
+  hidden_sizes:
+    value: [256]
+
+cifar10:
+  in_shape: [3072]
+  num_classes: 10
+  hidden_sizes:
+    value: [512]
+
+svhn:
+  in_shape: [3072]
+  num_classes: 10
+  hidden_sizes:
+    value: [512]
+
+nmnist:
+  in_shape: [2312]  # 2 polarities * 34 * 34
+  num_classes: 10
+  hidden_sizes:
+    value: [256]
+
+dvscifar10:
+  in_shape: [4608]  # 2 polarities * 48 * 48 (loaders output [T, B, 2, 48, 48]; network flattens)
+  num_classes: 10
+  hidden_sizes:
+    value: [512]
+
+dvsgesture:
+  in_shape: [2048]  # 2 polarities * 32 * 32
+  num_classes: 11
+  hidden_sizes:
+    value: [1024]
+
+shd:
+  in_shape: [700]  # 1 channel * 700 time steps
+  num_classes: 20
+  hidden_sizes:
+    value: [512]

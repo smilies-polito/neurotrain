@@ -18,6 +18,8 @@ _NET_ARGS = {
     "fc_snn": dict(in_shape=(20,), num_classes=4, hidden_sizes=[8]),
     "r_snn": dict(in_shape=(20,), num_classes=4, hidden_sizes=[8]),
     "conv_snn": dict(in_shape=(1, 8, 8), num_classes=4),
+    "r_snn_swap": dict(in_shape=(20,), num_classes=4, hidden_sizes=[8]),
+    "conv_snn_swap": dict(in_shape=(1, 8, 8), num_classes=4),
     "vgg9": dict(
         in_channels=1, num_classes=4, input_shape=(1, 8, 8), head_type="global_linear"
     ),

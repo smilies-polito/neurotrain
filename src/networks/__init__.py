@@ -10,6 +10,8 @@ To add a new network:
 from networks.fc_snn import FCSNN
 from networks.r_snn import RSNN
 from networks.conv_snn import ConvSNN
+from networks.r_snn_swap import RSNNSwap
+from networks.conv_snn_swap import ConvSNNSwap
 from networks.vgg9 import vgg9
 
 NETWORK_REGISTRY: dict[str, callable] = {
@@ -17,6 +19,8 @@ NETWORK_REGISTRY: dict[str, callable] = {
     "r_snn":                  RSNN,
     "conv_snn":               ConvSNN,
     "vgg9":                   vgg9,
+    "r_snn_swap":             RSNNSwap,
+    "conv_snn_swap":          ConvSNNSwap,
 }
 
 __all__ = ["NETWORK_REGISTRY"]

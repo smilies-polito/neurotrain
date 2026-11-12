@@ -478,3 +478,11 @@ Expected:
 - `PASS input gradients equal` (both), `PASS recurrent weight gradients equal` (RALIF)
 - `PASS A_t equals v_th + beta_a * b_t from the hand recursion (1e-6)`, `PASS A rises by beta_a on the step after the spike`, `PASS A - v_th decays by rho per silent step (1e-6)`, `PASS firing rate with beta_a = 1.0 is lower than with beta_a = 0`
 - `PASS where a neuron spiked, pre_reset_mem >= adaptive_threshold`, `PASS pre_reset_mem - mem == (spk - reset) * adaptive_threshold (1e-6)`
+
+### test_report_neuron_swap_nets.py  (`make test-neuron-swap-nets`)
+Neuron-types plan, phase 2. `r_snn_swap` and `conv_snn_swap` are copies of `r_snn` and `conv_snn` with the hidden neuron as a setting (`neuron`, plus `alpha`, `tau_a`, `beta_a`). With `neuron="lif"` they must be the originals bit for bit; every other neuron builds and steps; wrong or missing neuron arguments raise. RSynaptic runs with `reset_delay=True` because snnTorch 0.9.4 raises `TypeError` with `reset_delay=False` (its reset block reads unset locals); the dynamics are the same. Seam: `NETWORK_REGISTRY`, tiny networks (RC in 20, hidden [8]; Conv in (2,16,16), preset small), random binary input, T = 15, CPU.
+Expected:
+- `PASS <rc|conv>: state_dict keys match exactly`
+- `PASS <rc|conv>: spk_rec, mem_rec, pre_reset_mem, logits equal (torch.equal)`, `PASS <rc|conv>: weight gradients equal after one BPTT backward`, `PASS <rc|conv>: the hidden layers spike (the check is not vacuous)`
+- `PASS <net>/<neuron>: same output shapes as lif`, `hidden spikes for a strong input`, `reset() zeroes all state` (ralif, rsynaptic, alif, synaptic, alpha)
+- `PASS <bad arguments> -> ValueError` (unknown neuron, missing `tau_a`/`alpha`, an argument the neuron does not use, alpha not above beta)
