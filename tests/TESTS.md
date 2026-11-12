@@ -470,3 +470,11 @@ Found when the image first loaded SHD on Legion (tonic 1.6.0). tonic's `Dataset.
 Expected:
 - `PASS _SHDFixed(save_to, train=True) on tonic's real base class -> builds, no AttributeError`
 - `PASS targets -> the labels of the file`
+
+### test_report_alif.py  (`make test-alif`)
+Neuron-types plan, phase 1. The adaptive neurons `ALIF` and `RALIF` (`src/networks/neurons.py`, Bellec et al. 2020 Eqs. 8–10): with `beta_a = 0` they give exactly the spikes, membrane and gradients of snnTorch's `Leaky` / `RLeaky` as `conv_snn` / `r_snn` build them; with adaptation the threshold rises by `beta_a` after a spike and decays by `rho`; `RALIF.pre_reset_mem` is the membrane before the reset. Seam: the neuron classes, CPU.
+Expected:
+- `PASS spikes equal at every step (torch.equal)` and `PASS membrane equal at every step (torch.equal)` (ALIF vs Leaky, RALIF vs RLeaky)
+- `PASS input gradients equal` (both), `PASS recurrent weight gradients equal` (RALIF)
+- `PASS A_t equals v_th + beta_a * b_t from the hand recursion (1e-6)`, `PASS A rises by beta_a on the step after the spike`, `PASS A - v_th decays by rho per silent step (1e-6)`, `PASS firing rate with beta_a = 1.0 is lower than with beta_a = 0`
+- `PASS where a neuron spiked, pre_reset_mem >= adaptive_threshold`, `PASS pre_reset_mem - mem == (spk - reset) * adaptive_threshold (1e-6)`
