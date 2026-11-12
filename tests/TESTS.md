@@ -486,3 +486,9 @@ Expected:
 - `PASS <rc|conv>: spk_rec, mem_rec, pre_reset_mem, logits equal (torch.equal)`, `PASS <rc|conv>: weight gradients equal after one BPTT backward`, `PASS <rc|conv>: the hidden layers spike (the check is not vacuous)`
 - `PASS <net>/<neuron>: same output shapes as lif`, `hidden spikes for a strong input`, `reset() zeroes all state` (ralif, rsynaptic, alif, synaptic, alpha)
 - `PASS <bad arguments> -> ValueError` (unknown neuron, missing `tau_a`/`alpha`, an argument the neuron does not use, alpha not above beta)
+
+### test_report_neuron_swap_trainers.py  (`make test-neuron-swap-trainers`)
+Neuron-types plan, phase 3. The trainers run unchanged on the swap networks: BPTT and OTTT on every (network, neuron) pair, E-prop on the RC pairs, DECOLLE on the Conv pairs (its layer type check now also accepts `Synaptic`, `Alpha`, `ALIF`). TP is written for LIF neurons and refuses every other one at construction (`ValueError: TP is written for LIF neurons; got <class>`). Weights are scaled x3 because a tiny random Alpha network is silent. Seam: `TRAINER_REGISTRY[...]` on tiny swap networks, `train_sample` twice on random binary data, T = 10, batch 4, CPU.
+Expected:
+- `PASS <trainer> on <net>/<neuron>: two train_sample calls, finite loss, a weight changed` (15 pairs)
+- `PASS tp on <net>/<neuron> -> ValueError naming <neuron class>` (5 pairs)

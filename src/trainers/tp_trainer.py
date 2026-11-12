@@ -146,6 +146,10 @@ class TPTrainer(BaseTrainer):
                 "network with out_beta=1."
             )
 
+        for m in network.modules():
+            if isinstance(m, snn.SpikingNeuron) and type(m) not in (snn.Leaky, snn.RLeaky):
+                raise ValueError(f"TP is written for LIF neurons; got {type(m).__name__}")
+
         self.network = network
         self.lr = lr
         self.batch_size = batch_size

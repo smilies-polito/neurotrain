@@ -29,6 +29,8 @@ try:
 except ImportError:
     snn = None
 
+from networks.neurons import ALIF
+
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Helper utilities
@@ -322,9 +324,9 @@ class DECOLLETrainer(BaseTrainer):
 
                 neuron = raw[i]
 
-                if snn is not None and not isinstance(neuron, (snn.Leaky, snn.RLeaky)):
+                if snn is not None and not isinstance(neuron, (snn.Leaky, snn.RLeaky, snn.Synaptic, snn.Alpha, ALIF)):
                     raise ValueError(
-                        f"Expected snn.Leaky/RLeaky after synapse"
+                        f"Expected snn.Leaky/RLeaky/Synaptic/Alpha or ALIF after synapse"
                         f"{' (+ optional pool)' if pool is not None else ''}, "
                         f"got {type(neuron)}"
                     )
