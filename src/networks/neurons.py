@@ -96,9 +96,10 @@ class RALIF(LIF):
         self.reset = self.spike_grad(self.mem - a_t).clone().detach()  # as RLeaky.mem_reset, at A_t
         base = self.beta.clamp(0, 1) * self.mem + input_ + self.recurrent(self.spk)
         self.mem = base - self.reset * a_t
-        self.pre_reset_mem = self.mem
         self.spk = self.spike_grad(self.mem - a_t)
         self.mem = self.mem - (self.spk - self.reset) * a_t  # avoid double reset, as RLeaky
+        # Membrane before this step's reset, written as r_snn writes it so that beta_a = 0 gives its numbers.
+        self.pre_reset_mem = self.mem + (self.spk.detach() - self.reset) * a_t
         self.b = self.rho * self.b + self.spk
         self.adaptive_threshold = a_t
         return self.spk, self.mem

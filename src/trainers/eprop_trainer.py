@@ -12,8 +12,9 @@ Implements the e-prop learning algorithm for recurrent spiking neural networks
     https://github.com/IGITUGraz/eligibility_propagation
 
 This module implements the *classification* variant of e-prop (Eq. 29) for
-LIF neurons only (Eqs. 6–7). ALIF eligibility traces (Eqs. 24–25) are
-included as commented-out code blocks, marked with [ALIF].
+LIF neurons (Eqs. 6–7) and, when the network's hidden neuron is a ``RALIF``
+(``networks.neurons``), for the paper's adaptive neuron (Eqs. 8–10) with its
+slow eligibility traces (Eqs. 24–25). On any other neuron the LIF equations run.
 
 Network interface contract (RSNN):
 ───────────────────────────────────────────────────────────────────────
@@ -41,18 +42,18 @@ Equation map (paper → code):
 ─────────────┼────────────────────────────────────┼──────────────────
   Eq. 6      │ LIF membrane dynamics              │ v_t  (network.pre_reset_mem)
   Eq. 7      │ Spike generation z_j^t = H(v-θ)   │ z_t  (from network)
-  Eq. 8–10   │ ALIF threshold adaptation          │ [ALIF] blocks
+  Eq. 8–10   │ ALIF threshold adaptation          │ RALIF (network), A_t
   Eq. 11     │ Leaky analog readout               │ vo   (the network's head)
   Eq. 12     │ Low-pass filter F_α                │ x_in_bar, z_bar_prev
   Eq. 13–14  │ Eligibility vector recursion       │ ε via x_in_bar, z_bar
   Eq. 22     │ LIF ε_{ji} = F_α(z_i^t)           │ z_bar_prev
   Eq. 23     │ LIF e_{ji} = ψ_j · F_α(z_i)      │ e_in, e_rec
-  Eq. 24     │ ALIF slow ε_{ji,a}                │ [ALIF] block
-  Eq. 25     │ ALIF e_{ji} with β term            │ [ALIF] block
+  Eq. 24     │ ALIF slow ε_{ji,a}                │ alif_eligibility_step
+  Eq. 25     │ ALIF e_{ji} with β term            │ alif_eligibility_step
   Eq. 28     │ Kappa-smoothed traces F_κ(e)       │ trace_in/rec/out
   Eq. 29     │ Classification weight update       │ weight update block
   Eq. 4      │ Learning signal L_j^t              │ L_t
-  Methods    │ Pseudo-derivative ψ_j^t            │ _surrogate_gradient()
+  Methods    │ Pseudo-derivative ψ_j^t            │ _surrogate_gradient(v, A)
 ──────────────────────────────────────────────────────────────────────
 
 Where spikes z_t are used in the e-prop computation:
@@ -99,7 +100,31 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from networks.neurons import RALIF
 from trainers.base_trainer import BaseTrainer
+
+
+def alif_eligibility_step(psi, eps_v, eps_a, rho, beta_a):
+    """One step of the ALIF eligibility trace (Bellec et al. 2020, Eqs. 24–25), for one weight matrix.
+
+        e_ji^t       = ψ_j^t · (ε_v,ji^t − β_a · ε_a,ji^t)
+        ε_a,ji^{t+1} = ψ_j^t · ε_v,ji^t + (ρ − ψ_j^t · β_a) · ε_a,ji^t
+
+    ε_v^t is the membrane's filtered presynaptic trace at this step and ε_a^t the slow adaptation
+    trace *before* this step's update (it is d b_t / d W_ji).
+
+    Args:
+        psi:   ψ^t [B, n_rec].
+        eps_v: ε_v^t [B, n_pre] (``x_in_bar`` for the input matrix, ``z_bar_prev`` for the recurrent one).
+        eps_a: ε_a^t [B, n_rec, n_pre].
+    Returns:
+        (e^t, ε_a^{t+1}), both [B, n_rec, n_pre].
+    """
+    psi = psi.unsqueeze(2)
+    eps_v = eps_v.unsqueeze(1)
+    e = psi * (eps_v - beta_a * eps_a)
+    eps_a_next = psi * eps_v + (rho - psi * beta_a) * eps_a
+    return e, eps_a_next
 
 
 class EpropTrainer(BaseTrainer):
@@ -108,11 +133,11 @@ class EpropTrainer(BaseTrainer):
 
     Currently supports:
       - LIF neurons (Eqs. 6–7) with eligibility traces from Eq. 22–23
+      - ALIF neurons (Eqs. 8–10, ``networks.neurons.RALIF``) with slow eligibility traces (Eqs. 24–25)
       - Classification via cross-entropy (Eq. 29)
       - Symmetric e-prop (B_{jk} = W^out_{kj})
 
     Does NOT yet support:
-      - ALIF neurons (Eqs. 8–10) with slow eligibility traces (Eqs. 24–25)
       - Random e-prop or adaptive e-prop feedback
       - Reward-based e-prop (Eq. 5, 36–37)
     """
@@ -120,7 +145,6 @@ class EpropTrainer(BaseTrainer):
     # Paper value kept by the trainer (Bellec et al. 2020, Methods). α, κ and v_th are the network's.
     PAPER_DEFAULTS = {
         "gamma":   0.3,       # pseudo-derivative dampening (Methods)
-        # [ALIF] "tau_a": 200.0 (Eq. 10), "beta": 0.07 (Eq. 8)
     }
 
     SCHEDULES = ("batch", "step")
@@ -188,9 +212,11 @@ class EpropTrainer(BaseTrainer):
         # γ_pd — dampening factor for pseudo-derivative (Methods, below Eq. 9)
         self.gamma = gamma if gamma is not None else self.PAPER_DEFAULTS["gamma"]
 
-        # [ALIF] Would also need:
-        # self.rho = exp(-dt / tau_a)  # ρ, Eq. 10 (tau_a = 200 ms)
-        # self.beta = 0.07             # β, Eq. 8
+        # ALIF (Eqs. 8–10): β_a and ρ are the neuron's own, like α and v_th.
+        self.adaptive = isinstance(rlif, RALIF)
+        if self.adaptive:
+            self.beta_a = float(rlif.beta_a)
+            self.rho = float(rlif.rho)
 
         # ── Loss function for monitoring ──
         # [Point 1] The paper uses cross-entropy E = -Σ_{t,k} π*_k log π_k
@@ -253,6 +279,7 @@ class EpropTrainer(BaseTrainer):
         Returns:
             z_t: Recurrent spikes z_j^t ∈ {0,1} [batch, n_rec]  (Eq. 7)
             v_t: Recurrent membrane v_j^t [batch, n_rec]          (Eq. 6)
+            a_t: Threshold A_t (v_th for LIF, Eq. 8 for ALIF)
             vo:  Updated analog readout y_k^t [batch, n_out]      (Eq. 11)
         """
         # Reshape flat input to network's expected in_shape if spatial
@@ -272,23 +299,26 @@ class EpropTrainer(BaseTrainer):
         z_t = spk_rec[0]   # spikes z_j^t ∈ {0,1}  [batch, n_rec]
         # membrane v_j^t BEFORE this step's reset (the paper's v^t; the pseudo-derivative is taken here)
         v_t = self.network.pre_reset_mem[0]   # [batch, n_rec]
+        # the threshold this step fired against: A_t (Eq. 8) for ALIF, v_th for LIF
+        a_t = self.network.recurrent_layers[0].adaptive_threshold.detach() if self.adaptive else self.threshold
 
         # [Point 2] Analog readout (Eq. 11):
         #   y_k^t = κ · y_k^{t-1} + Σ_j W^out_{kj} · z_j^t + b_k^out
         # Computed by the network's integrator head: its membrane is the readout y^t.
-        return z_t, v_t, self.network.logits().detach()
+        return z_t, v_t, a_t, self.network.logits().detach()
 
     # ══════════════════════════════════════════════════════════════════════
     #  Pseudo-derivative  (Methods section, between Eqs. 9 and 10)
     # ══════════════════════════════════════════════════════════════════════
 
-    def _surrogate_gradient(self, mem: torch.Tensor) -> torch.Tensor:
+    def _surrogate_gradient(self, mem: torch.Tensor, threshold_now) -> torch.Tensor:
         """
         Pseudo-derivative ψ_j^t (Methods, "Gradient descent for RSNNs"):
 
-            ψ_j^t = (γ_pd / v_th) · max(0, 1 - |v_j^t - v_th| / v_th)
+            ψ_j^t = (γ_pd / v_th) · max(0, 1 - |v_j^t - A_j^t| / v_th)
 
-        Triangular surrogate centered at v_th, peak value γ_pd/v_th.
+        Triangular surrogate centered at the threshold the neuron fired against, ``threshold_now``
+        (A_j^t for ALIF; v_th for LIF, where this is the paper's LIF form), peak value γ_pd/v_th.
 
         [Point 3] Refractory mask: The paper specifies ψ = 0 during the
         refractory period (2–5 ms after each spike). snnTorch's RLeaky does
@@ -299,7 +329,7 @@ class EpropTrainer(BaseTrainer):
         subtract-reset mechanism used here.
         """
         return (self.gamma / self.threshold) * torch.clamp(
-            1.0 - torch.abs((mem - self.threshold) / self.threshold),
+            1.0 - torch.abs((mem - threshold_now) / self.threshold),
             min=0.0,
         )
 
@@ -415,9 +445,10 @@ class EpropTrainer(BaseTrainer):
         trace_rec = torch.zeros(batch_size, n_rec, n_rec, device=device) # F_κ(e^rec)
         trace_out = torch.zeros(batch_size, n_rec, device=device)        # F_κ(z_j^t)
 
-        # [ALIF] a_t = torch.zeros(batch_size, n_rec, device=device)
-        # [ALIF] eps_a = torch.zeros(batch_size, n_rec, n_rec, device=device)
-        # [ALIF] eps_a_in = torch.zeros(batch_size, n_rec, n_in, device=device)
+        # ALIF slow eligibility traces ε_a (Eq. 24), zero at sequence start
+        if self.adaptive:
+            eps_a_in = torch.zeros(batch_size, n_rec, n_in, device=device)
+            eps_a_rec = torch.zeros(batch_size, n_rec, n_rec, device=device)
 
         # Analog readout membrane y_k^t (Eq. 11) is the network head's membrane.
         vo_sum = None
@@ -426,30 +457,31 @@ class EpropTrainer(BaseTrainer):
         for t in range(num_timesteps):
 
             # ── Forward: z_t (spikes, Eq. 7), v_t (membrane, Eq. 6), vo (Eq. 11) ──
-            z_t, v_t, vo = self._eprop_step(data[t])
+            z_t, v_t, a_t, vo = self._eprop_step(data[t])
 
             vo_sum = vo.clone() if vo_sum is None else (vo_sum + vo)
 
             # STEP 1: Pseudo-derivative ψ_j^t (Methods, below Eq. 9)
             # [Point 3] No explicit refractory mask — see _surrogate_gradient docstring
-            h_t = self._surrogate_gradient(v_t)
-
-            # [ALIF] A_t = self.threshold + self.beta * a_t  (Eq. 8)
+            h_t = self._surrogate_gradient(v_t, a_t)
 
             # STEP 2: Eligibility vectors (Eq. 22)
             x_in_bar = self.alpha * x_in_bar + data[t]       # F_α(x_i^t)
             # z_bar_prev holds F_α(z^{t-1}) — use BEFORE updating with z_t
 
-            # STEP 3: Eligibility traces (Eq. 23): e = ψ · ε
-            e_in = h_t.unsqueeze(2) * x_in_bar.unsqueeze(1)    # [B, n_rec, n_in]
-            e_rec = h_t.unsqueeze(2) * z_bar_prev.unsqueeze(1)  # [B, n_rec, n_rec]
-
-            # [ALIF] Eq. 24–25
+            # STEP 3: Eligibility traces. LIF (Eq. 23): e = ψ · ε. ALIF (Eqs. 24–25): e = ψ · (ε_v − β_a · ε_a),
+            # then ε_a advances to t+1. Indexing: ε_v^t is x_in_bar (already holds x^t) and z_bar_prev
+            # (z^{t-1}); ε_a^t is the state before this step's update, as in the equations.
+            if self.adaptive:
+                e_in, eps_a_in = alif_eligibility_step(h_t, x_in_bar, eps_a_in, self.rho, self.beta_a)
+                e_rec, eps_a_rec = alif_eligibility_step(h_t, z_bar_prev, eps_a_rec, self.rho, self.beta_a)
+            else:
+                e_in = h_t.unsqueeze(2) * x_in_bar.unsqueeze(1)    # [B, n_rec, n_in]
+                e_rec = h_t.unsqueeze(2) * z_bar_prev.unsqueeze(1)  # [B, n_rec, n_rec]
 
             # STEP 4: Update z_bar for next timestep
             z_bar_prev = self.alpha * z_bar_prev + z_t
 
-            # [ALIF] Eq. 10: a_t = ρ · a_t + z_t
 
             # STEP 5: Kappa-smoothed traces (Eq. 28 / Supp. Note 3)
             trace_in = self.kappa * trace_in + e_in

@@ -151,7 +151,7 @@ def test_ralif_pre_reset_mem():
         for t in track(range(T), label="ralif steps", total=T):
             spk, mem = ralif(x[t])
             a_t, pre = ralif.adaptive_threshold, ralif.pre_reset_mem
-            fired_ok &= bool((pre[spk > 0] >= a_t[spk > 0]).all())
+            fired_ok &= bool((pre[spk > 0] >= a_t[spk > 0] - 1e-6).all())
             diff_ok &= bool(torch.allclose(pre - mem, (spk - ralif.reset) * a_t, atol=1e-6))
             n_spikes += int(spk.sum())
     show(
@@ -159,7 +159,7 @@ def test_ralif_pre_reset_mem():
         f"make test-alif\nRALIF(beta_a=0.5) input [T={T}, B={BATCH}, {N}] uniform [0, 1.5), seed 0",
         {"out": [f"spikes over the run  {n_spikes}"]},
         {
-            "where a neuron spiked, pre_reset_mem >= adaptive_threshold": fired_ok,
+            "where a neuron spiked, pre_reset_mem >= adaptive_threshold (1e-6)": fired_ok,
             "pre_reset_mem - mem == (spk - reset) * adaptive_threshold (1e-6)": diff_ok,
             "the input fires (the check is not vacuous)": n_spikes > 0,
         },

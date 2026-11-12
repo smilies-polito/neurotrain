@@ -477,7 +477,7 @@ Expected:
 - `PASS spikes equal at every step (torch.equal)` and `PASS membrane equal at every step (torch.equal)` (ALIF vs Leaky, RALIF vs RLeaky)
 - `PASS input gradients equal` (both), `PASS recurrent weight gradients equal` (RALIF)
 - `PASS A_t equals v_th + beta_a * b_t from the hand recursion (1e-6)`, `PASS A rises by beta_a on the step after the spike`, `PASS A - v_th decays by rho per silent step (1e-6)`, `PASS firing rate with beta_a = 1.0 is lower than with beta_a = 0`
-- `PASS where a neuron spiked, pre_reset_mem >= adaptive_threshold`, `PASS pre_reset_mem - mem == (spk - reset) * adaptive_threshold (1e-6)`
+- `PASS where a neuron spiked, pre_reset_mem >= adaptive_threshold (1e-6)`, `PASS pre_reset_mem - mem == (spk - reset) * adaptive_threshold (1e-6)`
 
 ### test_report_neuron_swap_nets.py  (`make test-neuron-swap-nets`)
 Neuron-types plan, phase 2. `r_snn_swap` and `conv_snn_swap` are copies of `r_snn` and `conv_snn` with the hidden neuron as a setting (`neuron`, plus `alpha`, `tau_a`, `beta_a`). With `neuron="lif"` they must be the originals bit for bit; every other neuron builds and steps; wrong or missing neuron arguments raise. RSynaptic runs with `reset_delay=True` because snnTorch 0.9.4 raises `TypeError` with `reset_delay=False` (its reset block reads unset locals); the dynamics are the same. Seam: `NETWORK_REGISTRY`, tiny networks (RC in 20, hidden [8]; Conv in (2,16,16), preset small), random binary input, T = 15, CPU.
@@ -492,3 +492,9 @@ Neuron-types plan, phase 3. The trainers run unchanged on the swap networks: BPT
 Expected:
 - `PASS <trainer> on <net>/<neuron>: two train_sample calls, finite loss, a weight changed` (15 pairs)
 - `PASS tp on <net>/<neuron> -> ValueError naming <neuron class>` (5 pairs)
+
+### test_report_eprop_alif.py  (`make test-eprop-alif`)
+Neuron-types plan, phase 4. E-prop uses the paper's equations for the adaptive neuron (Bellec et al. 2020, Eqs. 24–25, `alif_eligibility_step`, pseudo-derivative at A_t). With `beta_a = 0` an E-prop update on `r_snn_swap`/`ralif` equals the LIF update on `r_snn` bit for bit; on a hand-built ALIF neuron the eligibility trace equals autograd's dz/dW at every step. Seam: `EpropTrainer.train_sample` and `alif_eligibility_step`, CPU.
+Expected:
+- `PASS input, recurrent and output weights equal after one update (torch.equal)`, `PASS the hidden layer fires (the check is not vacuous)`
+- `PASS e_ji from alif_eligibility_step equals d z_t / d W at every step (1e-6)`, `PASS the neuron spikes and e differs from the LIF form ψ·ε_v`, `PASS some e_ji is nonzero`
