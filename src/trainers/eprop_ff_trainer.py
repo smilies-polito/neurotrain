@@ -29,7 +29,8 @@ dW_out = sum_t err(t)^T F_kappa(z^last)(t).
                   L = err @ B_l^T with a fixed random B_l (the paper's "random e-prop"). Primary.
   random          fixed random B_l on every hidden layer, the last one too.
   backprop        L^l = (L^{l+1} * psi^{l+1}) @ W^{l+1} at the same step (arXiv 2402.15969,
-                  Sec. III-C, Eq. 34). Upper reference. NOT local: never call it E-prop.
+                  Sec. III-C, Eq. 34). Upper reference. NOT local: never call it E-prop. Applied with
+                  the F_kappa trace of the layer, so it equals the same-step chain rule only for kappa = 0.
 
 Index check: the original forms its input trace with x^t (``x_in_bar`` already holds x^t when e_in
 is built; the paper's "t-1 to t" switch for input synapses). Every feed-forward layer does the same:
@@ -81,8 +82,6 @@ class EpropFFTrainer(BaseTrainer):
             raise TypeError(
                 f"EpropFFTrainer requires an FCSNN with at least one hidden layer; got {type(network).__name__}."
             )
-        if feedback != "symmetric_last":
-            raise NotImplementedError(f"feedback={feedback!r} is not implemented yet.")
 
         self.network = network
         self.lr = lr
@@ -119,9 +118,15 @@ class EpropFFTrainer(BaseTrainer):
         Copied (it reads a single self.threshold there; the original file stays untouched)."""
         return (self.gamma / threshold) * torch.clamp(1.0 - torch.abs((mem - threshold) / threshold), min=0.0)
 
-    def _learning_signals(self, err: torch.Tensor) -> list[torch.Tensor]:
-        """L^l [B, n_l] for every hidden layer l, from err [B, n_classes] (Eq. 4)."""
+    def _learning_signals(self, err: torch.Tensor, psis: list[torch.Tensor]) -> list[torch.Tensor]:
+        """L^l [B, n_l] for every hidden layer l, from err [B, n_classes] (Eq. 4) and the step's psi^l."""
         w_out = self._weights[-1]
+        if self.feedback == "backprop":
+            # Top-down at the same step: L^l = (L^{l+1} * psi^{l+1}) @ W^{l+1}. Not local.
+            signals = [err @ w_out]
+            for l in range(self.n_hidden - 2, -1, -1):
+                signals.insert(0, (signals[0] * psis[l + 1]) @ self._weights[l + 1])
+            return signals
         signals = [err @ b.t() for b in self.feedback_matrices]
         if self.feedback == "symmetric_last":
             signals.append(err @ w_out)
@@ -158,14 +163,15 @@ class EpropFFTrainer(BaseTrainer):
             logits_sum += logits
             err = F.softmax(logits, dim=1) - onehot
 
+            psis = [self._psi(mem_rec[l], self.thresholds[l]) for l in range(self.n_hidden)]
             for l in range(self.n_hidden):
                 x_in = data[t] if l == 0 else spk_rec[l - 1]  # x^{l-1} at step t, not t-1
-                psi = self._psi(mem_rec[l], self.thresholds[l])
+                psi = psis[l]
                 x_bar[l] = self.alphas[l] * x_bar[l] + x_in
                 trace[l] = self.kappa * trace[l] + psi.unsqueeze(2) * x_bar[l].unsqueeze(1)
             trace_out = self.kappa * trace_out + spk_rec[self.n_hidden - 1]
 
-            for l, signal in enumerate(self._learning_signals(err)):
+            for l, signal in enumerate(self._learning_signals(err, psis)):
                 grads[l] += torch.einsum("bj,bji->ji", signal, trace[l])
             grads[-1] += err.t() @ trace_out
 
