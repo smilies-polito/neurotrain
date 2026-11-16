@@ -53,6 +53,9 @@ python3 run_exp_campaign.py --custom config/paper_examples.yaml --name my_exp
 
 # Reproduce paper results (all trainers, Optuna HPO, 10 trials × 20 epochs)
 python3 run_exp_campaign.py --benchmarking config/paper_benchmarking.yaml --name paper
+
+# E-prop on feed-forward FC networks (eprop_ff): gradient check against autograd, CPU, seconds
+make test-eprop-ff
 ```
 
 ---
@@ -241,6 +244,7 @@ neurotrain/
 | Backpropagation Through Time | `bptt` | FC · RC · Conv · VGG9 |
 | Deep Continuous Local Learning | `decolle` | FC · Conv |
 | Eligibility Propagation | `eprop` | RC |
+| E-prop on feed-forward networks (extension) | `eprop_ff` | FC |
 | Event-Driven Symmetric RTRL | `esd_rtrl` | FC · RC · Conv |
 | Event-based Three-factor Local Plasticity | `etlp` | FC · RC |
 | Online Spatio-Temporal Learning | `ostl` | FC · RC |

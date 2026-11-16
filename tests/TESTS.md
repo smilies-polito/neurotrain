@@ -498,3 +498,10 @@ Neuron-types plan, phase 4. E-prop uses the paper's equations for the adaptive n
 Expected:
 - `PASS input, recurrent and output weights equal after one update (torch.equal)`, `PASS the hidden layer fires (the check is not vacuous)`
 - `PASS e_ji from alif_eligibility_step equals d z_t / d W at every step (1e-6)`, `PASS the neuron spikes and e differs from the LIF form ψ·ε_v`, `PASS some e_ji is nonzero`
+
+### test_report_eprop_ff.py  (`make test-eprop-ff`)
+E-prop on feed-forward FC networks (plan 12, phase 2). `eprop_ff` applies the paper's LIF eligibility (Eqs. 22-23, 28) to each hidden layer of an `FCSNN`, with symmetric feedback on the last hidden layer and a fixed random matrix on the earlier ones; `EpropTrainer` is untouched and still refuses FC. Seam: `EpropFFTrainer.train_sample`, CPU. One hidden layer (40 -> 30 -> 5, integrator head, T = 20, batch 16, (decay, v_th) = (0.9, 1.0) and (0.95, 0.5)): the gradient handed to the optimizer equals an autograd unroll (triangular pseudo-derivative, reset detached, snnTorch Leaky's delayed reset, summed per-step CE). Two hidden layers (40 -> 16 -> 16 -> 5, default Adam): two `train_sample` calls.
+Expected:
+- `PASS E-prop FF gradient vs autograd, cosine per weight matrix -> 1.000`, `PASS α and v_th used by the trainer -> the network's`
+- `PASS loss -> finite`, `PASS every weight matrix -> changed`, `PASS random feedback matrix -> unchanged, not trainable`
+- `PASS original EpropTrainer on FCSNN -> TypeError`

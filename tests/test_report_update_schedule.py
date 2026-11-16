@@ -29,7 +29,7 @@ T = 5
 EXPECTED_PER_BATCH = {
     "bptt": 1, "stsf": 1, "esd_rtrl": 1, "osttp": 1,
     "ostl": 1, "ottt": 1, "eprop": 1, "tp": 1, "decolle": 1,
-    "etlp": 1,
+    "etlp": 1, "eprop_ff": 1,
 }
 
 
