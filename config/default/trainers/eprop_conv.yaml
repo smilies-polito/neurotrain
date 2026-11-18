@@ -10,4 +10,7 @@ gamma: 0.3            # pseudo-derivative dampening γ_pd (Methods): a constant 
 feedback:
   value: symmetric_last
   type: null   # algorithmic choice — keep fixed; options: symmetric_last, random
+trace:
+  value: exact
+  type: null   # algorithmic choice — keep fixed; options: exact (primary), online (causal approximation)
 use_optimizer: true

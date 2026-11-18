@@ -31,6 +31,13 @@ Learning signal (Eq. 4), from err(t) = softmax(y(t)) - onehot (Eq. 29), y the ru
   random          fixed random B_l on every block.
 Readout: dW_fc = sum_t err(t)^T F_kappa(z_last)(t), as EpropFFTrainer.
 
+``trace`` (variant, to measure what the exact non-causal form buys):
+  exact   the reordering above: E-prop's update exactly. Primary.
+  online  causal approximation: no kappa-filter on the hidden eligibility, and eps(t) replaced by the
+          presynaptic trace x_bar(t) = alpha*x_bar(t-1) + x(t) routed through the pool switches of step t,
+          so dW = sum_t [x_bar(t) -> conv-weight-grad] (psi(t) * L(t)). Every term is available at step t
+          (computed here in one batched call at the end, which gives the same sum).
+
 The pre-reset membrane: ``snn.Leaky`` with ``reset_delay=True`` returns v^t before the reset of step t
 (see ``eprop_ff_trainer.py``). The trainer walks the blocks itself (conv -> max-pool with indices -> LIF),
 as ``ConvSNN.forward`` does, to keep the pool switches without recomputing the convolution.
@@ -53,6 +60,7 @@ class EpropConvTrainer(BaseTrainer):
 
     SCHEDULES = ("batch",)
     FEEDBACKS = ("symmetric_last", "random")
+    TRACES = ("exact", "online")
 
     def __init__(
         self,
@@ -63,6 +71,7 @@ class EpropConvTrainer(BaseTrainer):
         update_schedule: str | None = None,
         gamma: float | None = None,
         feedback: str = "symmetric_last",
+        trace: str = "exact",
         use_optimizer: bool = True,
         optimizer=None,
     ):
@@ -70,6 +79,8 @@ class EpropConvTrainer(BaseTrainer):
         self._init_schedule(update_schedule)
         if feedback not in self.FEEDBACKS:
             raise ValueError(f"EpropConvTrainer: feedback must be one of {self.FEEDBACKS}, got {feedback!r}.")
+        if trace not in self.TRACES:
+            raise ValueError(f"EpropConvTrainer: trace must be one of {self.TRACES}, got {trace!r}.")
         if not isinstance(network, ConvSNN):
             raise TypeError(f"EpropConvTrainer requires a ConvSNN; got {type(network).__name__}.")
 
@@ -77,6 +88,7 @@ class EpropConvTrainer(BaseTrainer):
         self.lr = lr
         self.batch_size = batch_size
         self.feedback = feedback
+        self.trace = trace
         self.use_optimizer = use_optimizer
         self.gamma = gamma if gamma is not None else EpropTrainer.PAPER_DEFAULTS["gamma"]
         self.loss_fn = nn.CrossEntropyLoss()
@@ -137,7 +149,8 @@ class EpropConvTrainer(BaseTrainer):
         onehot = F.one_hot(target, self.network.n_classes).float()
 
         self.network.reset()
-        xs = [[] for _ in range(n)]      # input of block l at every step
+        xs = [[] for _ in range(n)]      # input of block l at every step (its alpha-trace for trace=online)
+        x_bar = [0.0] * n
         psis = [[] for _ in range(n)]    # ψ of block l at every step
         idxs = [[] for _ in range(n)]    # max-pool switches of block l at every step (pooled blocks only)
         errs = []
@@ -148,7 +161,11 @@ class EpropConvTrainer(BaseTrainer):
         for t in range(num_timesteps):
             spk = data[t]
             for l in range(n):
-                xs[l].append(spk)
+                if self.trace == "online":
+                    x_bar[l] = self.alphas[l] * x_bar[l] + spk
+                    xs[l].append(x_bar[l])
+                else:
+                    xs[l].append(spk)
                 cur = self.convs[l](spk)
                 if self.pools[l] is not None:
                     k = self.pools[l].kernel_size
@@ -165,11 +182,15 @@ class EpropConvTrainer(BaseTrainer):
             grad_fc += err.t() @ trace_out
 
         # err filtered backwards by κ: L~_l(t) = err~(t) @ M_l^T for every block (L is linear in err).
-        err_tilde = self._backward_filter(torch.stack(errs), self.kappa)
+        # trace=online keeps L(t) and psi(t) * L(t) unfiltered.
+        exact = self.trace == "exact"
+        err_tilde = self._backward_filter(torch.stack(errs), self.kappa) if exact else torch.stack(errs)
         grads = []
         for l in range(n):
             signal = (err_tilde @ self._feedback(l).t()).reshape(num_timesteps, batch_size, *self.block_shapes[l])
-            delta = self._backward_filter(torch.stack(psis[l]) * signal, self.alphas[l])
+            delta = torch.stack(psis[l]) * signal
+            if exact:
+                delta = self._backward_filter(delta, self.alphas[l])
             grads.append(self._conv_weight_grad(l, torch.stack(xs[l]), delta, idxs[l]))
         grads.append(grad_fc)
 

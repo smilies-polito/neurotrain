@@ -4,7 +4,8 @@ Run with ``make test-eprop-conv``.
 
 Seam: ``EpropConvTrainer.train_sample`` on tiny ``ConvSNN`` networks (max-pooled blocks) with a synthetic input.
 Test 1: the deferred (backward-filtered) update equals a direct implementation of the paper's equations
-(per-synapse eligibility traces, Eqs. 22-23, kappa-filtered, Eq. 28, run forward in time), on two blocks.
+(per-synapse eligibility traces, Eqs. 22-23, kappa-filtered, Eq. 28, run forward in time), on two blocks;
+the ``trace: online`` variant equals its own step-by-step causal definition.
 Test 2: with one conv block and symmetric feedback the update equals an autograd unroll of the same network
 (triangular pseudo-derivative, reset detached, per-step CE on the running readout): E-prop is exact there.
 Test 3: every weight trains, the random feedback stays fixed, and E-prop / E-prop FF still refuse a ConvSNN.
@@ -76,18 +77,20 @@ def _data():
     return (torch.rand(T, B, *IN_SHAPE) < 0.3).float(), torch.randint(0, C, (B,))
 
 
-def _trainer_grads(net, data, target, feedback="symmetric_last"):
+def _trainer_grads(net, data, target, feedback="symmetric_last", trace="exact"):
     from trainers.eprop_conv_trainer import EpropConvTrainer
 
-    tr = EpropConvTrainer(net, lr=1e-3, batch_size=B, feedback=feedback, optimizer=None)
+    tr = EpropConvTrainer(net, lr=1e-3, batch_size=B, feedback=feedback, trace=trace, optimizer=None)
     rec = _GradRecorder(tr._weights)
     tr.optimizer = rec
     tr.train_sample(data, target)
     return [rec.acc[id(p)] for p in tr._weights], tr
 
 
-def _per_synapse_reference(tr, data, target):
-    """The paper's equations run forward in time with one eligibility trace per (output neuron, kernel weight)."""
+def _per_synapse_reference(tr, data, target, online=False):
+    """The paper's equations run forward in time with one eligibility trace per (output neuron, kernel weight).
+    online: the causal variant, step by step: eps(t) = the patches of the presynaptic alpha-trace at the
+    switches of step t, and no kappa-filter."""
     net = tr.network
     n = net.n_blocks
     onehot = F.one_hot(target, C).float()
@@ -96,13 +99,16 @@ def _per_synapse_reference(tr, data, target):
     trace = [None] * n
     grads = [torch.zeros_like(w) for w in tr._weights]
     trace_out = torch.zeros(B, net.fc.in_features)
+    x_bar = [0.0] * n
     with torch.no_grad():
         per_step = []
         for t in range(T):
             spk, step = data[t], []
             for l in range(n):
                 conv, k = tr.convs[l], tr.pools[l].kernel_size
-                patches = F.unfold(spk, conv.kernel_size, padding=conv.padding)  # [B, Cin*k*k, Hc*Wc]
+                x_bar[l] = tr.alphas[l] * x_bar[l] + spk
+                pre = x_bar[l] if online else spk
+                patches = F.unfold(pre, conv.kernel_size, padding=conv.padding)  # [B, Cin*k*k, Hc*Wc]
                 cur = conv(spk)
                 pooled, idx = F.max_pool2d(cur, k, stride=k, return_indices=True)  # idx into Hc*Wc
                 c_out = pooled.shape[1]
@@ -112,9 +118,9 @@ def _per_synapse_reference(tr, data, target):
                                   for c in range(c_out)], dim=1)  # [B, C, Cin*k*k, P]
                 spk, mem = tr.lifs[l](pooled)
                 psi = tr._psi(mem, tr.thresholds[l]).flatten(2)  # [B, C, P]
-                eps[l] = dc if eps[l] is None else tr.alphas[l] * eps[l] + dc
+                eps[l] = dc if (eps[l] is None or online) else tr.alphas[l] * eps[l] + dc
                 e = psi.unsqueeze(2) * eps[l]
-                trace[l] = e if trace[l] is None else tr.kappa * trace[l] + e
+                trace[l] = e if (trace[l] is None or online) else tr.kappa * trace[l] + e
                 step.append(trace[l].clone())
             z_last = spk.flatten(1)
             _, logits = net.lif_out(net.fc(z_last))
@@ -166,17 +172,18 @@ def test_eprop_conv_deferred_equals_per_synapse():
     asked = ("make test-eprop-conv\npytest tests/test_report_eprop_conv.py -s\n"
              f"tiny Conv {IN_SHAPE} -> 4C3-MP2 -> 6C3-MP2 -> FC {C}, T={T}, batch={B}; feedback symmetric_last and random")
     lines, rels = [], []
-    for feedback in ("symmetric_last", "random"):
+    for feedback, trace in (("symmetric_last", "exact"), ("random", "exact"), ("symmetric_last", "online")):
         for beta, theta in [(0.9, 1.0), (0.7, 0.5)]:
             data, target = _data()
             net = _net([4, 6], beta, theta)
-            g, tr = _trainer_grads(net, data, target, feedback)
-            ref = _per_synapse_reference(tr, data, target)
+            g, tr = _trainer_grads(net, data, target, feedback, trace)
+            ref = _per_synapse_reference(tr, data, target, online=trace == "online")
             r = [_rel(a, b) for a, b in zip(g, ref)]
             rels += r
-            lines.append(f"{feedback} decay={beta} v_th={theta}: relative error per weight "
+            lines.append(f"{feedback}/{trace} decay={beta} v_th={theta}: relative error per weight "
                          + " ".join(f"{x:.1e}" for x in r) + f"; |W1 grad|={float(ref[0].norm()):.3g}")
-    checks = {"deferred vs per-synapse, relative error per weight -> < 1e-5": all(x < 1e-5 for x in rels)}
+    checks = {"deferred vs per-synapse (exact), step-by-step (online), relative error per weight -> < 1e-5":
+              all(x < 1e-5 for x in rels)}
     show("eprop-conv deferred = per-synapse", asked, {"out": lines}, checks)
 
 
