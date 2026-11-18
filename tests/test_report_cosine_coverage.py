@@ -40,7 +40,7 @@ def _shaped_loader(base_name, shape):
 
     base = LOADER_REGISTRY[base_name]
 
-    def loader(**kw):
+    def loader(**kw):  # same signature as the synthetic loader; removed from the registry after the run
         return tuple([(d.reshape(*d.shape[:2], *shape), t) for d, t in split] for split in base(**kw))
 
     name = f"{base_name}_shaped"
@@ -78,6 +78,10 @@ def _run_one(name, synthetic_dataset, tmp_path, caplog):
             experiment._train_and_evaluate(spec, out, logging.getLogger("test_cosine_coverage"))
     finally:
         torch.optim.lr_scheduler.CosineAnnealingLR = real
+    if name == "eprop_conv":
+        from datasets import LOADER_REGISTRY
+
+        LOADER_REGISTRY.pop(synthetic_dataset)
     alive = [o for o in gc.get_objects()
              if isinstance(o, torch.optim.Optimizer) and id(o) not in before]
     warned = any("no torch optimizer" in r.getMessage() for r in caplog.records)
