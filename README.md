@@ -56,6 +56,8 @@ python3 run_exp_campaign.py --benchmarking config/paper_benchmarking.yaml --name
 
 # E-prop on feed-forward FC networks (eprop_ff): gradient check against autograd, CPU, seconds
 make test-eprop-ff
+# E-prop on convolutional networks (eprop_conv): exact form vs the paper's per-synapse equations, and vs autograd, CPU, seconds
+make test-eprop-conv
 ```
 
 ---
@@ -245,6 +247,7 @@ neurotrain/
 | Deep Continuous Local Learning | `decolle` | FC · Conv |
 | Eligibility Propagation | `eprop` | RC |
 | E-prop on feed-forward networks (extension) | `eprop_ff` | FC |
+| E-prop on convolutional networks (extension) | `eprop_conv` | Conv |
 | Event-Driven Symmetric RTRL | `esd_rtrl` | FC · RC · Conv |
 | Event-based Three-factor Local Plasticity | `etlp` | FC · RC |
 | Online Spatio-Temporal Learning | `ostl` | FC · RC |
