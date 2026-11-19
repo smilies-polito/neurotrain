@@ -35,8 +35,8 @@ Readout: dW_fc = sum_t err(t)^T F_kappa(z_last)(t), as EpropFFTrainer.
   exact   the reordering above: E-prop's update exactly. Primary.
   online  causal approximation: no kappa-filter on the hidden eligibility, and eps(t) replaced by the
           presynaptic trace x_bar(t) = alpha*x_bar(t-1) + x(t) routed through the pool switches of step t,
-          so dW = sum_t [x_bar(t) -> conv-weight-grad] (psi(t) * L(t)). Every term is available at step t
-          (computed here in one batched call at the end, which gives the same sum).
+          so dW = sum_t [x_bar(t) -> conv-weight-grad] (psi(t) * L(t)), accumulated at every step: causal,
+          and its memory does not grow with T.
 
 The pre-reset membrane: ``snn.Leaky`` with ``reset_delay=True`` returns v^t before the reset of step t
 (see ``eprop_ff_trainer.py``). The trainer walks the blocks itself (conv -> max-pool with indices -> LIF),
@@ -135,7 +135,7 @@ class EpropConvTrainer(BaseTrainer):
 
     @torch.no_grad()
     def train_sample(self, data: torch.Tensor, target: torch.Tensor):
-        """One batch: forward through time storing x, ψ and the pool switches, then the exact E-prop update.
+        """One batch: forward through time, then one E-prop update (built at the end for trace=exact, step by step for online).
 
         Args:
             data:   [T, B, C, H, W] input, or [T, B, C*H*W] (reshaped to the network's in_shape).
@@ -149,49 +149,60 @@ class EpropConvTrainer(BaseTrainer):
         onehot = F.one_hot(target, self.network.n_classes).float()
 
         self.network.reset()
-        xs = [[] for _ in range(n)]      # input of block l at every step (its alpha-trace for trace=online)
+        online = self.trace == "online"
+        # trace=exact keeps the input, ψ and the pool switches of block l at every step;
+        # trace=online keeps only the presynaptic α-trace and accumulates its update at every step.
+        xs = [[] for _ in range(n)]
+        psis = [[] for _ in range(n)]
+        idxs = [[] for _ in range(n)]
         x_bar = [0.0] * n
-        psis = [[] for _ in range(n)]    # ψ of block l at every step
-        idxs = [[] for _ in range(n)]    # max-pool switches of block l at every step (pooled blocks only)
         errs = []
+        grads = [torch.zeros_like(conv.weight) for conv in self.convs]
         trace_out = torch.zeros(batch_size, self.network.fc.in_features, device=data.device)  # F_κ(z_last)
         grad_fc = torch.zeros_like(self.network.fc.weight)
         logits_sum = torch.zeros(batch_size, self.network.n_classes, device=data.device)
 
         for t in range(num_timesteps):
             spk = data[t]
+            step_x, step_psi, step_idx = [], [], []
             for l in range(n):
-                if self.trace == "online":
-                    x_bar[l] = self.alphas[l] * x_bar[l] + spk
-                    xs[l].append(x_bar[l])
-                else:
-                    xs[l].append(spk)
+                x_bar[l] = self.alphas[l] * x_bar[l] + spk
+                step_x.append(x_bar[l] if online else spk)
                 cur = self.convs[l](spk)
                 if self.pools[l] is not None:
                     k = self.pools[l].kernel_size
                     cur, idx = F.max_pool2d(cur, k, stride=k, return_indices=True)
-                    idxs[l].append(idx)
+                    step_idx.append([idx])
+                else:
+                    step_idx.append([])
                 spk, mem = self.lifs[l](cur)
-                psis[l].append(self._psi(mem, self.thresholds[l]))
+                step_psi.append(self._psi(mem, self.thresholds[l]))
             z_last = spk.flatten(1)
             _, logits = self.network.lif_out(self.network.fc(z_last))
             logits_sum += logits
             err = F.softmax(logits, dim=1) - onehot
-            errs.append(err)
             trace_out = self.kappa * trace_out + z_last
             grad_fc += err.t() @ trace_out
 
-        # err filtered backwards by κ: L~_l(t) = err~(t) @ M_l^T for every block (L is linear in err).
-        # trace=online keeps L(t) and psi(t) * L(t) unfiltered.
-        exact = self.trace == "exact"
-        err_tilde = self._backward_filter(torch.stack(errs), self.kappa) if exact else torch.stack(errs)
-        grads = []
-        for l in range(n):
-            signal = (err_tilde @ self._feedback(l).t()).reshape(num_timesteps, batch_size, *self.block_shapes[l])
-            delta = torch.stack(psis[l]) * signal
-            if exact:
-                delta = self._backward_filter(delta, self.alphas[l])
-            grads.append(self._conv_weight_grad(l, torch.stack(xs[l]), delta, idxs[l]))
+            if online:  # causal: the update of step t needs only step t's quantities and the α-trace
+                for l in range(n):
+                    signal = (err @ self._feedback(l).t()).reshape(batch_size, *self.block_shapes[l])
+                    grads[l] += self._conv_weight_grad(l, step_x[l].unsqueeze(0), (step_psi[l] * signal).unsqueeze(0),
+                                                       step_idx[l])
+            else:
+                errs.append(err)
+                for l in range(n):
+                    xs[l].append(step_x[l])
+                    psis[l].append(step_psi[l])
+                    idxs[l] += step_idx[l]
+
+        if not online:
+            # err filtered backwards by κ: L~_l(t) = err~(t) @ M_l^T for every block (L is linear in err).
+            err_tilde = self._backward_filter(torch.stack(errs), self.kappa)
+            for l in range(n):
+                signal = (err_tilde @ self._feedback(l).t()).reshape(num_timesteps, batch_size, *self.block_shapes[l])
+                delta = self._backward_filter(torch.stack(psis[l]) * signal, self.alphas[l])
+                grads[l] = self._conv_weight_grad(l, torch.stack(xs[l]), delta, idxs[l])
         grads.append(grad_fc)
 
         self._apply_grads(grads, batch_size)
