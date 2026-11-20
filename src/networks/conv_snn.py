@@ -12,9 +12,9 @@ is_recurrent = False
 
 # Named stacks. Each entry is (channels, kernel_sizes, pool_sizes, paddings) per block; a pool size of 1 means no pooling.
 PRESETS = {
-    # snnTorch tutorial baseline, the default: 12C5-MP2-32C5-MP2-FC
+    # snnTorch tutorial baseline: 12C5-MP2-32C5-MP2-FC
     "small": dict(channels=[12, 32], kernel_sizes=[5, 5], pool_sizes=[2, 2], paddings=[0, 0]),
-    # table preset: 64C3-128C3-MP-256C3-MP-256C3-MP-FC ("same" padding keeps 32x32 inputs alive through four blocks)
+    # the default (table and heatmap preset): 64C3-128C3-MP-256C3-MP-256C3-MP-FC ("same" padding keeps 32x32 inputs alive through four blocks)
     "medium": dict(channels=[64, 128, 256, 256], kernel_sizes=[3, 3, 3, 3], pool_sizes=[1, 2, 2, 2], paddings=[1, 1, 1, 1]),
 }
 
@@ -23,8 +23,8 @@ class ConvSNN(BaseSNN):
     """
     Configurable conv-SNN: a stack of ``Conv -> (MaxPool) -> LIF`` blocks, then FC -> integrator head.
 
-    The stack comes from ``preset`` ("small" = 12C5-MP2-32C5-MP2, the default; "medium" =
-    64C3-128C3-MP-256C3-MP-256C3-MP) or from the explicit per-block lists ``channels``,
+    The stack comes from ``preset`` ("small" = 12C5-MP2-32C5-MP2; "medium" =
+    64C3-128C3-MP-256C3-MP-256C3-MP, the default) or from the explicit per-block lists ``channels``,
     ``kernel_sizes``, ``pool_sizes`` (1 = no pooling) and ``paddings``, which override the preset.
 
     Layers stay visible to trainers as ``conv{i}`` / ``pool{i}`` (only when pooled) / ``lif{i}``
@@ -43,7 +43,7 @@ class ConvSNN(BaseSNN):
         threshold: float = 1.0,
         surrogate: str = "fast_sigmoid",
         out_beta: float = 1.0,
-        preset: str = "small",
+        preset: str = "medium",
         channels: Sequence[int] | None = None,
         kernel_sizes: Sequence[int] | None = None,
         pool_sizes: Sequence[int] | None = None,

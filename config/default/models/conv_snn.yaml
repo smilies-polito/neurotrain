@@ -1,10 +1,11 @@
 # Convolutional SNN with LIF neurons.
-# Configurable stack (preset: small | medium, or channels / kernel_sizes / pool_sizes / paddings per block); default 12C5-MP2 -> 32C5-MP2 -> FC -> LIF(out)
+# Configurable stack (preset: small | medium, or channels / kernel_sizes / pool_sizes / paddings per block); default medium = 64C3 -> 128C3 -> MP -> 256C3 -> MP -> 256C3 -> MP -> FC -> LIF(out)
 # Works with spatial (image) datasets.
 
 default:
   name: conv_snn
   net_type: conv
+  preset: medium
   in_shape: [3, 32, 32]
   num_classes: 10
   beta:

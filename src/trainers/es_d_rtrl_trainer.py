@@ -29,6 +29,8 @@ class StepLayer:
     mem: torch.Tensor
     is_recurrent: bool = False
     rec_weight: torch.Tensor | None = None
+    pre_reset_mem: torch.Tensor | None = None  # membrane the spike was taken at, when the layer returns it after the reset
+    conv_out: torch.Tensor | None = None  # ConvSNN: the conv output before the optional pool (preact = pool(conv_out))
 
 
 class ESDRTRLTrainer(BaseTrainer):
@@ -98,8 +100,8 @@ class ESDRTRLTrainer(BaseTrainer):
             return "rsnn"
         if hasattr(probe, "synapses") and hasattr(probe, "neurons"):
             return "fcsnn"
-        if all(hasattr(probe, name) for name in ("conv1", "pool1", "lif1", "conv2", "pool2", "lif2", "fc", "lif_out")):
-            return "convsnn"
+        if all(hasattr(probe, name) for name in ("n_blocks", "conv1", "lif1", "fc", "lif_out")):
+            return "convsnn"  # ConvSNN with any number of conv{i} -> (pool{i}) -> lif{i} blocks
         if (
             hasattr(probe, "conv1")
             and hasattr(probe, "lif1")
@@ -184,7 +186,12 @@ class ESDRTRLTrainer(BaseTrainer):
 
     def _hidden_jacobian_diag(self, z_prev: torch.Tensor, neuron: nn.Module) -> torch.Tensor:
         beta = self._get_beta(neuron)
-        return beta * (1.0 - z_prev)
+        if getattr(neuron, "reset_mechanism", "subtract") == "zero":
+            return beta * (1.0 - z_prev)
+        return torch.full_like(z_prev, beta)  # subtract reset, detached: the state only decays
+
+    def _surrogate_membrane(self, layer: StepLayer) -> torch.Tensor:
+        return layer.mem if layer.pre_reset_mem is None else layer.pre_reset_mem
 
     # ============================================================
     # Forward step builders
@@ -200,6 +207,9 @@ class ESDRTRLTrainer(BaseTrainer):
         for i, (fc, rlif) in enumerate(zip(self.network.input_layers, self.network.recurrent_layers)):
             cur = fc(spk_in)
             spk, mem = rlif(cur)
+            # RLeaky returns the membrane after this step's reset; add back what the step removed (as RSNN.forward
+            # does: the trainer calls the layers itself, so ``network.pre_reset_mem`` would be stale).
+            pre_reset = mem + (spk.detach() - rlif.reset) * rlif.threshold if rlif.reset_mechanism_val == 0 else None
             layers.append(
                 StepLayer(
                     name=f"hidden_{i}",
@@ -211,6 +221,7 @@ class ESDRTRLTrainer(BaseTrainer):
                     mem=mem,
                     is_recurrent=True,
                     rec_weight=rlif.recurrent.weight,
+                    pre_reset_mem=pre_reset,
                 )
             )
             spk_in = spk
@@ -243,7 +254,7 @@ class ESDRTRLTrainer(BaseTrainer):
             spk_next, mem = lif(cur)
             layers.append(
                 StepLayer(
-                    name=f"layer_{i}",
+                    name="output" if i == len(self.network.synapses) - 1 else f"layer_{i}",
                     synapse=fc,
                     neuron=lif,
                     syn_input=spk,
@@ -263,39 +274,31 @@ class ESDRTRLTrainer(BaseTrainer):
 
         layers: list[StepLayer] = []
 
-        syn_in1 = x_t
-        cur1 = self.network.pool1(self.network.conv1(syn_in1))
-        spk1, mem1 = self.network.lif1(cur1)
-        layers.append(
-            StepLayer(
-                name="conv1",
-                synapse=self.network.conv1,
-                neuron=self.network.lif1,
-                syn_input=syn_in1,
-                preact=cur1,
-                spk=spk1,
-                mem=mem1,
-                is_recurrent=False,
+        # Same order as ConvSNN.forward: conv{i} -> pool{i} (only when the block pools) -> lif{i}
+        spk = x_t
+        for i in range(1, self.network.n_blocks + 1):
+            conv = getattr(self.network, f"conv{i}")
+            pool = getattr(self.network, f"pool{i}", None)
+            lif = getattr(self.network, f"lif{i}")
+            syn_in = spk
+            conv_out = conv(syn_in)
+            cur = conv_out if pool is None else pool(conv_out)
+            spk, mem = lif(cur)
+            layers.append(
+                StepLayer(
+                    name=f"conv{i}",
+                    synapse=conv,
+                    neuron=lif,
+                    syn_input=syn_in,
+                    preact=cur,
+                    spk=spk,
+                    mem=mem,
+                    is_recurrent=False,
+                    conv_out=conv_out,
+                )
             )
-        )
 
-        syn_in2 = spk1
-        cur2 = self.network.pool2(self.network.conv2(syn_in2))
-        spk2, mem2 = self.network.lif2(cur2)
-        layers.append(
-            StepLayer(
-                name="conv2",
-                synapse=self.network.conv2,
-                neuron=self.network.lif2,
-                syn_input=syn_in2,
-                preact=cur2,
-                spk=spk2,
-                mem=mem2,
-                is_recurrent=False,
-            )
-        )
-
-        syn_in3 = spk2.flatten(1)
+        syn_in3 = spk.flatten(1)
         cur3 = self.network.fc(syn_in3)
         spk3, mem3 = self.network.lif_out(cur3)
         layers.append(
@@ -427,10 +430,24 @@ class ESDRTRLTrainer(BaseTrainer):
         self,
         layer: StepLayer,
         grad_output: torch.Tensor,
+        eps_x: torch.Tensor,
     ) -> torch.Tensor | None:
         weight = getattr(layer.synapse, "weight", None)
         if weight is None:
             return None
+        if isinstance(layer.synapse, nn.Linear):
+            return grad_output.t() @ eps_x  # Eq. (6): L^T eps_x, the presynaptic trace and not the instant input
+        if layer.conv_out is not None:
+            # Eq. (6) for a ConvSNN conv: route L back through this step's pool to the conv output, then
+            # correlate it with the presynaptic trace eps_x (the conv's own weight gradient, input eps_x).
+            conv = layer.synapse
+            grad_conv_out = torch.autograd.grad(
+                outputs=layer.preact, inputs=layer.conv_out, grad_outputs=grad_output, retain_graph=True,
+            )[0]
+            return torch.nn.grad.conv2d_weight(
+                eps_x, weight.shape, grad_conv_out,
+                stride=conv.stride, padding=conv.padding, dilation=conv.dilation, groups=conv.groups,
+            )
 
         grad_w = torch.autograd.grad(
             outputs=layer.preact,
@@ -491,7 +508,10 @@ class ESDRTRLTrainer(BaseTrainer):
             loss_t = F.cross_entropy(output_mem, target, reduction="mean")
             loss_accum = loss_accum + loss_t.detach()
 
-            mems = [layer.mem for layer in layers]
+            # Hidden layers: the signal at the spikes, dL/dz; the surrogate psi enters once, in eps_f. (The
+            # returned membrane of r_snn is off the autograd path, so dL/dmem would be None there.) Output
+            # layer: the integrator head never spikes, so the signal is dL/dmem.
+            mems = [layer.spk for layer in layers[:-1]] + [layers[-1].mem]
             learning_signals_raw = torch.autograd.grad(
                 outputs=loss_t,
                 inputs=mems,
@@ -515,23 +535,24 @@ class ESDRTRLTrainer(BaseTrainer):
             for i, layer in enumerate(layers):
                 # Output layer with threshold=1e9 (integrator head) would give D_f ≈ 0 from
                 # the surrogate gradient; use identity (ones) so output weights can still learn.
-                is_identity_out = (self.model_kind == "vgg9" and layer.name == "output") or (
-                    layer.name == "output" and getattr(self.network, "out_integrator", False)
+                is_identity_out = layer.name == "output" and (
+                    self.model_kind == "vgg9" or getattr(self.network, "out_integrator", False)
                 )
                 if is_identity_out:
-                    D_f_diag = torch.ones_like(layer.mem)
-                    D_diag = torch.ones_like(layer.mem)
+                    # Integrator head: the output trace accumulates the presynaptic input with the head's own
+                    # decay (out_beta), and D_f = 1.
+                    eps_x[i] = self._get_beta(layer.neuron) * eps_x[i] + layer.syn_input.detach()
+                    eps_f[i] = torch.ones_like(layer.mem)
                 else:
-                    D_f_diag = self._surrogate_gradient(layer.mem, layer.neuron).detach()
+                    D_f_diag = self._surrogate_gradient(self._surrogate_membrane(layer), layer.neuron).detach()
                     D_diag = self._hidden_jacobian_diag(z_prev[i], layer.neuron).detach()
-
-                eps_x[i] = alpha * eps_x[i] + layer.syn_input.detach()
-                eps_f[i] = alpha * D_diag * eps_f[i] + (1.0 - alpha) * D_f_diag
+                    eps_x[i] = alpha * eps_x[i] + layer.syn_input.detach()
+                    eps_f[i] = alpha * D_diag * eps_f[i] + (1.0 - alpha) * D_f_diag
 
                 Lf = learning_signals[i].detach() * eps_f[i]
                 Lf = self._group_lr_scale(layer) * Lf
 
-                grad_w = self._compute_synapse_grad(layer, grad_output=Lf)
+                grad_w = self._compute_synapse_grad(layer, grad_output=Lf, eps_x=eps_x[i])
                 weight = getattr(layer.synapse, "weight", None)
                 if weight is not None:
                     self._accumulate_param_grad(weight, grad_w)

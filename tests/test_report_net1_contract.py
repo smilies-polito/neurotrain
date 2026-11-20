@@ -39,7 +39,7 @@ SUPPORTED = {
     "stsf": ("fc_snn", "r_snn"),
     "ostl": ("fc_snn", "r_snn"),
     "osttp": ("fc_snn", "r_snn"),
-    "esd_rtrl": ("fc_snn", "r_snn"),
+    "esd_rtrl": ("fc_snn", "r_snn", "conv_snn"),
     "etlp": ("fc_snn", "r_snn"),
     "eprop": ("r_snn",),
 }

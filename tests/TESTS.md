@@ -281,6 +281,55 @@ NET6. The heatmap (Experiment E) configs carry the widths decided on 30 Oct (spe
 Expected:
 - `PASS every heatmap experiment: resolved hidden sizes -> the table above, for every trainer`
 
+### test_report_heatmap_config.py  (`make test-heatmap-config`)
+Fig. 4 heatmap rerun (Experiment E, 19 Nov 2026). `config/heatmap.yaml` (10 trainers x FC / RC / Conv x 8 datasets, 10 trials x 20 epochs) resolves to 171 experiments after the compatibility filter; every `conv_snn` cell has `preset: medium` and no `hidden_sizes` (the Conv default is now the medium preset; `tests/snapshots/benchmark_specs.json` regenerated for exactly that added key on the 35 Conv specs); E-prop RC and BPTT RC have the same width. Seam: `from_benchmarking("config/heatmap.yaml")`, no training.
+Expected:
+- `PASS config/heatmap.yaml -> 171 experiments`
+- `PASS every conv_snn cell -> preset medium, no hidden_sizes`
+
+### test_report_heatmap_split.py  (`make test-heatmap-split`)
+Fig. 4 heatmap rerun, two-job launch. `config/heatmap_a.yaml` (ottt, osttp, tp: 62 experiments, about 157 h) and `config/heatmap_b.yaml` (the other seven trainers: 109 experiments, about 154 h) differ from `config/heatmap.yaml` only in the trainer list. Every cell is its own Optuna study seeded by `runtime.seed`, so splitting by trainer gives the same results as one command. Seam: `from_benchmarking` on the three configs, resolved specs compared as JSON, no training.
+Expected:
+- `PASS no experiment in both jobs`
+- `PASS a + b -> the 171 experiments of heatmap.yaml, identical specs`
+
+### test_report_tr8_etlp.py  (`make test-tr8-etlp`)
+TR8 (heatmap plan, phase 2). ETLP's recurrent eligibility at step t is built from the trace of the spikes up to step t-1 (the recurrent input at t is z^{t-1}); before the fix the trace already held z^t, one step early. The review measured the effect as negligible; this pins the timing. Seam: `ETLPTrainer.train_sample` on a tiny `r_snn` with scripted hidden spikes (one, at t=0) and membrane at threshold, reading the recurrent gradient emitted at each step, CPU.
+Expected:
+- `PASS t=0: no recurrent gradient (the spike z^0 is not yet a presynaptic input)`
+- `PASS t=1: the spike of t=0 appears`
+- `PASS t=2: the trace decays by beta`
+
+### test_report_tr5_ostl.py  (`make test-tr5-ostl`)
+TR5 (heatmap plan, phase 3). OSTL no longer forces `reset_mechanism` to zero and builds its state Jacobian from the reset the layer really uses (subtract: d; zero: d(1-y), reset detached as in snnTorch). Seam: `OSTLTrainer.train_sample` on a tiny `fc_snn` (hidden + integrator head), the hidden weight update read through `_apply_update`, compared with autograd through the hidden membrane using the same spatial-only learning signal; plus an `r_snn` checked for an unchanged `reset_mechanism`. CPU.
+Expected:
+- `PASS subtract reset: cosine with autograd >= 0.99`
+- `PASS zero reset: cosine with autograd >= 0.99`
+- `PASS RLeaky keeps its reset_mechanism`
+
+### test_report_tr6_osttp.py  (`make test-tr6-osttp`)
+TR6 (heatmap plan, phase 4). On `r_snn`, OSTTP's recurrent eligibility keeps only the neuron's own H_ii in J_y (diagonal RTRL, no mixing of other neurons' terms through the dense H), its surrogate is taken at `network.pre_reset_mem`, and the output layer on the integrator head is updated without a surrogate. Seam: `OSTTPTrainer.train_sample` on a tiny one-hidden-layer `r_snn` (dense H of norm 0.3, subtract reset), updates read through `_apply_update`; references written in the test from the recorded spikes and membranes (diagonal RTRL by hand for the input and recurrent weights; autograd for the output weights). CPU.
+Expected:
+- `PASS the hidden layer spikes (the check is not vacuous)`
+- `PASS hidden input weights: cosine with diagonal RTRL >= 0.99`, `PASS hidden recurrent weights: cosine with diagonal RTRL >= 0.99`
+- `PASS hidden input weights: closer to RTRL at pre-reset psi than at post-reset psi`
+- `PASS output weights: non-zero update`, `PASS output weights: cosine with autograd >= 0.99`
+
+### test_report_tr1_esd_rtrl.py  (`make test-tr1-esd-rtrl`)
+TR1 (heatmap plan, phase 5). ES-D-RTRL gives every weight a non-zero update on `fc_snn` and `r_snn`: the hidden learning signal is taken at the spikes (r_snn's returned membrane is off the autograd path, so the old signal was None and the RC hidden weights never moved), the surrogate enters once (in eps_f), the synapse gradient is `L^T eps_x` (the presynaptic trace), the integrator head (the last layer of FC, RC and Conv) has D_f = 1 and a trace decaying with `out_beta`, the surrogate sits at the pre-reset membrane on `r_snn` (computed in the trainer's own forward, as the trainer bypasses `network.forward`; the test runs a forward of another batch size first so a stale `network.pre_reset_mem` would crash), and the state Jacobian follows the neuron's reset (subtract: beta; zero: beta(1-z)). Seam: `ESDRTRLTrainer.train_sample` on tiny networks with `use_optimizer=False`, gradients read from `.grad`; the output reference is autograd of the integrator, the hidden reference is BPTT on a copy of the net (cosine and norm ratio reported). CPU.
+Expected:
+- `PASS ... non-zero update` for every weight of both networks
+- `PASS ... output weights: cosine with autograd >= 0.99`
+- `PASS ... positive cosine with BPTT` for the hidden and recurrent weights
+- `PASS subtract reset: beta for every neuron`, `PASS zero reset: beta (1 - z_prev)`
+
+### test_report_esd_rtrl_conv.py  (`make test-esd-rtrl-conv`)
+Heatmap plan, after phase 5. ES-D-RTRL trains a `conv_snn` with any number of blocks: the medium default (4 blocks, the first without pooling) and `preset="small"` (2 pooled blocks). Before, the trainer recognised only a 2-block net with `pool1`/`pool2` and raised "Unsupported network type" on medium. Its forward now follows `ConvSNN.forward` block by block, and a conv weight gradient uses the presynaptic trace `eps_x` (Eq. 6), like the linear layers: the learning signal goes back through the step's pool to the conv output and is correlated with `eps_x`. Seam: `ESDRTRLTrainer` on tiny `conv_snn` nets (threshold 0.1 so every block spikes with live surrogates), `use_optimizer=False`, gradients from `.grad`; references are BPTT on a copy of the net (cosine reported) and autograd of the conv -> pool pre-activation with `eps_x` = the instantaneous input. CPU.
+Expected:
+- `PASS ... N blocks, each spikes` for both presets
+- `PASS ... non-zero update` and `PASS ... positive cosine with BPTT` for every conv and fc weight
+- `PASS ... trace gradient = autograd` for every conv block, pooled or not (max rel. error 0)
+
 ### test_report_initial_firing_rate.py  (`make test-initial-firing-rate`)
 NET5 (D9). Before epoch 1, one forward pass over one training batch records the firing rate of each hidden layer (output layer left out) in `metrics.json` as `initial_firing_rate`; the initialisation is unchanged, and the pass restores the global RNG, the loader's shuffling generator and the neuron state. Seam: `experiment._train_and_evaluate` on a tiny FC network (two hidden layers) with the synthetic loader, read back through `metrics.json`; the "without" run replaces the measurement by a no-op.
 Expected:
@@ -498,3 +547,11 @@ Neuron-types plan, phase 4. E-prop uses the paper's equations for the adaptive n
 Expected:
 - `PASS input, recurrent and output weights equal after one update (torch.equal)`, `PASS the hidden layer fires (the check is not vacuous)`
 - `PASS e_ji from alif_eligibility_step equals d z_t / d W at every step (1e-6)`, `PASS the neuron spikes and e differs from the LIF form ψ·ε_v`, `PASS some e_ji is nonzero`
+
+### test_report_b8_pre_reset.py  (`make test-b8-pre-reset`)
+B8 (heatmap plan, phase 3b). On `r_snn`, ETLP's psi and OSTL's h' are evaluated at `network.pre_reset_mem[l]` (the membrane before this step's reset), not at the post-reset `mem_rec[l]`; `fc_snn` already returns the pre-reset membrane and is unchanged. Seam: `ETLPTrainer.train_sample` and `OSTLTrainer.train_sample` on a tiny one-hidden-layer `r_snn` with a strong input; the membrane given to `_surrogate` (ETLP) and the h' passed to the next step's `_compute_jacobian` (OSTL) are compared with both membranes. CPU.
+Expected:
+- `PASS the hidden layer spikes (the check is not vacuous)`
+- `PASS ETLP psi is taken at pre_reset_mem`, `PASS ETLP: pre_reset_mem differs from mem_rec for spiking neurons`
+- `PASS OSTL h' is taken at pre_reset_mem`, `PASS OSTL h' differs from the one at mem_rec for spiking neurons`
+- `PASS fc_snn: ETLP still uses mem_rec`, `PASS fc_snn: OSTL still uses mem_rec`

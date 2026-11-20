@@ -17,7 +17,8 @@ class OSTLTrainer(BaseTrainer):
     Update schedule (FW8): ``update_schedule`` is ``batch`` by default (Algorithm 1, deferred
     branch: gradients accumulated over the full sequence, one update at the end; equivalent to
     RTRL with deferred updates, gradient-equivalent to BPTT for single-layer SNNs) or ``step``
-    (online branch: weights updated at every timestep).
+    (online branch: weights updated at every timestep). With several layers the update is exact
+    only for the output layer; hidden layers get the spatial-only learning signal (Eq. 18).
 
     Optional variations (all off by default):
 
@@ -106,19 +107,8 @@ class OSTLTrainer(BaseTrainer):
             self._to_scalar(getattr(lif, "threshold", 1.0), "threshold") for lif in self.lif_layers
         ]
 
-        for idx, lif in enumerate(self.lif_layers):
-            rm = getattr(lif, "reset_mechanism", None)
-            lif_type = type(lif).__name__
-            if rm != "zero":
-                # OSTL's eligibility trace equations (Eq. 17) are derived assuming a
-                # zero (hard) reset. Coerce silently so any network can be used.
-                import warnings
-                warnings.warn(
-                    f"OSTLTrainer: coercing reset_mechanism to 'zero' on layer {idx} "
-                    f"({lif_type}) (was {rm!r}). OSTL requires zero reset for its "
-                    "eligibility trace equations."
-                )
-                lif.reset_mechanism = "zero"
+        # The state Jacobian depends on the reset the network really uses (read, never forced).
+        self.layer_zero_reset = [lif.reset_mechanism == "zero" for lif in self.lif_layers]
 
         # OSTL rnd (Eq. 26): fixed random feedback matrices B^{l+1} for l = 0 … K-2.
         # Same shape as the corresponding forward weight W^{l+1}: [n_{l+1}, n_l].
@@ -240,17 +230,19 @@ class OSTLTrainer(BaseTrainer):
             [B, n] diagonal vector   — FF layers or OSTL w/o H (Eq. 17)
             [B, n, n] full matrix    — OSTL complete on recurrent layers (Eq. 24)
         """
-        # Diagonal part (always computed): d · ((1 - y^{t-1}) - s^{t-1} · h'^{t-1})
+        # Diagonal part (always computed), from the reset the layer really uses.
         if self.integrator_head and l == self.num_layers - 1:
             # Integrator head: s^t = d·s^{t-1} + input, no reset, identity activation.
             diag_part = torch.full_like(prev_mem, self.layer_decay[l])
+        elif self.layer_zero_reset[l]:
+            # Zero reset, reset detached (as snnTorch): ds^t/ds^{t-1} = d · (1 - y^{t-1}).
+            diag_part = self.layer_decay[l] * (1.0 - prev_spk)
         else:
-            diag_part = self.layer_decay[l] * (
-                (1.0 - prev_spk) - prev_mem * prev_h_prime
-            )
+            # Subtract reset, reset detached: ds^t/ds^{t-1} = d.
+            diag_part = torch.full_like(prev_mem, self.layer_decay[l])
 
         if self.ostl_complete and self.is_recurrent_layer[l]:
-            # Eq. (24): ds^t/ds^{t-1} = H · diag(h'^{t-1}) + d · diag((1-y^{t-1}) - s^{t-1}·h'^{t-1})
+            # Eq. (24): ds^t/ds^{t-1} = H · diag(h'^{t-1}) + diag_part (the reset-dependent diagonal above)
             # g' = 1 (identity activation), so diag(g') = I and drops out.
             H = self.rec_weights[l]                                  # [n, n]
             H_term = H.unsqueeze(0) * prev_h_prime.unsqueeze(1)      # [B, n, n]
@@ -392,7 +384,10 @@ class OSTLTrainer(BaseTrainer):
                 if self.integrator_head and l == self.num_layers - 1:
                     h_prime_t = torch.ones_like(mem_t)  # identity activation: the head never fires
                 else:
-                    h_prime_t = 1.0 - torch.tanh(mem_t - self.layer_threshold[l]).pow(2)
+                    # h' is taken at the membrane before this step's reset (B8); r_snn exposes it
+                    pre_reset = getattr(self.network, "pre_reset_mem", None)
+                    v_t = pre_reset[l] if pre_reset and pre_reset[l] is not None else mem_t
+                    h_prime_t = 1.0 - torch.tanh(v_t - self.layer_threshold[l]).pow(2)
                 h_prime.append(h_prime_t)
 
                 # State Jacobian ds^t/ds^{t-1}:

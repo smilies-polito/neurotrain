@@ -254,6 +254,12 @@ class ETLPTrainer(BaseTrainer):
             for l in range(len(self.linear_layers))
         ]
 
+        # Last step's output spikes of each recurrent layer, z^{t-1}
+        spk_prev: List[Optional[torch.Tensor]] = [
+            torch.zeros_like(eps_rec[l]) if self.is_recurrent_layer[l] else None
+            for l in range(len(self.linear_layers))
+        ]
+
         total_loss = torch.zeros((), device=device, dtype=dtype)
 
         # -----------------------------------------------------------------------
@@ -276,13 +282,14 @@ class ETLPTrainer(BaseTrainer):
                     x_l = x_l.flatten(1)
                 eps_pre[l] = self.layer_decay[l] * eps_pre[l] + x_l.to(dtype=dtype)
 
-            # Eq. 7 (recurrent variant): ε_rec ← β · ε_rec + spk[l]
-            # spk_rec[l] is the current output of lif_layers[l], which is the
-            # pre-synaptic spike for the recurrent weight at the next timestep.
+            # Eq. 7 (recurrent variant): ε_rec ← β · ε_rec + z^{t-1}
+            # The recurrent input at step t is the layer's own spike of step t-1, so the trace
+            # takes spk_prev (zeros at t=0) and only afterwards this step's spikes become spk_prev.
             # Always updated (before the stochastic gate) so traces are continuous.
             for l in range(len(self.linear_layers)):
                 if self.is_recurrent_layer[l]:
-                    eps_rec[l] = self.layer_decay[l] * eps_rec[l] + spk_rec[l].to(dtype=dtype)
+                    eps_rec[l] = self.layer_decay[l] * eps_rec[l] + spk_prev[l]
+                    spk_prev[l] = spk_rec[l].to(dtype=dtype)
 
             # -------------------------------------------------------------------
             # Stochastic teaching event (Algorithm 1):
@@ -304,7 +311,10 @@ class ETLPTrainer(BaseTrainer):
                 if self.integrator_head and l == len(self.linear_layers) - 1:
                     psi = torch.ones_like(mem_rec[l])                 # identity activation (never fires)
                 else:
-                    psi = self._surrogate(mem_rec[l], thresh)         # [B, n_out_l]
+                    # psi is taken at the membrane before this step's reset (B8); r_snn exposes it
+                    pre_reset = getattr(self.network, "pre_reset_mem", None)
+                    v_t = pre_reset[l] if pre_reset and pre_reset[l] is not None else mem_rec[l]
+                    psi = self._surrogate(v_t, thresh)                # [B, n_out_l]
 
                 # Eq. 10 (LIF): eligibility trace  e = φ · ε_pre
                 # (ε_adapt = 0 for standard snnTorch Leaky)

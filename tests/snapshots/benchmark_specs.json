@@ -1522,6 +1522,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -1613,6 +1614,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -1704,6 +1706,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 11,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -1791,6 +1794,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -1878,6 +1882,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -1967,6 +1972,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -2052,6 +2058,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3010,6 +3017,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3117,6 +3125,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3224,6 +3233,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 11,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3327,6 +3337,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3430,6 +3441,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3535,6 +3547,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -3636,6 +3649,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6164,6 +6178,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6269,6 +6284,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6374,6 +6390,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 11,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6475,6 +6492,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6576,6 +6594,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6679,6 +6698,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -6778,6 +6798,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -13217,6 +13238,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -13312,6 +13334,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -13407,6 +13430,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 11,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -13498,6 +13522,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -13589,6 +13614,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -13682,6 +13708,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -13771,6 +13798,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16082,6 +16110,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16176,6 +16205,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16270,6 +16300,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 11,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16360,6 +16391,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16450,6 +16482,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16542,6 +16575,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,
@@ -16630,6 +16664,7 @@
     "name": "conv_snn",
     "net_type": "conv",
     "num_classes": 10,
+    "preset": "medium",
     "threshold": {
      "max": 1.5,
      "min": 0.5,

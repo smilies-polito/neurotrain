@@ -1,0 +1,16 @@
+# Fig. 4 heatmap rerun, job a of 2: the cells of config/heatmap.yaml for these trainers, about 157 h (3 trainers: ottt, osttp, tp).
+# Same settings as heatmap.yaml, trainers split so that a + b = heatmap.yaml (tests/test_report_heatmap_split.py).
+#   python run_exp_campaign.py --benchmarking config/heatmap_a.yaml --name heatmap_a
+trainers: [ottt, osttp, tp]
+models: [fc_snn, r_snn, conv_snn]
+datasets: [MNIST, FashionMNIST, CIFAR10, SVHN, NMNIST, DVSGesture, DVSCIFAR10, SHD]
+runtime: {epochs: 20, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+opt: true
+optuna:
+  n_trials: 10
+  n_startup_trials: 3
+  direction: maximize
+  sampler: tpe
+  pruner: {type: percentile, percentile: 75, n_warmup_steps: 10, n_startup_trials: 3}
+  timeout: null
+  storage: null

@@ -53,6 +53,13 @@ python3 run_exp_campaign.py --custom config/paper_examples.yaml --name my_exp
 
 # Reproduce paper results (all trainers, Optuna HPO, 10 trials × 20 epochs)
 python3 run_exp_campaign.py --benchmarking config/paper_benchmarking.yaml --name paper
+
+# Fig. 4 heatmap rerun (171 experiments, one trial budget of 10 × 20 epochs; add --dry-run to only list them)
+python3 run_exp_campaign.py --benchmarking config/heatmap.yaml --name heatmap
+
+# The same heatmap as two jobs (a: ottt, osttp, tp; b: the rest; a + b = heatmap.yaml, checked by make test-heatmap-split)
+python3 run_exp_campaign.py --benchmarking config/heatmap_a.yaml --name heatmap_a
+python3 run_exp_campaign.py --benchmarking config/heatmap_b.yaml --name heatmap_b
 ```
 
 ---

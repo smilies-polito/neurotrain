@@ -22,13 +22,13 @@ class OSTTPTrainer(BaseTrainer):
         e_{t,W}^l = ψ_t · ε_{t,W}^l
 
     where  j_s = ∂s_t/∂s_{t-1}  (diagonal, per reset mechanism)
-           J_y = ∂s_t/∂y_{t-1}  (diagonal for Leaky, full [n,n] for RLeaky)
+           J_y = ∂s_t/∂y_{t-1}  (diagonal; for RLeaky only its own H_ii is kept)
            ψ_t = pseudo-derivative of the spiking function at s_t
 
     Jacobian components per reset mechanism:
-        zero     : j_s = β(1−y_{t-1}),  J_y[diag] = −β·s_{t-1}  [+H for RLeaky]
-        subtract : j_s = β,              J_y[diag] = −thresh      [+H for RLeaky]
-        none     : j_s = β,              J_y = H only (0 for Leaky)
+        zero     : j_s = β(1−y_{t-1}),  J_y[diag] = −β·s_{t-1}  [+H_ii for RLeaky]
+        subtract : j_s = β,              J_y[diag] = −thresh      [+H_ii for RLeaky]
+        none     : j_s = β,              J_y = H_ii only (0 for Leaky)
 
     Learning signals (Eq. 11 — DRTP):
         output layer K : L_K^t = ∂E_t / ∂y_t^K  (analytic)
@@ -415,7 +415,13 @@ class OSTTPTrainer(BaseTrainer):
 
                 # Surrogate derivative ψ_t = ∂y_t/∂s_t
                 is_head = self.integrator_head and l == self.num_layers - 1
-                psi_t = torch.ones_like(s_t) if is_head else self._psi(s_t, thresh)  # [B, n_out]
+                if is_head:
+                    psi_t = torch.ones_like(s_t)
+                else:
+                    # ψ is taken at the membrane before this step's reset (B8); r_snn exposes it
+                    pre_reset = getattr(self.network, "pre_reset_mem", None)
+                    v_t = pre_reset[l] if pre_reset and pre_reset[l] is not None else s_t
+                    psi_t = self._psi(v_t, thresh)  # [B, n_out]
 
                 # Jacobian components (split form, Eq. 8):
                 #   j_s: diagonal ∂s_t/∂s_{t-1}  [B, n_out]
@@ -433,17 +439,14 @@ class OSTTPTrainer(BaseTrainer):
                     diag_y = torch.zeros_like(y_prev)
 
                 H = self.rec_weights[l]
+                if H is not None:
+                    # Diagonal RTRL: only the neuron's own recurrent weight H_ii enters J_y (C3);
+                    # the off-diagonal H terms belong to other neurons' eligibilities.
+                    diag_y = diag_y + H.detach().diagonal()
 
                 # --- Weight (W) eligibility ---
-                # J_y · e_{t-1,W}:
-                #   Leaky: diagonal multiply  →  diag_y[b,i] * e_W[l][b,i,j]
-                #   RLeaky: (H + diag(diag_y)) @ e_{t-1,W}  →  [B, n_out, n_in]
-                if H is not None:
-                    # J_y = H + diag(diag_y) as [B, n_out, n_out]
-                    J_y = H.detach().unsqueeze(0) + torch.diag_embed(diag_y)
-                    Jy_ew = torch.bmm(J_y, e_W[l])         # [B, n_out, n_in]
-                else:
-                    Jy_ew = diag_y.unsqueeze(-1) * e_W[l]  # [B, n_out, n_in]
+                # J_y · e_{t-1,W}: diagonal multiply  →  diag_y[b,i] * e_W[l][b,i,j]
+                Jy_ew = diag_y.unsqueeze(-1) * e_W[l]      # [B, n_out, n_in]
 
                 # Eq. 8: ε_t = j_s · ε_{t-1} + x_t + J_y · e_{t-1}
                 ds_dW = x_t.unsqueeze(1).expand(-1, layer.out_features, -1)  # [B, n_out, n_in]
@@ -454,7 +457,7 @@ class OSTTPTrainer(BaseTrainer):
 
                 # --- Recurrent weight (H) eligibility (RLeaky only) ---
                 if H is not None and eps_H[l] is not None:
-                    Jy_eh = torch.bmm(J_y, e_H[l])         # [B, n_out, n_out]
+                    Jy_eh = diag_y.unsqueeze(-1) * e_H[l]  # [B, n_out, n_out]
                     rec_pre = y_prev.to(dtype=dtype)        # [B, n_out]  = y_{t-1}
                     ds_dH = rec_pre.unsqueeze(1).expand(-1, layer.out_features, -1)
                     eps_H[l] = j_s.unsqueeze(-1) * eps_H[l] + ds_dH + Jy_eh

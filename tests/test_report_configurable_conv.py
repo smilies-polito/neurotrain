@@ -1,10 +1,10 @@
-"""Report for the configurable Conv network (D11): the stack comes from the config, the old
-12C5-32C5 stays the default, and a medium preset exists for the table. CPU only, synthetic
+"""Report for the configurable Conv network (D11): the stack comes from the config, the medium
+preset (table and heatmap Conv) is the default, and the old 12C5-32C5 is preset="small". CPU only, synthetic
 CIFAR-sized input.
 
 Run with ``make test-configurable-conv``.
 
-Seam: ``NETWORK_REGISTRY["conv_snn"]`` built from config keys (default, ``preset="medium"``), then
+Seam: ``NETWORK_REGISTRY["conv_snn"]`` built from config keys (default, ``preset="small"``), then
 ``logits()`` after T steps; one batch through BPTT, OTTT, TP and DECOLLE from ``TRAINER_REGISTRY``.
 """
 
@@ -25,8 +25,8 @@ T, B, C = 2, 2, 10
 SHAPE = (3, 32, 32)
 
 # Written down by hand from the architectures (bias-free convs and Linear), not read from the code.
-DEFAULT_CONVS = [(3, 12, 5), (12, 32, 5)]  # 12C5-MP2-32C5-MP2-FC, no padding: 800 flat features
-DEFAULT_PARAMS = 3 * 12 * 25 + 12 * 32 * 25 + 800 * C  # 18_500
+SMALL_CONVS = [(3, 12, 5), (12, 32, 5)]  # 12C5-MP2-32C5-MP2-FC, no padding: 800 flat features
+SMALL_PARAMS = 3 * 12 * 25 + 12 * 32 * 25 + 800 * C  # 18_500
 MEDIUM_CONVS = [(3, 64, 3), (64, 128, 3), (128, 256, 3), (256, 256, 3)]  # 64C3-128C3-MP-256C3-MP-256C3-MP-FC
 MEDIUM_PARAMS = 3 * 64 * 9 + 64 * 128 * 9 + 128 * 256 * 9 + 256 * 256 * 9 + 4096 * C  # 1_001_152
 
@@ -55,8 +55,8 @@ def _data(g):
 
 
 def test_configurable_conv_report():
-    """Default config keeps 12C5-32C5; the medium preset builds the listed stack and yields
-    [batch, 10] logits; four trainers each run one batch on it.
+    """Default config builds the medium stack and yields [batch, 10] logits; preset="small" is
+    12C5-32C5; four trainers each run one batch on it.
     Why it matters: the table's CIFAR-10 cell needs a Conv big enough to reach 80%.
     """
     from trainers import TRAINER_REGISTRY
@@ -64,33 +64,32 @@ def test_configurable_conv_report():
     seed(0)
     asked = (
         "make test-configurable-conv\npytest tests/test_report_configurable_conv.py -s\n"
-        f"conv_snn on {SHAPE}, {C} classes; default config, then preset='medium'; T={T}, batch={B}, CPU"
+        f"conv_snn on {SHAPE}, {C} classes; default config, then preset='small'; T={T}, batch={B}, CPU"
     )
     g = torch.Generator().manual_seed(0)
     x, y = _data(g)
 
-    default, medium = _build(), _build(preset="medium")
-    for net in (default, medium):
+    medium, small = _build(), _build(preset="small")
+    for net in (small, medium):
         net.reset()
         for t in range(T):
             net(x[t])
     lg = medium.logits()
 
     through = [
-        f"default  convs {_convs(default)}  pools {_pools(default)}",
+        f"small    convs {_convs(small)}  pools {_pools(small)}",
         f"medium   convs {_convs(medium)}  pools {_pools(medium)}",
         layer_table(medium, x[0]),
     ]
     out = [f"medium logits shape {list(lg.shape)}", f"sample 0 logits  {[round(v, 3) for v in lg[0].tolist()]}"]
     numbers = [
-        f"default parameters  {_params(default)} (expect {DEFAULT_PARAMS})",
+        f"small parameters   {_params(small)} (expect {SMALL_PARAMS})",
         f"medium parameters   {_params(medium)} (expect {MEDIUM_PARAMS})",
     ]
 
     ran = {}
     for name in track(["bptt", "ottt", "tp", "decolle"], "trainers on medium Conv"):
-        kw = dict(preset="medium")
-        net = _build(**kw)
+        net = _build()
         before = [p.detach().clone() for p in net.parameters()]
         tr = TRAINER_REGISTRY[name](network=net, lr=1e-3, batch_size=B, seed=7)
         tr.reset()
@@ -104,13 +103,13 @@ def test_configurable_conv_report():
         numbers.append(f"{name:8s} one batch  {'weights changed' if ran[name] else 'FAILED ' + str(err or 'no weight changed')}")
 
     checks = {
-        "default config -> same layers and parameter count as today's 12C5-32C5": (
-            _convs(default) == DEFAULT_CONVS and _pools(default) == ["MaxPool2d"] * 2 and _params(default) == DEFAULT_PARAMS
+        "preset small -> 12C5-MP2-32C5-MP2-FC, 18_500 parameters": (
+            _convs(small) == SMALL_CONVS and _pools(small) == ["MaxPool2d"] * 2 and _params(small) == SMALL_PARAMS
         ),
-        "medium preset -> 64C3-128C3-MP-256C3-MP-256C3-MP-FC": (
+        "default config (= medium preset) -> 64C3-128C3-MP-256C3-MP-256C3-MP-FC": (
             _convs(medium) == MEDIUM_CONVS and _pools(medium) == ["MaxPool2d"] * 3 and _params(medium) == MEDIUM_PARAMS
         ),
-        "medium preset, logits() -> [batch, 10]": tuple(lg.shape) == (B, C),
+        "default config, logits() -> [batch, 10]": tuple(lg.shape) == (B, C),
         "BPTT, OTTT, TP, DECOLLE, one synthetic batch on the medium preset -> runs": all(ran.values()),
     }
     show("configurable conv", asked, {"in": [f"[time, batch, C, H, W]  {list(x.shape)}"], "through": through, "out": out, "numbers": numbers}, checks)
