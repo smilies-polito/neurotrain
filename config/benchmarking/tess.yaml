@@ -1,0 +1,24 @@
+trainers:
+  - tess
+
+models:
+  - fc_snn
+  - conv_snn
+
+datasets:
+
+runtime:
+  epochs: 20
+  device: cuda
+  seed: 42
+  neurobench: false
+
+opt: true
+
+optuna:
+  n_trials: 10
+  direction: maximize
+  sampler: tpe
+  pruner: null
+  timeout: null
+  storage: null

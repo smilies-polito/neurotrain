@@ -15,7 +15,7 @@ from show import seed, show
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"
 TABLE_TRAINERS = [
-    "bptt", "decolle", "eprop", "esd_rtrl", "etlp", "ostl", "osttp", "ottt", "stsf", "tp",
+    "bptt", "decolle", "eprop", "esd_rtrl", "etlp", "ostl", "osttp", "ottt", "stsf", "tp", "tess",
 ]
 N_SAMPLES = 1000
 # The five rules of the detailed table (spec 8_launch-fixes, D1/D2).

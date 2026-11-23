@@ -28,7 +28,7 @@ T = 5
 # (not read back from the trainers). Since FW8b every trainer left on default steps once per batch.
 EXPECTED_PER_BATCH = {
     "bptt": 1, "stsf": 1, "esd_rtrl": 1, "osttp": 1,
-    "ostl": 1, "ottt": 1, "eprop": 1, "tp": 1, "decolle": 1,
+    "ostl": 1, "ottt": 1, "eprop": 1, "tp": 1, "decolle": 1, "tess": 1,
     "etlp": 1,
 }
 

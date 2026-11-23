@@ -18,6 +18,7 @@ from trainers.es_d_rtrl_trainer import ESDRTRLTrainer
 from trainers.etlp_trainer import ETLPTrainer
 from trainers.tp_trainer import TPTrainer
 from trainers.decolle_trainer import DECOLLETrainer
+from trainers.tess_trainer import TESSTrainer
 
 TRAINER_REGISTRY: dict[str, type] = {
     "bptt":     BPTTTrainer,
@@ -30,6 +31,7 @@ TRAINER_REGISTRY: dict[str, type] = {
     "etlp":     ETLPTrainer,
     "tp":       TPTrainer,
     "decolle":  DECOLLETrainer,
+    "tess":     TESSTrainer,
 }
 
 __all__ = ["BaseTrainer", "TRAINER_REGISTRY"]
