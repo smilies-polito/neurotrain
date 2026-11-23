@@ -555,3 +555,12 @@ Expected:
 - `PASS ETLP psi is taken at pre_reset_mem`, `PASS ETLP: pre_reset_mem differs from mem_rec for spiking neurons`
 - `PASS OSTL h' is taken at pre_reset_mem`, `PASS OSTL h' differs from the one at mem_rec for spiking neurons`
 - `PASS fc_snn: ETLP still uses mem_rec`, `PASS fc_snn: OSTL still uses mem_rec`
+
+### test_report_tess.py  (`make test-tess`)
+TESS trainer (`src/trainers/tess_trainer.py`, Apolinario, Roy, Frenkel, IJCNN 2025). Every layer learns from its own local loss: a fixed square-wave projection B_l of the layer's spikes, cross-entropy on that, then the update from the presynaptic and postsynaptic traces (paper Eqs. 5-12); the output head is a plain integrator with the exact CE error. One Adam, `batch` schedule only, Leaky neurons only, feed-forward networks only (FC, Conv, VGG9). Seam: `TRAINER_REGISTRY["tess"]` on tiny networks (fc_snn 20-32-32-4, conv_snn small on 1x16x16, an 8-channel VGG9 with each head type), one fixed batch of class-dependent Bernoulli spikes (B = 16, T = 8), 30 calls of `train_sample` at lr 1e-2; `last_local_losses` is the mean local CE of each hidden layer, then the head, in the last call. CPU, about 10 s. The VGG9 test network uses `conv_gain=3.0`: at the default gain its deep blocks never fire.
+Expected:
+- `PASS B has shape (classes, layer width) = (4, 32)`, `PASS every entry of B is -1/32, 0 or +1/32`, `PASS two trainer builds give the identical B`
+- `PASS <layer>: local loss goes down (a -> b)` (fc: hidden 1, hidden 2, head; conv: conv 1, conv 2, head; VGG9, both heads: conv 1 to conv 8, head), `PASS update_count == 30`
+- `PASS update_schedule=step -> ValueError`, `PASS recurrent net -> ValueError saying feed-forward`, `PASS Synaptic neuron -> ValueError naming Synaptic`, `PASS burn_in >= T -> ValueError`
+- `PASS NaN weight -> FloatingPointError, no optimizer step`
+- `PASS conv1.weight, conv2.weight, fc.weight changed and finite`

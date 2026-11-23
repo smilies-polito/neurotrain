@@ -1,0 +1,22 @@
+name: tess
+supported_net_types: [fc, conv, vgg9]
+lr:
+  value: 1.0e-3
+  type: float
+  min: 1.0e-5
+  max: 1.0e-1
+  log: true
+lambda_pre:
+  value: 0.5
+  type: float
+  min: 0.0
+  max: 1.0
+lambda_post:
+  value: 0.2
+  type: float
+  min: 0.0
+  max: 1.0
+alpha_post: 1.0    # weight of the postsynaptic term (paper Sec. IV-A2): fixed, not searched
+psi_scale: 0.3     # height of the surrogate derivative (paper Sec. IV-A2): fixed, not searched
+lsg_pool_size: 2   # side of the pooled spike map feeding B on conv layers (paper Sec. IV-A2): fixed
+burn_in: 0         # t_l, steps before weights update (paper Sec. IV-A2): fixed

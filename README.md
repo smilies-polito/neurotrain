@@ -60,6 +60,15 @@ python3 run_exp_campaign.py --benchmarking config/heatmap.yaml --name heatmap
 # The same heatmap as two jobs (a: ottt, osttp, tp; b: the rest; a + b = heatmap.yaml, checked by make test-heatmap-split)
 python3 run_exp_campaign.py --benchmarking config/heatmap_a.yaml --name heatmap_a
 python3 run_exp_campaign.py --benchmarking config/heatmap_b.yaml --name heatmap_b
+
+# The TESS row of the heatmap (15 experiments, same settings, separate job)
+python3 run_exp_campaign.py --benchmarking config/heatmap_tess.yaml --name heatmap_tess
+
+# TESS (tess): fixed-batch learning checks on FC, Conv and VGG9, CPU, seconds
+make test-tess
+
+# TESS smoke run: 1 epoch of Fashion-MNIST on FC and Conv, plus a 2-trial HPO (GPU)
+python3 run_exp_campaign.py --custom config/smoke/tess.yaml --name tess_smoke
 ```
 
 ---
@@ -254,6 +263,7 @@ neurotrain/
 | OSTL with Target Projection | `osttp` | FC · RC |
 | Online Training Through Time | `ottt` | FC · RC · Conv · VGG9 |
 | Spiking Time Sparse Feedback | `stsf` | FC |
+| Temporally and Spatially Local learning rule (TESS) | `tess` | FC · Conv · VGG9 |
 | Trace Propagation | `tp` | FC · RC · Conv · VGG9 |
 
 Each algorithm is registered in `src/trainers/__init__.py` via `TRAINER_REGISTRY`. Network compatibility is declared in `config/default/trainers/<name>.yaml` via the `supported_net_types` field and resolved automatically — no manual wiring needed.
@@ -267,7 +277,7 @@ Planned additions/improvements to the NeuroTrain framework.
 ### Algorithms
 - [ ] ELL/BELL/FELL
 - [ ] S-TLLR
-- [ ] TESS
+- [x] TESS
 - [ ] STOP
 - [ ] OTPE
 

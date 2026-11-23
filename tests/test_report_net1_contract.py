@@ -36,6 +36,7 @@ SUPPORTED = {
     "ottt": ("fc_snn", "r_snn", "conv_snn"),
     "tp": ("fc_snn", "r_snn", "conv_snn"),
     "decolle": ("fc_snn", "r_snn", "conv_snn"),
+    "tess": ("fc_snn", "conv_snn"),
     "stsf": ("fc_snn", "r_snn"),
     "ostl": ("fc_snn", "r_snn"),
     "osttp": ("fc_snn", "r_snn"),
