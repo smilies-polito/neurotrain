@@ -54,6 +54,7 @@ Every way to launch or test, one line each, from the repository root. Add `--dry
 make test                                                                               # every test, CPU, about 3 min
 make test-<name>                                                                        # one test, tests/test_report_<name>.py (index: tests/TESTS.md)
 python3 src/campaign/contract_check.py [--trainer N] [--model N] [--dataset N] [--load] # check components against the contract (all if none named)
+python3 run_exp_campaign.py --custom config/smoke/metrics_pass.yaml --name metrics_smoke  # GPU smoke: 7 paper cells, 1 epoch; learning state must equal paper Table 6
 
 # Examples of extending NeuroTrain (examples/README.md); the first two need no download and run on CPU in under a minute
 python3 run_exp_campaign.py --custom examples/custom_dataloader.yaml --name example_dataloader
