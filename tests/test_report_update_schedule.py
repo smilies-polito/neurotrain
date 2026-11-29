@@ -29,7 +29,7 @@ T = 5
 EXPECTED_PER_BATCH = {
     "bptt": 1, "stsf": 1, "esd_rtrl": 1, "osttp": 1,
     "ostl": 1, "ottt": 1, "eprop": 1, "tp": 1, "decolle": 1, "tess": 1,
-    "etlp": 1,
+    "etlp": 1, "eprop_ff": 1, "eprop_conv": 1,
 }
 
 
@@ -54,6 +54,9 @@ def _network_for(trainer: str):
         return NETWORK_REGISTRY["r_snn"](**args)
     if trainer == "tp":
         return NETWORK_REGISTRY["fc_snn"](**args)
+    if trainer == "eprop_conv":
+        return NETWORK_REGISTRY["conv_snn"](in_shape=(1, 4, 5), num_classes=4, channels=[4], kernel_sizes=[3],
+                                            pool_sizes=[2], paddings=[1])
     return NETWORK_REGISTRY["fc_snn"](**args)
 
 

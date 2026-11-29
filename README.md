@@ -69,6 +69,10 @@ make test-tess
 
 # TESS smoke run: 1 epoch of Fashion-MNIST on FC and Conv, plus a 2-trial HPO (GPU)
 python3 run_exp_campaign.py --custom config/smoke/tess.yaml --name tess_smoke
+# E-prop on feed-forward FC networks (eprop_ff): gradient check against autograd, CPU, seconds
+make test-eprop-ff
+# E-prop on convolutional networks (eprop_conv): exact form vs the paper's per-synapse equations, and vs autograd, CPU, seconds
+make test-eprop-conv
 ```
 
 ---
@@ -257,6 +261,8 @@ neurotrain/
 | Backpropagation Through Time | `bptt` | FC · RC · Conv · VGG9 |
 | Deep Continuous Local Learning | `decolle` | FC · Conv |
 | Eligibility Propagation | `eprop` | RC |
+| E-prop on feed-forward networks (extension) | `eprop_ff` | FC |
+| E-prop on convolutional networks (extension) | `eprop_conv` | Conv |
 | Event-Driven Symmetric RTRL | `esd_rtrl` | FC · RC · Conv |
 | Event-based Three-factor Local Plasticity | `etlp` | FC · RC |
 | Online Spatio-Temporal Learning | `ostl` | FC · RC |

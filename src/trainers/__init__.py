@@ -14,6 +14,8 @@ from trainers.ostl_trainer import OSTLTrainer
 from trainers.osttp_trainer import OSTTPTrainer
 from trainers.ottt_trainer import OTTTTrainer
 from trainers.eprop_trainer import EpropTrainer
+from trainers.eprop_ff_trainer import EpropFFTrainer
+from trainers.eprop_conv_trainer import EpropConvTrainer
 from trainers.es_d_rtrl_trainer import ESDRTRLTrainer
 from trainers.etlp_trainer import ETLPTrainer
 from trainers.tp_trainer import TPTrainer
@@ -27,6 +29,8 @@ TRAINER_REGISTRY: dict[str, type] = {
     "osttp":    OSTTPTrainer,
     "ottt":     OTTTTrainer,
     "eprop":    EpropTrainer,
+    "eprop_ff": EpropFFTrainer,
+    "eprop_conv": EpropConvTrainer,
     "esd_rtrl": ESDRTRLTrainer,
     "etlp":     ETLPTrainer,
     "tp":       TPTrainer,

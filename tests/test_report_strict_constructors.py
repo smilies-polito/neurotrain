@@ -35,13 +35,16 @@ def _registries():
 
 
 def _network_for(trainer: str):
-    """A tiny network the trainer accepts: E-prop wants a recurrent one, TP an integrator readout."""
+    """A tiny network the trainer accepts: E-prop wants a recurrent one, E-prop Conv a conv one, TP an integrator readout."""
     from networks import NETWORK_REGISTRY
 
     if trainer == "eprop":
         return NETWORK_REGISTRY["r_snn"](**_NET_ARGS["r_snn"])
     if trainer == "tp":
         return NETWORK_REGISTRY["fc_snn"](**_NET_ARGS["fc_snn"])
+    if trainer == "eprop_conv":
+        return NETWORK_REGISTRY["conv_snn"](in_shape=(1, 4, 5), num_classes=4, channels=[4], kernel_sizes=[3],
+                                            pool_sizes=[2], paddings=[1])
     return NETWORK_REGISTRY["fc_snn"](**_NET_ARGS["fc_snn"])
 
 

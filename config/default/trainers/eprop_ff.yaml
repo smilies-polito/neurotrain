@@ -1,0 +1,13 @@
+name: eprop_ff
+supported_net_types: [fc]
+lr:
+  value: 1.0e-3
+  type: float
+  min: 1.0e-5
+  max: 1.0e-1
+  log: true
+gamma: 0.3            # pseudo-derivative dampening γ_pd (Methods): a constant gradient scale under Adam, fixed
+feedback:
+  value: symmetric_last
+  type: null   # algorithmic choice — keep fixed; options: symmetric_last, random, backprop
+use_optimizer: true

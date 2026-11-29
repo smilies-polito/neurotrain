@@ -34,12 +34,32 @@ cov:
 """
 
 
+def _shaped_loader(base_name, shape):
+    """Register a copy of the synthetic loader whose frames are reshaped to ``shape``; return its name."""
+    from datasets import LOADER_REGISTRY
+
+    base = LOADER_REGISTRY[base_name]
+
+    def loader(**kw):  # same signature as the synthetic loader; removed from the registry after the run
+        return tuple([(d.reshape(*d.shape[:2], *shape), t) for d, t in split] for split in base(**kw))
+
+    name = f"{base_name}_shaped"
+    LOADER_REGISTRY[name] = loader
+    return name
+
+
 def _run_one(name, synthetic_dataset, tmp_path, caplog):
     import dataclasses
 
     import experiment
 
-    spec = build_campaign(tmp_path, YAML.format(name=name, model="r_snn" if name == "eprop" else "fc_snn"))[0]
+    yaml = YAML.format(name=name, model="r_snn" if name == "eprop" else "fc_snn")
+    if name == "eprop_conv":  # a conv network on the same 20 features, shaped [1, 4, 5]
+        yaml = yaml.replace("{name: fc_snn, in_shape: [20], num_classes: 4, hidden_sizes: [8]}",
+                            "{name: conv_snn, in_shape: [1, 4, 5], num_classes: 4, channels: [4], kernel_sizes: [3], "
+                            "pool_sizes: [2], paddings: [1]}")
+        synthetic_dataset = _shaped_loader(synthetic_dataset, (1, 4, 5))
+    spec = build_campaign(tmp_path, yaml)[0]
     spec = dataclasses.replace(spec, dataset={"name": synthetic_dataset, "T": 5})
     out = tmp_path / name
     out.mkdir()
@@ -58,6 +78,10 @@ def _run_one(name, synthetic_dataset, tmp_path, caplog):
             experiment._train_and_evaluate(spec, out, logging.getLogger("test_cosine_coverage"))
     finally:
         torch.optim.lr_scheduler.CosineAnnealingLR = real
+    if name == "eprop_conv":
+        from datasets import LOADER_REGISTRY
+
+        LOADER_REGISTRY.pop(synthetic_dataset)
     alive = [o for o in gc.get_objects()
              if isinstance(o, torch.optim.Optimizer) and id(o) not in before]
     warned = any("no torch optimizer" in r.getMessage() for r in caplog.records)
