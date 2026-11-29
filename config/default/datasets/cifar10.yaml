@@ -12,4 +12,4 @@ pin_memory: false
 download: true
 data_root: null
 num_workers: 4
-augment: false   # training split only: random crop and horizontal flip (before encoding)
+augment: true    # training split only: random crop and horizontal flip (before encoding). On by default here: CIFAR-10 is direct-coded by default, and every reported run used these augmentations
