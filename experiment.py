@@ -47,7 +47,7 @@ from campaign.training_loop import evaluate, measure_initial_firing_rate, train_
 from datasets import LOADER_REGISTRY
 from networks import NETWORK_REGISTRY
 from trainers import TRAINER_REGISTRY
-from trainers.base_trainer import trainer_state_path
+from trainers.base_trainer import neuron_problem, trainer_state_path
 from campaign.neurobench_eval import run_neurobench
 
 
@@ -177,6 +177,9 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
             f"Available: {sorted(TRAINER_REGISTRY.keys())}"
         )
     TrainerClass = TRAINER_REGISTRY[trainer_name]
+    reason = neuron_problem(TrainerClass, getattr(network, "neuron", "lif"))
+    if reason is not None:
+        raise ValueError(f"{spec.name}: unsupported combination (N/S): {reason}")
 
     log.info("Building trainer: %s", trainer_name)
     trainer = TrainerClass(

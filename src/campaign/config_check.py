@@ -154,6 +154,17 @@ def _check_update_schedule(spec: ExperimentSpec) -> list[str]:
     return []
 
 
+def _check_neuron(spec: ExperimentSpec) -> list[str]:
+    """R1.2: the network's hidden neuron must be one the trainer declares in ``NEURONS``."""
+    from trainers import TRAINER_REGISTRY
+    from trainers.base_trainer import neuron_problem
+
+    reason = neuron_problem(TRAINER_REGISTRY[spec.trainer["name"].lower()], _value(spec.model.get("neuron", "lif")))
+    return [] if reason is None else [
+        f"experiment '{spec.name}', model: key 'neuron': unsupported combination (N/S): {reason}."
+    ]
+
+
 def check_spec(spec: ExperimentSpec) -> list[str]:
     """Problems with the keys of one resolved spec. Empty when the spec is fine."""
     names = check_names(spec.name, spec.trainer.get("name"), spec.model.get("name"), spec.dataset.get("name"))
@@ -170,6 +181,7 @@ def check_spec(spec: ExperimentSpec) -> list[str]:
         problems
         + _check_tp_head(spec)
         + _check_update_schedule(spec)
+        + _check_neuron(spec)
         + _unknown_keys(spec.name, "runtime", spec.runtime, RUNTIME_KEYS)
         + _unknown_keys(spec.name, "optuna", spec.optuna, OPTUNA_KEYS)
     )

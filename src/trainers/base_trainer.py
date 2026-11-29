@@ -30,6 +30,11 @@ class BaseTrainer(ABC, nn.Module):
 
     VALID_SCHEDULES = ("batch", "step")
     SCHEDULES: tuple[str, ...] = ("batch",)
+    # Hidden neuron models the rule is written for: the ``neuron`` setting of the network
+    # (``r_snn_swap``: lif, ralif, rsynaptic; ``conv_snn_swap``: lif, alif, synaptic, alpha). A network
+    # without that setting is LIF. A trainer whose update equations assume LIF keeps the default; the
+    # campaign check and experiment.py refuse any other neuron with an error naming both (R1.2).
+    NEURONS: tuple[str, ...] = ("lif",)
 
     def _init_schedule(self, update_schedule: str | None) -> None:
         """Resolve and validate the requested schedule; start the step count at zero."""
@@ -80,6 +85,14 @@ class BaseTrainer(ABC, nn.Module):
         Must be implemented by subclasses.
         """
         ...
+
+
+def neuron_problem(trainer_cls, neuron: str) -> str | None:
+    """Why ``trainer_cls`` cannot train a network whose hidden neuron is ``neuron``, or None."""
+    if neuron in trainer_cls.NEURONS:
+        return None
+    return (f"trainer {trainer_cls.__name__} is written for the neuron models "
+            f"[{', '.join(trainer_cls.NEURONS)}]; the network's hidden neuron is '{neuron}'")
 
 
 TRAINER_STATE_FILE = "best_trainer_state.pt"

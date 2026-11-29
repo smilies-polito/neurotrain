@@ -581,3 +581,11 @@ Expected:
 - `PASS <dataset>, <direct|rate> coding: no crop or flip by default`, `PASS <dataset>, <coding>, augment: true -> RandomCrop (+ RandomHorizontalFlip) first, train split only`
 - `PASS ShiftFlip(): every output is the input shifted by |dy| <= 2, |dx| <= 3, same for all frames, no flip`, `PASS ShiftFlip(flip=True): flipped and unflipped outputs both occur`
 - `PASS <event dataset>, augment: true -> training split wrapped in ShiftFlip`, `PASS <event dataset>, denoise: 0 -> cache folder says dnnone`, `PASS <event dataset>, default: no augmentation`
+
+### test_report_compatibility.py  (`make test-compatibility`)
+Compatibility reasons (R1.5, R2.4): an unsupported combination (N/S) says which declared requirement it does not meet, before any training. Net types: the trainer's and dataset's `supported_net_types` against the model's `net_type` (`campaign.compatibility.incompatibility`); benchmarking mode logs each skipped triple with its reason (the `--dry-run` output shows these lines), custom mode refuses the experiment with a `ConfigError`. Neuron models: each trainer declares `NEURONS` (default `("lif",)`; BPTT and OTTT every swap neuron, DECOLLE the conv ones, E-prop `ralif` and `rsynaptic`); `campaign.config_check` and `experiment.py` refuse any other `neuron` of `r_snn_swap` / `conv_snn_swap` with an error naming trainer and neuron (`trainers.base_trainer.neuron_problem`). Seam: `campaign_builder` on small YAMLs and `neuron_problem` on every registered trainer. CPU, about 1 s.
+Expected:
+- `PASS benchmarking: eprop x conv_snn skipped, reason names eprop's net types and conv`, `PASS benchmarking: decolle x conv_snn x shd skipped because SHD feeds only fc and rec`, `PASS benchmarking: the supported triples are still built`
+- `PASS custom: eprop on conv_snn -> ConfigError 'unsupported combination (N/S)' with the reason`
+- `PASS every trainer x neuron: declared in NEURONS, or refused naming trainer and neuron`, `PASS the neuron-types table's pairs stay declared`, `PASS every trainer accepts LIF`
+- `PASS custom: ostl on r_snn_swap with rsynaptic -> ConfigError naming the neuron`, `PASS custom: eprop on r_snn_swap with ralif -> builds`

@@ -17,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from campaign.compatibility import filter_combinations, skipped_combinations
+from campaign.compatibility import filter_combinations, incompatibility, skipped_combinations
 from campaign.config_check import (
     check_names,
     check_spec,
@@ -74,14 +74,12 @@ def from_benchmarking(yaml_path: str | Path) -> list[ExperimentSpec]:
     opt      = bool(cfg.get("opt", False))
     optuna   = cfg.get("optuna") or {}
 
-    # Report skipped combinations for transparency
+    # Report skipped combinations (N/S) and why, for transparency; the dry run shows these lines.
     skipped = skipped_combinations(trainers, models, datasets)
     if skipped:
-        log.info(
-            "Skipping %d incompatible combinations: %s",
-            len(skipped),
-            skipped,
-        )
+        log.info("Skipping %d unsupported (N/S) combinations:", len(skipped))
+        for t, m, d, reason in skipped:
+            log.info("  N/S %s x %s x %s: %s", t, m, d, reason)
 
     valid = filter_combinations(trainers, models, datasets)
     if not valid:
@@ -172,6 +170,10 @@ def from_custom(yaml_path: str | Path) -> list[ExperimentSpec]:
         )
         if name_problems:  # no defaults to load for an unknown component
             problems += name_problems
+            continue
+        reason = incompatibility(trainer_name, model_name, dataset_name)
+        if reason is not None:
+            problems.append(f"experiment '{exp_cfg.get('name') or key}': unsupported combination (N/S): {reason}.")
             continue
 
         spec = _build_spec(

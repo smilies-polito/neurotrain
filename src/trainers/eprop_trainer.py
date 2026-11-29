@@ -148,6 +148,7 @@ class EpropTrainer(BaseTrainer):
     }
 
     SCHEDULES = ("batch", "step")
+    NEURONS = ("lif", "ralif", "rsynaptic")  # ralif: the paper ALIF traces; rsynaptic: keeps the LIF trace
 
     def __init__(
         self,

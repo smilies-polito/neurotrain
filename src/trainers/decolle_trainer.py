@@ -157,6 +157,7 @@ class DECOLLETrainer(BaseTrainer):
     """
 
     SCHEDULES = ("batch", "step")
+    NEURONS = ("lif", "alif", "synaptic", "alpha")  # per-layer autograd of the local losses
 
     def __init__(
         self,

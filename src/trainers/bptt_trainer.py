@@ -32,6 +32,7 @@ class BPTTTrainer(BaseTrainer):
     """
 
     SCHEDULES = ("batch",)
+    NEURONS = ("lif", "alif", "synaptic", "alpha", "ralif", "rsynaptic")  # autograd through any of these neurons
 
     def __init__(
         self,

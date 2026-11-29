@@ -87,7 +87,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -186,7 +187,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -284,7 +286,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -377,7 +380,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -470,7 +474,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -566,7 +571,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -656,7 +662,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -748,7 +755,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -839,7 +847,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -937,7 +946,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1035,7 +1045,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1128,7 +1139,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1221,7 +1233,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1317,7 +1330,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1407,7 +1421,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1498,7 +1513,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1585,7 +1601,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1679,7 +1696,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1773,7 +1791,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1862,7 +1881,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -1951,7 +1971,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -2043,7 +2064,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }
@@ -2130,7 +2152,8 @@
     "supported_net_types": [
      "fc",
      "rec",
-     "conv"
+     "conv",
+     "vgg9"
     ],
     "use_optimizer": true
    }

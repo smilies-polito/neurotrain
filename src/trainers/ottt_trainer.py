@@ -41,6 +41,7 @@ class OTTTTrainer(BaseTrainer):
     # `batch` (default): gradients accumulate over the sequence, one step at the end.
     # `step`: one step per time step (OTTT's online rule). `online_updates` is the legacy spelling.
     SCHEDULES = ("batch", "step")
+    NEURONS = ("lif", "alif", "synaptic", "alpha", "ralif", "rsynaptic")  # spatial autograd at each step, presynaptic traces as for LIF
     OPTIMIZERS = ("adam", "sgd")  # FW7: adam by default; sgd is the paper's SGD with momentum
 
     def __init__(
