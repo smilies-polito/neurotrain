@@ -138,3 +138,29 @@ def test_dataset_without_class_count_skips_chance_flag(tmp_path, caplog):
     assert any("no_such_dataset" in r.message for r in caplog.records)
     rf.main([str(tmp_path / "in"), "--output", str(tmp_path / "out")])
     assert (tmp_path / "out" / "fig4_heatmap.png").exists()
+
+
+def test_runs_under_different_conditions_never_share_a_cell(tmp_path):
+    """R1.5: seeds of one config share a cell; the same triple with another neuron (or preprocessing,
+    or trainer variant) is refused with the differing keys, instead of being averaged in."""
+    import yaml
+
+    import results_figure as rf
+
+    def config(d, seed_, neuron, data_root):
+        block = {"name": d.name, "opt": False, "optuna": {},
+                 "trainer": {"name": "bptt", "lr": 1e-3},
+                 "model": {"name": "r_snn_swap", "neuron": neuron},
+                 "dataset": {"name": "shd", "T": 100, "data_root": data_root},
+                 "runtime": {"epochs": 100, "seed": seed_, "git_hash": f"h{seed_}"}}
+        (d / "config.yaml").write_text(yaml.dump({d.name: block}))
+
+    for s, root in ((0, "/a"), (1, "/b")):  # other seed, commit and data folder: still one condition
+        config(_run(tmp_path / "same", f"seed_{s}", "bptt", "r_snn_swap", "shd", 0.8 + s / 100, s), s, "lif", root)
+    (cell,) = rf.build_cells(rf.load_runs(tmp_path / "same"))
+    assert cell.n == 2
+
+    config(_run(tmp_path / "mixed", "lif", "bptt", "r_snn_swap", "shd", 0.80, 0), 0, "lif", "/a")
+    config(_run(tmp_path / "mixed", "ralif", "bptt", "r_snn_swap", "shd", 0.84, 1), 1, "ralif", "/a")
+    with pytest.raises(rf.ConditionMismatchError, match="model.neuron"):
+        rf.build_cells(rf.load_runs(tmp_path / "mixed"))

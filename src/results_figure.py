@@ -6,6 +6,8 @@ Reads every run folder found under <runs_dir> (a folder that holds a ``metrics.j
 nothing but that file: no README, no summary.csv. A cell is trainer x model x dataset; it shows
 mean +- std over its seeds and the seed count n. A cell whose mean accuracy is within
 CHANCE_MARGIN of 1/classes is flagged. Two runs with the same seed in one cell is an error; runs without a seed (old records) are kept.
+Two runs of one cell whose config.yaml records different conditions (another neuron, preprocessing setting,
+trainer variant or epoch budget) are an error too: they are separate results, not seeds of one.
 
 Usage:
     python src/results_figure.py <runs_dir> [--output DIR] [--format png|svg]
@@ -55,6 +57,14 @@ class DuplicateSeedError(ValueError):
     """Two runs with the same seed in one cell."""
 
 
+class ConditionMismatchError(ValueError):
+    """Two runs of one cell ran under different conditions (neuron, preprocessing, trainer variant, ...)."""
+
+
+# Settings that do not change what is measured: where the data lives and how it is loaded.
+IO_KEYS = {"data_root", "num_workers", "pin_memory", "download", "use_cache"}
+
+
 @dataclass
 class Run:
     folder: Path
@@ -63,6 +73,7 @@ class Run:
     dataset: str
     accuracy: float
     seed: int | None  # None for records written before EV2
+    condition: dict | None = None  # resolved trainer/model/dataset blocks and epochs; None without config.yaml
 
 
 @dataclass
@@ -134,6 +145,7 @@ def load_runs(root: Path) -> list[Run]:
                     dataset=rec["dataset"],
                     accuracy=float(rec["test_accuracy"]),
                     seed=rec.get("seed"),
+                    condition=_condition(d / "config.yaml"),
                 )
             )
             return
@@ -144,8 +156,36 @@ def load_runs(root: Path) -> list[Run]:
     return runs
 
 
+def _condition(config_path: Path) -> dict | None:
+    """What a run measured under, from its config.yaml: the trainer, model and dataset blocks (without
+    I/O settings) and the epoch budget. Runs whose conditions differ never share a cell."""
+    import yaml
+
+    if not config_path.is_file():
+        return None
+    (cfg,) = yaml.safe_load(config_path.read_text()).values()
+    return {
+        "trainer": cfg["trainer"],
+        "model": cfg["model"],
+        "dataset": {k: v for k, v in cfg["dataset"].items() if k not in IO_KEYS},
+        "epochs": cfg["runtime"].get("epochs"),
+    }
+
+
+def _differences(a: dict, b: dict) -> list[str]:
+    """Dotted keys whose values differ between two conditions."""
+    out = []
+    for block in a:
+        if isinstance(a[block], dict):
+            out += [f"{block}.{k}" for k in sorted(set(a[block]) | set(b[block])) if a[block].get(k) != b[block].get(k)]
+        elif a[block] != b[block]:
+            out.append(block)
+    return out
+
+
 def build_cells(runs: list[Run]) -> list[Cell]:
-    """Group runs by trainer x model x dataset; two equal non-None seeds in a cell raise.
+    """Group runs by trainer x model x dataset; two equal non-None seeds in a cell raise, and so do two
+    runs whose recorded conditions differ (e.g. another neuron, preprocessing or trainer variant).
 
     Old records have no seed (None): they are all kept and averaged, with a warning.
     A dataset without a class count (e.g. regression) gets no chance flag, with a warning.
@@ -167,6 +207,12 @@ def build_cells(runs: list[Run]) -> list[Cell]:
             cells[key] = Cell(*key, chance=chance)
         cell = cells[key]
         for other in cell.runs:
+            if r.condition is not None and other.condition is not None and r.condition != other.condition:
+                raise ConditionMismatchError(
+                    f"cell {key}: {other.folder} and {r.folder} ran under different conditions "
+                    f"({', '.join(_differences(other.condition, r.condition))}); give them separate run folders "
+                    "and figures, they are not seeds of one result"
+                )
             if r.seed is not None and other.seed == r.seed:
                 raise DuplicateSeedError(
                     f"cell {key}: seed {r.seed} appears twice, in {other.folder} and {r.folder}"

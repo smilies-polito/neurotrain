@@ -90,7 +90,7 @@ Expected:
 - `PASS archived configs are not part of the sweep`
 
 ### test_report_figure.py  (`make test-figure`)
-EV1. `src/results_figure.py` builds Fig. 4 and the tables from hand-made run folders (`metrics.json` only, no training). A cell is trainer x model x dataset: mean ± std and seed count n; flagged when mean accuracy is within 5 points (`CHANCE_MARGIN`, stated in the legend) of 1/classes, class count from `datasets.NUM_CLASSES`. Two runs with the same seed in a cell raise `DuplicateSeedError`.
+EV1. `src/results_figure.py` builds Fig. 4 and the tables from hand-made run folders (`metrics.json` only, no training). A cell is trainer x model x dataset: mean ± std and seed count n; flagged when mean accuracy is within 5 points (`CHANCE_MARGIN`, stated in the legend) of 1/classes, class count from `datasets.NUM_CLASSES`. Two runs with the same seed in a cell raise `DuplicateSeedError`; two runs of a cell whose `config.yaml` records different conditions (trainer/model/dataset blocks without I/O keys, and epochs) raise `ConditionMismatchError` naming the differing keys (`test_runs_under_different_conditions_never_share_a_cell`: other seed, commit and data folder still share a cell; another `model.neuron` is refused).
 Expected:
 - `PASS 3 cells, one at chance: heatmap built, the chance cell flagged`
 - `PASS cell with 3 seeds: mean ± std and n=3 shown`
