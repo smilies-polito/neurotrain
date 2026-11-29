@@ -30,14 +30,18 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
+# Runtime dependencies: the same as requirements.txt (which also lists the dev tools).
 dependencies = [
     "torch>=2.0.0",
     "torchvision>=0.15.0",
     "numpy>=1.24.0",
     "snntorch==0.9.4",
     "tonic==1.6.0",
+    "neurobench>=2.3.0",
+    "aedat>=2.2.0",
+    "optuna>=4.8.0",
+    "optuna-dashboard>=0.20.0",
     "pyyaml>=6.0",
-    "tensorboard>=2.13.0",
     "matplotlib>=3.7.0",
     "tqdm>=4.65.0",
 ]
@@ -50,7 +54,7 @@ dev = [
     "black>=23.0.0",
     "pre-commit>=3.3.0",
     "isort>=5.12.0",
-    "rich>=13.0.0",
+    "rich>=13.0.0",   # tests/show.py
 ]
 tune = [
     "ray[tune]>=2.6.0",
@@ -59,12 +63,9 @@ all = [
     "snn-training-benchmarking[dev,tune]",
 ]
 
-[project.scripts]
-snn-benchmark = "snn_benchmark.main:main"
-
 [project.urls]
-Homepage = "https://gitlabtsgroup.polito.it/neuromorphic/software/snn-training-benchmarking"
-Repository = "https://gitlabtsgroup.polito.it/neuromorphic/software/snn-training-benchmarking"
+Homepage = "https://github.com/smilies-polito/neurotrain"
+Repository = "https://github.com/smilies-polito/neurotrain"
 
 [tool.setuptools.packages.find]
 where = ["src"]
