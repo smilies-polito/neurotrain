@@ -35,7 +35,7 @@ def _spec(trainer: str):
         trainer={"name": trainer, "lr": 1e-2},
         model=dict(MODEL),
         dataset={"name": "synthetic", "T": T},
-        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": B, "neurobench": False},
+        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": B, "metrics": False},
     )
 
 

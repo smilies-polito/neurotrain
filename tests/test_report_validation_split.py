@@ -110,7 +110,7 @@ def _spec(dataset, name, opt=False):
         trainer=trainer,
         model={"name": "fc_snn", "in_shape": (20,), "num_classes": 4, "hidden_sizes": [8]},
         dataset={"name": dataset, "T": 5},
-        runtime={"epochs": len(VAL_SCRIPT), "device": "cpu", "seed": 0, "batch_size": 4, "neurobench": True},
+        runtime={"epochs": len(VAL_SCRIPT), "device": "cpu", "seed": 0, "batch_size": 4, "metrics": True},
         optuna={"n_trials": 1, "direction": "maximize", "sampler": "random"} if opt else {},
     )
 

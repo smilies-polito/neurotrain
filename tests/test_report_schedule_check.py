@@ -43,7 +43,7 @@ def _spec(rule: str, schedule: str, dataset: str = "synthetic"):
         trainer={"name": rule, "lr": 1e-3, "update_schedule": schedule},
         model=model,
         dataset={"name": dataset, "T": T},
-        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "neurobench": False},
+        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "metrics": False},
     )
 
 

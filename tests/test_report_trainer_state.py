@@ -166,7 +166,7 @@ def _train(kind, tmp_path, monkeypatch):
     spec = ExperimentSpec(
         name="ts", opt=False, trainer=dict(CELLS[kind]["trainer"]), model=dict(CELLS[kind]["model"]),
         dataset={"name": "tiny_state", "T": T},
-        runtime={"epochs": 2, "device": "cpu", "seed": 7, "batch_size": B, "neurobench": False},
+        runtime={"epochs": 2, "device": "cpu", "seed": 7, "batch_size": B, "metrics": False},
     )
     out = tmp_path / kind
     out.mkdir()

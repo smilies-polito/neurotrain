@@ -96,4 +96,3 @@ tp_vgg9v2_svhn:
     device: cuda
     batch_size: 128
     seed: 42
-    neurobench: false

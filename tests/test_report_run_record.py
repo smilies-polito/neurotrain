@@ -38,7 +38,7 @@ def _spec(dataset: str):
             "device": "cpu",
             "seed": 7,
             "batch_size": 4,
-            "neurobench": False,
+            "metrics": False,
         },
     )
 

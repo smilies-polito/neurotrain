@@ -6,13 +6,13 @@ fmnist_fc_tess:
   trainer: {name: tess}
   model: {name: fc_snn, hidden_sizes: [256]}
   dataset: {name: FashionMNIST}
-  runtime: {epochs: 1, device: cuda, seed: 42, neurobench: false}
+  runtime: {epochs: 1, device: cuda, seed: 42}
 
 fmnist_conv_tess:
   trainer: {name: tess}
   model: {name: conv_snn}
   dataset: {name: FashionMNIST}
-  runtime: {epochs: 1, device: cuda, seed: 42, neurobench: false}
+  runtime: {epochs: 1, device: cuda, seed: 42}
 
 fmnist_fc_tess_hpo:
   opt: true
@@ -24,4 +24,4 @@ fmnist_fc_tess_hpo:
   trainer: {name: tess}
   model: {name: fc_snn, hidden_sizes: [256]}
   dataset: {name: FashionMNIST}
-  runtime: {epochs: 1, device: cuda, seed: 42, neurobench: false}
+  runtime: {epochs: 1, device: cuda, seed: 42}

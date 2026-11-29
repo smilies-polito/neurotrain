@@ -71,4 +71,3 @@ tp_vgg9v1_dvsgesture:
     device: cuda
     batch_size: 32
     seed: 42
-    neurobench: false

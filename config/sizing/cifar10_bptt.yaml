@@ -7,16 +7,16 @@ bptt_conv_medium_cifar10:
   trainer: {name: bptt}
   model: {name: conv_snn, preset: medium}
   dataset: {name: CIFAR10}
-  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42}
 
 bptt_fc_cifar10:
   trainer: {name: bptt}
   model: {name: fc_snn, hidden_sizes: [1024, 512]}
   dataset: {name: CIFAR10}
-  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42}
 
 bptt_rc_cifar10:
   trainer: {name: bptt}
   model: {name: r_snn, hidden_sizes: [512]}
   dataset: {name: CIFAR10}
-  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42}

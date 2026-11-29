@@ -90,4 +90,3 @@ ottt_vgg9v1_cifar10:
     device: cuda
     batch_size: 128
     seed: 42
-    neurobench: false

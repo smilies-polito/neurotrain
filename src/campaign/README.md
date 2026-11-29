@@ -33,7 +33,7 @@ campaign_builder  ──→  list[ExperimentSpec]
                       ├─ TRAINER_REGISTRY[trainer]
                       ├─ training_loop.train_one_epoch × epochs
                       ├─ training_loop.evaluate
-                      └─ neurobench_eval.run_neurobench
+                      └─ metrics_pass.run_metrics_pass (training metrics + neurobench_eval)
                                │
                                ▼
              experiments/<campaign>/<exp_name>/

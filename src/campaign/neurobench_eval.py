@@ -1,276 +1,98 @@
 """
-NeuroBench integration for SNN evaluation.
+Inference metrics of a trained network with NeuroBench (R2.6), on the test set.
 
-Uses NeuroBench's built-in model wrapper, metrics, and benchmark harness
-to compute standardized SNN metrics. No custom metric implementations.
+NeuroBench is used as shipped, with four adaptations to NeuroTrain's networks and loaders (issue EV3):
+  1. batch-first input: our loaders are time-major ``[T, B, ...]`` and NeuroBench reads
+     ``data[0].size(0)`` as the batch size, so it gets a view that yields ``data.transpose(0, 1)``.
+  2. predictions from the readout membrane: the integrator readout never spikes, so the model returns
+     ``predictions(network.logits())``, the same rule ``evaluate()`` uses.
+  3. hidden layers only: the integrator readout (threshold 1e9) is not an activation layer.
+  4. each layer once: NeuroBench finds layers through ``children()``, and our networks register each
+     layer under two attributes, so without this every layer is hooked twice and the ACs and MACs double.
+
+``effective_acs`` counts accumulates triggered by spikes (binary inputs); ``effective_macs`` counts the
+multiply-accumulates of layers with analog input (the first layer on SHD or direct-coded images), nonzero
+inputs only; ``dense_ops`` counts every operation of a dense input. All per sample.
 """
 
-from typing import Dict, Any, Optional
-import torch
-from torch.utils.data import DataLoader
+from __future__ import annotations
 
-# NeuroBench imports
-from neurobench.models import SNNTorchModel
+import torch
 from neurobench.benchmarks import Benchmark
-from neurobench.metrics.static import Footprint, ConnectionSparsity, ParameterCount
+from neurobench.metrics.static import Footprint, ParameterCount
 from neurobench.metrics.workload import (
     ActivationSparsity,
     ActivationSparsityByLayer,
-    SynapticOperations,
-    MembraneUpdates,
     ClassificationAccuracy,
+    SynapticOperations,
 )
+from neurobench.models import SNNTorchModel
+
+READOUT_THRESHOLD = 1e8  # the integrator heads use threshold 1e9 and never fire
 
 
-def spike_to_prediction(
-    preds: torch.Tensor,
-    expected_timesteps: Optional[int] = None,
-) -> torch.Tensor:
-    """
-    Postprocessor to convert spike outputs to class predictions.
-    
-    NeuroBench's ClassificationAccuracy expects predictions of shape [batch]
-    matching label shape. Depending on NeuroBench/custom wrapper internals, spike
-    tensors can arrive as either [batch, timesteps, classes] or
-    [timesteps, batch, classes]. This function handles both layouts.
-    
-    Note: Returns predictions on CPU to match labels from DataLoader.
-    
-    Args:
-        preds: Spike output tensor
-        expected_timesteps: Optional expected timestep count used to disambiguate
-            layout when possible
-        
-    Returns:
-        Class predictions of shape [batch] on CPU
-    """
-    if preds.dim() == 3:
-        if expected_timesteps is not None:
-            if preds.shape[1] == expected_timesteps:
-                # [batch, timesteps, classes]
-                spike_sum = preds.sum(dim=1)
-            elif preds.shape[0] == expected_timesteps:
-                # [timesteps, batch, classes]
-                spike_sum = preds.sum(dim=0)
-            else:
-                # Fall back to batch-major convention used by this wrapper.
-                spike_sum = preds.sum(dim=1)
-        else:
-            # Fall back to batch-major convention used by this wrapper.
-            spike_sum = preds.sum(dim=1)
-    elif preds.dim() == 2:
-        # Already aggregated to [batch, classes].
-        spike_sum = preds
-    else:
-        raise ValueError(f"Unsupported prediction shape for NeuroBench: {tuple(preds.shape)}")
-    # Get predicted class: [batch, classes] -> [batch]
-    # Move to CPU to match labels from DataLoader
-    return spike_sum.argmax(dim=1).cpu()
-
-
-def run_neurobench(
-    network: torch.nn.Module,
-    test_loader: DataLoader,
-    device: str = "cpu",
-    num_timesteps: Optional[int] = None,
-    include_synaptic_operations: bool = False,
-) -> Dict[str, Any]:
-    """
-    Run NeuroBench evaluation using their built-in harness.
-    
-    This function wraps the network with NeuroBench's SNNTorchModel,
-    configures static and workload metrics, and runs the benchmark.
-    
-    Args:
-        network: Trained snnTorch network (FCNetwork)
-        test_loader: DataLoader for test dataset
-        device: Device to run evaluation on ("cpu", "cuda")
-        num_timesteps: Number of timesteps for inference (if not inferrable)
-        include_synaptic_operations: Whether to include SynapticOperations.
-            Disabled by default because some model stacks trigger repeated
-            deepcopy errors in current NeuroBench/PyTorch combinations.
-        
-    Returns:
-        Dictionary containing all NeuroBench metrics:
-        - Static metrics: footprint, connection_sparsity, parameter_count
-        - Workload metrics: activation_sparsity, activation_sparsity_by_layer,
-          synaptic_operations, membrane_updates, classification_accuracy
-    """
-    # Move network to device and set to eval mode
-    network.to(device)
+@torch.no_grad()
+def run_neurobench(network: torch.nn.Module, test_loader, device) -> dict:
+    """NeuroBench's inference metrics of ``network`` (eval mode, current weights) on ``test_loader``."""
     network.eval()
-    
-    # Create a wrapper that handles the forward pass properly for NeuroBench
-    # NeuroBench expects the model to return spikes in a specific format
-    # Pass device so wrapper can move inputs to correct device
-    wrapped_model = NeuroBenchWrapper(network, num_timesteps, device)
-    wrapped_model.to(device)
-    
-    # Wrap with NeuroBench's SNNTorchModel
-    # Use custom_forward=True since our wrapper handles the full temporal loop
-    # and returns spikes in the correct format [timesteps, batch, classes]
-    nb_model = SNNTorchModel(wrapped_model, custom_forward=True)
-    
-    # Configure static metrics (computed once on model)
-    # NeuroBench v2.x expects metric CLASSES, not instances
-    static_metrics = [
-        Footprint,             # Memory footprint of the model
-        ConnectionSparsity,    # Sparsity of weight connections
-        ParameterCount,        # Total number of parameters
-    ]
-    
-    # Configure workload metrics (computed during inference)
-    workload_metrics = [
-        ActivationSparsity,         # Overall spike sparsity
-        ActivationSparsityByLayer,  # Per-layer spike sparsity breakdown
-        MembraneUpdates,            # Number of membrane potential updates
-        ClassificationAccuracy,     # Classification accuracy
-    ]
-    if include_synaptic_operations:
-        workload_metrics.insert(2, SynapticOperations)  # Effective/Dense MAC statistics
-    
-    # Create and run benchmark
-    # NeuroBench v2.x uses metric_list=[static_metrics, workload_metrics]
-    # Postprocessor converts spike outputs [batch, T, classes] to predictions [batch]
+    model = HiddenLayersModel(network)
     benchmark = Benchmark(
-        model=nb_model,
-        dataloader=test_loader,
-        preprocessors=[],
-        postprocessors=[
-            lambda preds: spike_to_prediction(preds, expected_timesteps=num_timesteps)
-        ],
-        metric_list=[static_metrics, workload_metrics],
+        model, BatchFirst(test_loader), [], [],
+        [[Footprint, ParameterCount],
+         [ClassificationAccuracy, ActivationSparsity, ActivationSparsityByLayer, SynapticOperations]],
     )
-
-    try:
-        results = benchmark.run()
-    finally:
-        # Explicitly delete NeuroBench wrappers so they don't keep 'network' alive
-        # through the exception traceback when an OOM is raised inside benchmark.run().
-        del benchmark, nb_model, wrapped_model
-
-    return results
-
-
-class NeuroBenchWrapper(torch.nn.Module):
-    """
-    Wrapper to make FCNetwork compatible with NeuroBench's SNNTorchModel.
-    
-    NeuroBench expects the model's forward() to return spike tensors.
-    This wrapper handles the timestep iteration and returns accumulated spikes.
-    """
-    
-    def __init__(self, network: torch.nn.Module, num_timesteps: Optional[int] = None, device: str = "cpu"):
-        """
-        Initialize wrapper.
-        
-        Args:
-            network: FCNetwork instance
-            num_timesteps: Number of timesteps (inferred from input if None)
-            device: Device to run inference on (for moving inputs)
-        """
-        super().__init__()
-        self.network = network
-        self.num_timesteps = num_timesteps
-        self.device = device
-
-    def _to_time_major(self, x: torch.Tensor) -> tuple[torch.Tensor, int]:
-        """Normalize batch/time layout to [timesteps, batch, ...]."""
-        if x.dim() < 2:
-            return x.unsqueeze(0), 1
-
-        if self.num_timesteps is not None:
-            if x.shape[0] == self.num_timesteps:
-                return x, int(x.shape[0])
-            if x.shape[1] == self.num_timesteps:
-                return x.transpose(0, 1), int(x.shape[1])
-
-        # Fallback heuristic: if first dim is likely batch and second dim likely
-        # timesteps, transpose; otherwise keep as-is.
-        if x.shape[0] > x.shape[1]:
-            return x.transpose(0, 1), int(x.shape[1])
-        return x, int(x.shape[0])
-    
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """
-        Forward pass that handles temporal dimension.
-        
-        Args:
-            x: Input tensor. Expected shape [batch, timesteps, features] or
-               [timesteps, batch, features]
-               
-        Returns:
-            Spike output tensor of shape [batch, num_classes]
-        """
-        # Move input to the same device as the network
-        x = x.to(self.device)
-        
-        # Handle both vector/image layouts and both [B, T, ...] / [T, B, ...].
-        x, num_timesteps = self._to_time_major(x)
-        
-        # Reset network state
-        self.network.reset()
-        
-        # Forward through all timesteps, collecting spikes for NeuroBench
-        all_spikes = []
-        
-        for t in range(num_timesteps):
-            out = self.network(x[t])
-
-            # Handle different network return styles:
-            # - (spk_rec, mem_rec)
-            # - tensor readout
-            # - [layer_outputs, ...]
-            if isinstance(out, (tuple, list)):
-                first = out[0]
-                if isinstance(first, (tuple, list)) and len(first) > 0:
-                    readout = first[-1]
-                else:
-                    readout = first
-            else:
-                readout = out
-
-            if isinstance(readout, torch.Tensor) and readout.dim() == 1:
-                readout = readout.unsqueeze(0)
-
-            all_spikes.append(readout)
-        
-        # Stack spikes as [batch, timesteps, classes].
-        spk_out = torch.stack(all_spikes, dim=1)
-        
-        return spk_out
-    
-    def reset(self):
-        """Reset network state."""
-        self.network.reset()
+    results = benchmark.run(device=device, quiet=True)
+    benchmark.workload_metric_manager.cleanup_hooks(model)  # otherwise they stay on the network
+    synops = results["SynapticOperations"]
+    return {
+        "spike_rate": 1.0 - results["ActivationSparsity"],
+        "spike_rate_per_layer": {name: 1.0 - s for name, s in results["ActivationSparsityByLayer"].items()},
+        "effective_acs": synops["Effective_ACs"],
+        "effective_macs": synops["Effective_MACs"],
+        "dense_ops": synops["Dense"],
+        "parameter_count": results["ParameterCount"],
+        "footprint_bytes": results["Footprint"],
+        "neurobench_accuracy": results["ClassificationAccuracy"],  # cross-check: equals test_accuracy
+    }
 
 
-def compute_static_metrics(network: torch.nn.Module) -> Dict[str, Any]:
-    """
-    Compute static metrics on the model without running inference.
-    
-    Args:
-        network: Neural network to analyze
-        
-    Returns:
-        Dictionary with static metrics
-    """
-    nb_model = SNNTorchModel(network)
-    
-    static_metrics = [
-        Footprint,
-        ConnectionSparsity,
-        ParameterCount,
-    ]
-    
-    # Static metrics can be computed without a dataloader
-    results = {}
-    for metric_cls in static_metrics:
-        metric_name = metric_cls.__name__
-        try:
-            # Instantiate and call the metric
-            results[metric_name] = metric_cls()(nb_model)
-        except Exception as e:
-            results[metric_name] = f"Error: {e}"
-    
-    return results
+class HiddenLayersModel(SNNTorchModel):
+    """NeuroBench's snnTorch model with our step loop, logits readout and no readout activation layer."""
+
+    def __call__(self, data):  # data: [B, T, ...]
+        self.net.reset()
+        for t in range(data.size(1)):
+            self.net(data[:, t])
+        return self.net.predictions(self.net.logits())
+
+    def activation_layers(self):
+        return _unique([layer for layer in super().activation_layers()
+                        if float(layer["layer"].threshold) < READOUT_THRESHOLD], lambda layer: layer["layer"])
+
+    def connection_layers(self):
+        return _unique(super().connection_layers(), lambda layer: layer)
+
+
+def _unique(layers, module_of):
+    """NeuroBench walks children(), so a layer our networks register under two attributes is found twice."""
+    seen, kept = set(), []
+    for layer in layers:
+        if id(module_of(layer)) not in seen:
+            seen.add(id(module_of(layer)))
+            kept.append(layer)
+    return kept
+
+
+class BatchFirst:
+    """The test loader as NeuroBench expects it: ``[B, T, ...]`` batches; ``len(dataset)`` counts the samples."""
+
+    def __init__(self, loader):
+        self.loader = loader
+        self.dataset = range(len(loader.dataset))
+
+    def __len__(self):
+        return len(self.loader)
+
+    def __iter__(self):
+        for data, target in self.loader:
+            yield data.transpose(0, 1), target

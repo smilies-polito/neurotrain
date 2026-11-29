@@ -36,7 +36,7 @@ def _spec(**runtime):
         model={"name": "fc_snn", "in_shape": [20], "num_classes": 4, "hidden_sizes": [8]},
         dataset={"name": "synthetic", "T": 5},
         runtime={
-            "epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "neurobench": False,
+            "epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "metrics": False,
             **runtime,
         },
     )

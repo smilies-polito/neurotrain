@@ -3,7 +3,7 @@
 trainers: [bptt, decolle, eprop, esd_rtrl, etlp, ostl, osttp, ottt, stsf, tp]
 models: [fc_snn, r_snn, conv_snn]
 datasets: [MNIST, FashionMNIST, CIFAR10, SVHN, NMNIST, DVSGesture, DVSCIFAR10, SHD]
-runtime: {epochs: 20, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+runtime: {epochs: 20, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 opt: true
 optuna:
   n_trials: 10

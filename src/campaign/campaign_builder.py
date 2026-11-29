@@ -43,7 +43,7 @@ _DEFAULT_RUNTIME = {
     "device": "cuda",
     "seed": 42,
     "log_level": "INFO",
-    "neurobench": False,
+    "metrics": True,   # final measurement pass (campaign/metrics_pass.py), final runs only
 }
 
 

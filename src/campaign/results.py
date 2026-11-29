@@ -4,7 +4,7 @@ Result serialization for individual experiments and campaign summaries.
 Per-experiment output (written by experiment.py):
     experiments/<campaign>/<exp_name>/
         config.yaml   — resolved ExperimentSpec
-        metrics.json  — accuracy, loss, neurobench results
+        metrics.json  — accuracy, loss, machine, the final measurement pass (metrics)
         log.txt       — stdout captured during the run
 
 Campaign-level output (written by run_exp_campaign.py):
@@ -130,9 +130,9 @@ def save_campaign_summary(
     Each dict is expected to have at least:
         name, trainer, model, dataset, test_accuracy, train_loss
 
-    Any neurobench sub-dict is flattened with a "nb_" prefix.
+    Nested dicts (the metrics block) are flattened with their key as prefix.
     """
-    # Flatten neurobench dict entries for CSV
+    # Flatten nested dicts (metrics block, machine) for CSV
     flat_rows = [_flatten(m) for m in all_metrics]
 
     # JSON summary

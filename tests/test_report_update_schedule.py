@@ -42,7 +42,7 @@ def _spec(dataset: str, trainer: dict | None = None, name: str = "sched_demo"):
         trainer=trainer or {"name": "bptt", "lr": 1e-3},
         model={"name": "fc_snn", "in_shape": [20], "num_classes": 4, "hidden_sizes": [8]},
         dataset={"name": dataset, "T": T},
-        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "neurobench": False},
+        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "metrics": False},
     )
 
 

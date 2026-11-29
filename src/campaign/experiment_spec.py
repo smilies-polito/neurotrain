@@ -46,7 +46,7 @@ class ExperimentSpec:
         "device": "cuda",
         "seed": 42,
         "log_level": "INFO",
-        "neurobench": False,
+        "metrics": True,
     })
 
     # Optuna study settings (only used when opt=True).

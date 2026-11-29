@@ -16,7 +16,7 @@ from campaign.experiment_spec import ConfigError, ExperimentSpec
 EXPERIMENT_KEYS = {"name", "opt", "optuna", "trainer", "model", "dataset", "runtime"}
 # "progress" is set by run_exp_campaign.py; the *_version keys are written by save_experiment_config.
 RUNTIME_KEYS = {
-    "epochs", "batch_size", "device", "seed", "log_level", "neurobench", "progress",
+    "epochs", "batch_size", "device", "seed", "log_level", "metrics", "progress",
     "lr_schedule", "select_best_epoch", "n_seeds",
     "snntorch_version", "tonic_version",
 }

@@ -3,8 +3,8 @@
 Single-experiment runner.
 
 Receives a fully resolved ExperimentSpec (as a JSON file path), trains the
-specified (trainer × model × dataset) combination, runs NeuroBench evaluation,
-and writes results to the output directory.
+specified (trainer × model × dataset) combination, runs the final measurement pass
+(training metrics and NeuroBench inference metrics), and writes results to the output directory.
 
 Usage:
     python3 experiment.py <spec_json_path> <output_dir>
@@ -22,6 +22,7 @@ import contextlib
 import gc
 import json
 import logging
+import platform
 import random
 import sys
 import time
@@ -48,7 +49,7 @@ from datasets import LOADER_REGISTRY
 from networks import NETWORK_REGISTRY
 from trainers import TRAINER_REGISTRY
 from trainers.base_trainer import neuron_problem, trainer_state_path
-from campaign.neurobench_eval import run_neurobench
+from campaign.metrics_pass import run_metrics_pass
 
 
 # Keys in YAML configs used only by the compatibility system (campaign/compatibility.py).
@@ -107,7 +108,7 @@ def _train_and_evaluate(spec: ExperimentSpec, out: Path, log: logging.Logger, tr
 def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=None) -> dict:
     """
     Core training loop: build dataset/model/trainer, train for spec.runtime
-    epochs, optionally run NeuroBench, and return a metrics dict.
+    epochs, run the final measurement pass (final runs only), and return a metrics dict.
 
     The spec must already have plain (non-tunable-block) values — either
     normalised by normalize_optuna_attrs or resolved by suggest_from_cfg.
@@ -277,21 +278,18 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         elapsed, best_epoch, best_val_acc, "n/a" if final_test_acc is None else f"{final_test_acc:.4f}",
     )
 
-    # ── NeuroBench evaluation ──────────────────────────────────────────────
-    nb_results = {}
-    # NeuroBench reads the test set a second time (D16: once): off by default, skipped for HPO trials (D14) and pruned runs.
-    if _pruned_exc is None and trial is None and spec.runtime.get("neurobench", False):
-        log.info("Running NeuroBench evaluation...")
+    # ── Final measurement pass (R2.6) ─────────────────────────────────────
+    # Training metrics and NeuroBench inference metrics of the selected network; skipped for HPO trials
+    # (D14) and pruned runs. It works on copies and after the test number, so it cannot change the result;
+    # a failure is recorded instead of losing the finished run.
+    metrics_block = None
+    if _pruned_exc is None and trial is None and spec.runtime.get("metrics", True):
+        log.info("Running the final measurement pass...")
         try:
-            nb_results = run_neurobench(
-                network=network,
-                test_loader=test_loader,
-                device=str(device),
-                num_timesteps=T,
-            )
+            metrics_block = run_metrics_pass(network, trainer, train_loader, test_loader, device, epoch_metrics)
         except Exception as e:
-            log.warning("NeuroBench evaluation failed: %s", e)
-            nb_results = {"error": str(e)}
+            log.warning("Measurement pass failed: %s", e)
+            metrics_block = {"error": str(e)}
 
     update_count = trainer.update_count        # the trainer counts its own optimizer steps (FW8)
     update_schedule = trainer.update_schedule
@@ -320,7 +318,9 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         "epochs":         epochs,
         "initial_firing_rate": initial_firing_rate,
         "epoch_metrics":  epoch_metrics,
-        "neurobench":     nb_results,
+        "machine":        {"hostname": platform.node(),
+                           "device": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu"},
+        "metrics":        metrics_block,
     }
 
 

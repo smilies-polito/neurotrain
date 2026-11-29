@@ -38,7 +38,7 @@ def _spec(root):
         model={"name": "fc_snn", "in_shape": [1, 28, 28], "num_classes": 10, "hidden_sizes": [8]},
         dataset={"name": "mnist", "T": 2, "num_workers": 0, "data_root": str(root), "download": False,
                  "direct_coding": True, "val_fraction": 0.1},
-        runtime={"epochs": 2, "device": "cpu", "batch_size": 16, "neurobench": False,
+        runtime={"epochs": 2, "device": "cpu", "batch_size": 16, "metrics": False,
                  "n_seeds": N_SEEDS},
     )
 

@@ -92,4 +92,3 @@ ottt_vgg9v1_dvsgesture:
     device: cuda
     batch_size: 16                   # same as OTTT paper for DVSGesture
     seed: 42
-    neurobench: false

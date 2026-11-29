@@ -84,7 +84,7 @@ def describe(spec) -> dict:
         "epochs": spec.runtime.get("epochs"),
         "lr_schedule": spec.runtime.get("lr_schedule"),
         "select_best_epoch": spec.runtime.get("select_best_epoch"),
-        "neurobench": spec.runtime.get("neurobench"),
+        "metrics": spec.runtime.get("metrics"),
     }
 
 
@@ -113,7 +113,7 @@ def check_manifests(paths: dict) -> list[str]:
             fixed = {
                 "opt": True, "n_trials": 40, "n_startup_trials": 10, "sampler": "tpe",
                 "direction": "maximize", "pruner": PRUNER, "epochs": 30,
-                "lr_schedule": "cosine", "select_best_epoch": True, "neurobench": False,
+                "lr_schedule": "cosine", "select_best_epoch": True, "metrics": True,
             }
             for k, v in fixed.items():
                 if got[k] != v:

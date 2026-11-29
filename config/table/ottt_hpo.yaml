@@ -1,7 +1,7 @@
 # Detailed table, OTTT HPO: 6 cells (ticket 09, D12). One study per cell, run by the wrapper:
 #   make dry-run CONFIG=config/table/ottt_hpo.yaml NAME=table_ottt
 # Protocol: 40 trials (10 TPE start-up, trial 0 = defaults), percentile pruner (75th, warm-up 15 epochs,
-# 10 start-up trials), 30 epochs, Adam, cosine LR, best-validation epoch, neurobench off.
+# 10 start-up trials), 30 epochs, Adam, cosine LR, best-validation epoch.
 # T and batch size come from config/default/datasets; the Conv is the medium preset (64C3-128C3-MP-256C3-MP-256C3-MP-FC).
 # Widths: F-MNIST FC 800, RC 256; DVSGesture RC 1024; SHD RC 512. Journal paths are relative to the run directory.
 
@@ -17,7 +17,7 @@ ottt_fc_fmnist:
   trainer: {name: ottt}
   model: {name: fc_snn, hidden_sizes: [800]}
   dataset: {name: FashionMNIST}
-  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
 ottt_rc_fmnist:
   opt: true
@@ -31,7 +31,7 @@ ottt_rc_fmnist:
   trainer: {name: ottt}
   model: {name: r_snn, hidden_sizes: [256]}
   dataset: {name: FashionMNIST}
-  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
 ottt_conv_cifar10:
   opt: true
@@ -45,7 +45,7 @@ ottt_conv_cifar10:
   trainer: {name: ottt}
   model: {name: conv_snn, preset: medium}
   dataset: {name: CIFAR10}
-  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
 ottt_conv_dvsgesture:
   opt: true
@@ -59,7 +59,7 @@ ottt_conv_dvsgesture:
   trainer: {name: ottt}
   model: {name: conv_snn, preset: medium}
   dataset: {name: DVSGesture}
-  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
 ottt_rc_dvsgesture:
   opt: true
@@ -73,7 +73,7 @@ ottt_rc_dvsgesture:
   trainer: {name: ottt}
   model: {name: r_snn, hidden_sizes: [1024]}
   dataset: {name: DVSGesture}
-  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
 ottt_rc_shd:
   opt: true
@@ -87,4 +87,4 @@ ottt_rc_shd:
   trainer: {name: ottt}
   model: {name: r_snn, hidden_sizes: [512]}
   dataset: {name: SHD}
-  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}

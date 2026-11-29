@@ -57,4 +57,3 @@ bptt_vgg9v1_svhn:
     device: cuda
     batch_size: 128
     seed: 42
-    neurobench: false

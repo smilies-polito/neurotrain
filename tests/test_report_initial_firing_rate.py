@@ -33,7 +33,7 @@ def _spec(dataset: str, threshold: float = 1.0):
             "threshold": threshold,
         },
         dataset={"name": dataset, "T": 5},
-        runtime={"epochs": 2, "device": "cpu", "seed": 7, "batch_size": 4, "neurobench": False},
+        runtime={"epochs": 2, "device": "cpu", "seed": 7, "batch_size": 4, "metrics": False},
     )
 
 

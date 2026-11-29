@@ -45,7 +45,7 @@ def _spec(trainer: str, schedule: str | None):
         trainer=t,
         model=model,
         dataset={"name": "synthetic", "T": T},
-        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "neurobench": False},
+        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "metrics": False},
     )
 
 

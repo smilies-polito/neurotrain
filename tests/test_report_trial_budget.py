@@ -36,7 +36,7 @@ trial_budget:
   dataset:
     name: MNIST
     T: 5
-  runtime: {{epochs: 1, device: cpu, seed: 0, batch_size: 4, neurobench: false}}
+  runtime: {{epochs: 1, device: cpu, seed: 0, batch_size: 4, metrics: false}}
   optuna:
     n_trials: {N_TRIALS}
     direction: maximize

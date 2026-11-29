@@ -39,7 +39,7 @@ def _spec(dataset: str, name: str, opt: bool = False, epochs: int = 2):
             "device": "cpu",
             "seed": 0,
             "batch_size": 4,
-            "neurobench": False,
+            "metrics": False,
         },
         optuna={"n_trials": 3, "direction": "maximize", "sampler": "random"} if opt else {},
     )

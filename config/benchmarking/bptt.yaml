@@ -12,7 +12,6 @@ runtime:
   epochs: 20
   device: cuda
   seed: 42
-  neurobench: false
 
 opt: true
 

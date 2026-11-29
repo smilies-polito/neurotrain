@@ -45,7 +45,7 @@ def _spec(name: str, **override):
         trainer=_trainer_cfg(name, **override),
         model=model,
         dataset={"name": "synthetic", "T": T},
-        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "neurobench": False,
+        runtime={"epochs": EPOCHS, "device": "cpu", "seed": 7, "batch_size": 4, "metrics": False,
                  "select_best_epoch": False},  # restoring best weights (FW9) is a write outside step()
     )
 

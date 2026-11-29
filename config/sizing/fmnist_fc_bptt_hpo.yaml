@@ -14,4 +14,4 @@ bptt_fc_fmnist_hpo:
   trainer: {name: bptt}
   model: {name: fc_snn, hidden_sizes: [800]}
   dataset: {name: FashionMNIST}
-  runtime: {epochs: 30, device: cuda, seed: 42, neurobench: false}
+  runtime: {epochs: 30, device: cuda, seed: 42}

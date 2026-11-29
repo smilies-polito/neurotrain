@@ -50,7 +50,7 @@ def _spec(trainer: str, lr: float, head: str):
         trainer={"name": trainer, "lr": lr},
         model=model,
         dataset={"name": "synthetic", "T": T},
-        runtime={"epochs": 1, "device": "cpu", "seed": 7, "batch_size": B, "neurobench": False},
+        runtime={"epochs": 1, "device": "cpu", "seed": 7, "batch_size": B, "metrics": False},
     )
 
 

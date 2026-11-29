@@ -96,7 +96,7 @@ def _run(trainer: str, model: str, loader_shape) -> str:
         name=f"{trainer}_{model}", opt=False,
         trainer={"name": trainer, "lr": 1e-3}, model=dict(MODELS[model]),
         dataset={"name": "synthetic", "T": T},
-        runtime={"epochs": 1, "device": "cpu", "seed": 1, "batch_size": B, "neurobench": False},
+        runtime={"epochs": 1, "device": "cpu", "seed": 1, "batch_size": B, "metrics": False},
     )
     try:
         experiment._train_and_evaluate(spec, Path(tempfile.mkdtemp()), logging.getLogger("net1_contract"))
