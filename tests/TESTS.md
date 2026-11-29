@@ -597,3 +597,10 @@ Expected:
 - `PASS BPTT: learning state doubles when T doubles`, `PASS OTTT and E-prop: learning state independent of T`
 - `PASS epochs_to_95: ...`, `PASS the pass leaves every weight unchanged`, `PASS block has training (...) and inference`
 - `PASS final run: metrics block present (pass on by default), NeuroBench accuracy == test_accuracy`, `PASS final run: machine records hostname and device`, `PASS HPO trial: no measurement pass`, `PASS runtime.metrics: false -> no pass`
+
+### test_report_contract_check.py  (`make test-contract-check`)
+Contract self-check (R1.5, R2.4): `python3 src/campaign/contract_check.py [--trainer N] [--model N] [--dataset N] [--load]` checks a component against the contract before any experiment: registry entry, base class, default YAML with its declared requirements (`supported_net_types`, `net_type`), explicit constructor arguments (the shared ones included), every default YAML key a constructor argument, `SCHEDULES` with `batch` and `NEURONS` with `lif`; then one `train_sample` on a tiny network of each supported type (trainers), one `forward` step and `logits()` (networks), and with `--load` one batch of each split (datasets, needs the data). Seam: `contract_check.main`, `check_trainer`, `check_model`, `check_dataset`, with broken components registered for the test only. CPU, about 2 s. Known gap: the four NeuroBench loaders (`speechcommands`, `wisdm`, `primatereaching`, `mackeyglass`) are registered without a default YAML, so campaigns cannot use them; the check reports exactly that.
+Expected:
+- `PASS every registered trainer and network: PASS`, `PASS datasets: only the YAML-less NeuroBench loaders fail`, `PASS their reason: no default YAML`
+- `PASS trainer with **kwargs -> named as non-strict`, `PASS trainer whose train_sample returns NaN, counts nothing, learns nothing -> three problems on fc_snn`, `PASS unregistered name -> 'not in TRAINER_REGISTRY'`
+- `PASS network whose readout is not [B, num_classes] -> named with both shapes`, `PASS loader without T -> ...`
