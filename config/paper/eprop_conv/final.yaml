@@ -1,0 +1,17 @@
+# E-prop on convolutional networks (Table 7): final runs, 5 seeds x up to 100 epochs; peak GPU memory is
+# metrics.training.peak_memory_mb of the final measurement pass.
+#   python3 run_exp_campaign.py --custom config/paper/eprop_conv/final.yaml --name eprop_conv_final
+
+eprop_conv_online_dvsgesture:
+  opt: false
+  trainer: {name: eprop_conv, trace: online, lr: 0.00041689629106807013}
+  model: {name: conv_snn, preset: medium, beta: 0.8806557634663427, threshold: 1.1048889855745037}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+eprop_conv_online_cifar10:
+  opt: false
+  trainer: {name: eprop_conv, trace: online, lr: 0.0002503652922071456}
+  model: {name: conv_snn, preset: medium, beta: 0.8854657956111917, threshold: 0.5616488157698561}
+  dataset: {name: CIFAR10}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}

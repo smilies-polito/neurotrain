@@ -1,0 +1,108 @@
+# Alternative neuron models (Table 4): final runs of the 15 winning configurations, 5 seeds x up to 100 epochs. Test
+# accuracy and the hidden spike rate (metrics.inference.spike_rate) are the two numbers of the table.
+#   python3 run_exp_campaign.py --custom config/paper/neuron_types/final.yaml --name neuron_final
+
+bptt_rc_shd_ralif:
+  opt: false
+  trainer: {name: bptt, lr: 0.0010878317301958797}
+  model: {name: r_snn_swap, hidden_sizes: [512], neuron: ralif, tau_a: 60.829954540674684, beta_a: 0.5914599535012932, beta: 0.8435804268682552, threshold: 1.164895714838598}
+  dataset: {name: SHD}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+bptt_rc_shd_rsynaptic:
+  opt: false
+  trainer: {name: bptt, lr: 0.0004198788708876222}
+  model: {name: r_snn_swap, hidden_sizes: [512], neuron: rsynaptic, alpha: 0.6762215562269196, beta: 0.891948627054265, threshold: 1.0632071225564155}
+  dataset: {name: SHD}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+bptt_conv_dvsgesture_alif:
+  opt: false
+  trainer: {name: bptt, lr: 0.00037697573916068707}
+  model: {name: conv_snn_swap, preset: medium, neuron: alif, tau_a: 7.797698851370815, beta_a: 0.6508436022673222, beta: 0.9157441350789597, threshold: 0.9620477427886555}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+bptt_conv_dvsgesture_synaptic:
+  opt: false
+  trainer: {name: bptt, lr: 2.179684653379411e-05}
+  model: {name: conv_snn_swap, preset: medium, neuron: synaptic, alpha: 0.7354757617190042, beta: 0.9504261148876819, threshold: 1.2683298103481753}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+bptt_conv_dvsgesture_alpha:
+  opt: false
+  trainer: {name: bptt, lr: 0.0008449777989030913}
+  model: {name: conv_snn_swap, preset: medium, neuron: alpha, alpha: 0.9833053113521838, beta: 0.8369408777192979, threshold: 1.3788355590443984}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+ottt_rc_shd_ralif:
+  opt: false
+  trainer: {name: ottt, lr: 0.0006734563913465073, loss_lambda: 0.0}
+  model: {name: r_snn_swap, hidden_sizes: [512], neuron: ralif, tau_a: 73.4043605709123, beta_a: 0.17379293805172746, beta: 0.8523863440598624, threshold: 0.9820784918437157}
+  dataset: {name: SHD}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+ottt_rc_shd_rsynaptic:
+  opt: false
+  trainer: {name: ottt, lr: 0.0002614420274299962, loss_lambda: 0.0}
+  model: {name: r_snn_swap, hidden_sizes: [512], neuron: rsynaptic, alpha: 0.5118963745488725, beta: 0.9027645223446711, threshold: 0.9736947112784197}
+  dataset: {name: SHD}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+ottt_conv_dvsgesture_alif:
+  opt: false
+  trainer: {name: ottt, lr: 0.001176534340695638, loss_lambda: 0.05}
+  model: {name: conv_snn_swap, preset: medium, neuron: alif, tau_a: 13.500756390507767, beta_a: 0.6580323658452479, beta: 0.835500647722009, threshold: 0.938339345396465}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+ottt_conv_dvsgesture_synaptic:
+  opt: false
+  trainer: {name: ottt, lr: 0.00016483535675044267, loss_lambda: 0.30000000000000004}
+  model: {name: conv_snn_swap, preset: medium, neuron: synaptic, alpha: 0.6561864405823131, beta: 0.8745593164112644, threshold: 1.3892403601927148}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+ottt_conv_dvsgesture_alpha:
+  opt: false
+  trainer: {name: ottt, lr: 0.0007396891505271104, loss_lambda: 0.1}
+  model: {name: conv_snn_swap, preset: medium, neuron: alpha, alpha: 0.9279798484803282, beta: 0.8360621583627935, threshold: 0.6756893871979215}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+eprop_rc_shd_ralif:
+  opt: false
+  trainer: {name: eprop, lr: 0.0004659233039387665}
+  model: {name: r_snn_swap, hidden_sizes: [512], neuron: ralif, tau_a: 71.14274184663664, beta_a: 0.2822041374470319, beta: 0.8578929895938594, threshold: 1.3636253323914391}
+  dataset: {name: SHD}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+eprop_rc_shd_rsynaptic:
+  opt: false
+  trainer: {name: eprop, lr: 0.00026626707071154566}
+  model: {name: r_snn_swap, hidden_sizes: [512], neuron: rsynaptic, alpha: 0.5589236835289789, beta: 0.8195303521232905, threshold: 1.153064084449237}
+  dataset: {name: SHD}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+decolle_conv_dvsgesture_alif:
+  opt: false
+  trainer: {name: decolle, lr: 0.0007695887306500994, g_scale: 0.4081732782848174, surrogate_scale: 8.197821840269555}
+  model: {name: conv_snn_swap, preset: medium, neuron: alif, tau_a: 22.124244780590946, beta_a: 0.7245604881587961, beta: 0.9061893803241252, threshold: 1.2326666067897372}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+decolle_conv_dvsgesture_synaptic:
+  opt: false
+  trainer: {name: decolle, lr: 0.0005223698485578094, g_scale: 0.4172190915866255, surrogate_scale: 19.210376686856268}
+  model: {name: conv_snn_swap, preset: medium, neuron: synaptic, alpha: 0.6530103692326562, beta: 0.9641373599692388, threshold: 1.4578288388159248}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}
+
+decolle_conv_dvsgesture_alpha:
+  opt: false
+  trainer: {name: decolle, lr: 0.0007476408523128401, g_scale: 1.7085961180784333, surrogate_scale: 13.202047584053815}
+  model: {name: conv_snn_swap, preset: medium, neuron: alpha, alpha: 0.9132387269299965, beta: 0.8710002597753058, threshold: 0.9062809309173111}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 100, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 5}

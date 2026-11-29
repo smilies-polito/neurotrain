@@ -604,3 +604,10 @@ Expected:
 - `PASS every registered trainer and network: PASS`, `PASS datasets: only the YAML-less NeuroBench loaders fail`, `PASS their reason: no default YAML`
 - `PASS trainer with **kwargs -> named as non-strict`, `PASS trainer whose train_sample returns NaN, counts nothing, learns nothing -> three problems on fc_snn`, `PASS unregistered name -> 'not in TRAINER_REGISTRY'`
 - `PASS network whose readout is not [B, num_classes] -> named with both shapes`, `PASS loader without T -> ...`
+
+### test_report_paper_configs.py  (`make test-paper-configs`)
+`config/paper/`: the configurations of the paper's experiments (general benchmark Fig. 5, focused benchmark Tables 5-6, neuron models Table 4, E-prop on Conv Table 7), each a search file and a final file with the published winners. Seam: `from_custom` / `from_benchmarking` on every file and on `config/heatmap_{a,b,tess}.yaml`. CPU, about 4 s. That each final cell equals the configuration its archived run recorded was checked once against the archived runs (29 Nov 2026, 227/227 cells, allowing only the I/O keys and the new `augment` / `denoise` keys where they reproduce the old behaviour); this test keeps the files from drifting.
+Expected:
+- `PASS <experiment>: <n> final cells, the same <n> cells searched` (24, 15, 2), `PASS <experiment>: finals are 5 seeds x 100 epochs, best-validation epoch, no search`, `PASS <experiment>: searches are 40 trials x 30 epochs, journal under logs/paper/<experiment>/`, `PASS <experiment>: the final measurement pass is on`
+- `PASS eprop_conv: the causal form of the paper (trace: online) on conv_snn`
+- `PASS heatmap: 186 final cells, exactly the cells of heatmap_a + heatmap_b + heatmap_tess`, `PASS heatmap: finals are 3 seeds x 20 epochs, searches 10 trials x 20 epochs`

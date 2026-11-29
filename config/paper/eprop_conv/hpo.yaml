@@ -1,0 +1,33 @@
+# E-prop extended to convolutional networks (paper Subsection "Extending a learning rule to a new architecture",
+# Table 7): hyperparameter search of the causal form (trainer eprop_conv, trace: online) on the two convolutional settings
+# of the focused benchmark, same protocol (40 trials of up to 30 epochs). The other rows of Table 7 are the conv cells of
+# config/paper/detailed_table/.
+#   python3 run_exp_campaign.py --custom config/paper/eprop_conv/hpo.yaml --name eprop_conv_hpo
+
+eprop_conv_online_dvsgesture:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    direction: maximize
+    sampler: tpe
+    pruner: {type: percentile, percentile: 75, n_warmup_steps: 15, n_startup_trials: 10}
+    storage: journal:logs/paper/eprop_conv/eprop_conv_online_dvsgesture.journal
+  trainer: {name: eprop_conv, trace: online}
+  model: {name: conv_snn, preset: medium}
+  dataset: {name: DVSGesture}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
+
+eprop_conv_online_cifar10:
+  opt: true
+  optuna:
+    n_trials: 40
+    n_startup_trials: 10
+    direction: maximize
+    sampler: tpe
+    pruner: {type: percentile, percentile: 75, n_warmup_steps: 15, n_startup_trials: 10}
+    storage: journal:logs/paper/eprop_conv/eprop_conv_online_cifar10.journal
+  trainer: {name: eprop_conv, trace: online}
+  model: {name: conv_snn, preset: medium}
+  dataset: {name: CIFAR10}
+  runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}

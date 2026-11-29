@@ -1,0 +1,195 @@
+# General benchmark (paper Fig. 5): final runs, job 6 of 8 (24 cells), each cell's winning configuration
+# from the HPO campaign (config/heatmap_a.yaml, config/heatmap_b.yaml, config/heatmap_tess.yaml: 10 trials x 20 epochs),
+# trained for 20 epochs with 3 seeds; Fig. 5 shows the mean test accuracy. About 10 GPU hours per file (A5000/A40).
+#   python3 run_exp_campaign.py --custom config/paper/heatmap/final_6.yaml --name heatmap_final_6
+
+bptt_conv_snn_fashionmnist:
+  opt: false
+  trainer: {name: bptt, lr: 0.0014331189842844761}
+  model: {name: conv_snn, beta: 0.9295275791660219, threshold: 0.6230349661031696}
+  dataset: {name: fashionmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# bptt_r_snn_cifar10: best trial #9 (val 0.4706)
+bptt_r_snn_cifar10:
+  opt: false
+  trainer: {name: bptt, lr: 2.7706353871601766e-05}
+  model: {name: r_snn, beta: 0.8604509781773008, threshold: 1.408685878545845}
+  dataset: {name: cifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# bptt_r_snn_mnist: best trial #0 (val 0.9804078368652539)
+bptt_r_snn_mnist:
+  opt: false
+  trainer: {name: bptt, lr: 0.001}
+  model: {name: r_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: mnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# decolle_conv_snn_nmnist: best trial #0 (val 0.9905)
+decolle_conv_snn_nmnist:
+  opt: false
+  trainer: {name: decolle, g_scale: 0.5, lr: 0.001, surrogate_scale: 5.0}
+  model: {name: conv_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: nmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# decolle_fc_snn_dvscifar10: best trial #2 (val 0.3088888888888889)
+decolle_fc_snn_dvscifar10:
+  opt: false
+  trainer: {name: decolle, g_scale: 0.21035886311957896, lr: 4.207053950287933e-05, surrogate_scale: 17.457346769723767}
+  model: {name: fc_snn, beta: 0.9142118522312097, threshold: 1.2080725777960455}
+  dataset: {name: dvscifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# eprop_r_snn_nmnist: best trial #0 (val 0.9791666666666666)
+eprop_r_snn_nmnist:
+  opt: false
+  trainer: {name: eprop, lr: 0.001}
+  model: {name: r_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: nmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# esd_rtrl_conv_snn_dvsgesture: best trial #0 (val 0.8727272727272727)
+esd_rtrl_conv_snn_dvsgesture:
+  opt: false
+  trainer: {name: esd_rtrl, etrace_decay: 0.9, gamma: 0.3, lr: 0.001}
+  model: {name: conv_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: dvsgesture}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# esd_rtrl_r_snn_fashionmnist: best trial #0 (val 0.891)
+esd_rtrl_r_snn_fashionmnist:
+  opt: false
+  trainer: {name: esd_rtrl, etrace_decay: 0.9, gamma: 0.3, lr: 0.001}
+  model: {name: r_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: fashionmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# esd_rtrl_r_snn_shd: best trial #0 (val 0.9343558282208589)
+esd_rtrl_r_snn_shd:
+  opt: false
+  trainer: {name: esd_rtrl, etrace_decay: 0.9, gamma: 0.3, lr: 0.001}
+  model: {name: r_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: shd}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# etlp_fc_snn_dvscifar10: best trial #1 (val 0.27555555555555555)
+etlp_fc_snn_dvscifar10:
+  opt: false
+  trainer: {name: etlp, feedback_scale: 1.4907884894416696, lr: 0.00031489116479568613, surrogate_scale: 0.9556428757689246}
+  model: {name: fc_snn, beta: 0.9137451119974369, threshold: 0.6560186404424365}
+  dataset: {name: dvscifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ostl_fc_snn_fashionmnist: best trial #1 (val 0.8788333333333334)
+ostl_fc_snn_fashionmnist:
+  opt: false
+  trainer: {name: ostl, lr: 0.00031489116479568613}
+  model: {name: fc_snn, beta: 0.9806357182178841, threshold: 1.231993941811405}
+  dataset: {name: fashionmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ostl_fc_snn_mnist: best trial #4 (val 0.9594162335065973)
+ostl_fc_snn_mnist:
+  opt: false
+  trainer: {name: ostl, lr: 0.002493072365197798}
+  model: {name: fc_snn, beta: 0.960121428047376, threshold: 1.4145031337965606}
+  dataset: {name: mnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ostl_r_snn_cifar10: best trial #8 (val 0.4956)
+ostl_r_snn_cifar10:
+  opt: false
+  trainer: {name: ostl, lr: 0.00021416063485848655}
+  model: {name: r_snn, beta: 0.8832719875544908, threshold: 1.4567914944987719}
+  dataset: {name: cifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# osttp_r_snn_fashionmnist: best trial #5 (val 0.8538333333333333)
+osttp_r_snn_fashionmnist:
+  opt: false
+  trainer: {name: osttp, feedback_scale: 1.5836602580026466, lr: 0.005330082961918253}
+  model: {name: r_snn, beta: 0.8166190698520914, threshold: 0.7817199477623038}
+  dataset: {name: fashionmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ottt_conv_snn_mnist: best trial #0 (val 0.9888044782087165)
+ottt_conv_snn_mnist:
+  opt: false
+  trainer: {name: ottt, loss_lambda: 0.0, lr: 0.001}
+  model: {name: conv_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: mnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ottt_conv_snn_svhn: best trial #8 (val 0.8845)
+ottt_conv_snn_svhn:
+  opt: false
+  trainer: {name: ottt, loss_lambda: 0.0, lr: 0.00018199045401939162}
+  model: {name: conv_snn, beta: 0.9163720998603782, threshold: 1.2584888914897367}
+  dataset: {name: svhn}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ottt_fc_snn_shd: best trial #0 (val 0.8754601226993866)
+ottt_fc_snn_shd:
+  opt: false
+  trainer: {name: ottt, loss_lambda: 0.0, lr: 0.001}
+  model: {name: fc_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: shd}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ottt_fc_snn_svhn: best trial #2 (val 0.71925)
+ottt_fc_snn_svhn:
+  opt: false
+  trainer: {name: ottt, loss_lambda: 0.05, lr: 4.207988669606632e-05}
+  model: {name: fc_snn, beta: 0.8110358863119579, threshold: 1.366176145774935}
+  dataset: {name: svhn}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ottt_r_snn_dvscifar10: best trial #2 (val 0.32222222222222224)
+ottt_r_snn_dvscifar10:
+  opt: false
+  trainer: {name: ottt, loss_lambda: 0.05, lr: 4.207988669606632e-05}
+  model: {name: r_snn, beta: 0.8110358863119579, threshold: 1.366176145774935}
+  dataset: {name: dvscifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# ottt_r_snn_dvsgesture: best trial #8 (val 0.8)
+ottt_r_snn_dvsgesture:
+  opt: false
+  trainer: {name: ottt, loss_lambda: 0.0, lr: 0.00010405092194896141}
+  model: {name: r_snn, beta: 0.9057364924218172, threshold: 1.3150881090299948}
+  dataset: {name: dvsgesture}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tp_conv_snn_cifar10: best trial #4 (val 0.5912)
+tp_conv_snn_cifar10:
+  opt: false
+  trainer: {name: tp, beta: 0.5063665380047104, lr: 0.0022066547145023446}
+  model: {name: conv_snn, beta: 0.9486525305036599, threshold: 0.6476387671705668}
+  dataset: {name: cifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tp_conv_snn_dvsgesture: best trial #5 (val 0.8363636363636363)
+tp_conv_snn_dvsgesture:
+  opt: false
+  trainer: {name: tp, beta: 0.52147635101864, lr: 0.0019499775905002816}
+  model: {name: conv_snn, beta: 0.9027793425533541, threshold: 0.5836595330915832}
+  dataset: {name: dvsgesture}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tp_conv_snn_mnist: best trial #5 (val 0.9890043982407037)
+tp_conv_snn_mnist:
+  opt: false
+  trainer: {name: tp, beta: 0.52147635101864, lr: 0.0019499775905002816}
+  model: {name: conv_snn, beta: 0.9027793425533541, threshold: 0.5836595330915832}
+  dataset: {name: mnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tp_fc_snn_nmnist: best trial #8 (val 0.9386666666666666)
+tp_fc_snn_nmnist:
+  opt: false
+  trainer: {name: tp, beta: 0.7845073741703217, lr: 0.001439274684644029}
+  model: {name: fc_snn, beta: 0.8806827415227932, threshold: 1.0275999287897417}
+  dataset: {name: nmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}

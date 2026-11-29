@@ -1,0 +1,123 @@
+# General benchmark (paper Fig. 5): final runs, job tess_0 of 8 (15 cells), each cell's winning configuration
+# from the HPO campaign (config/heatmap_a.yaml, config/heatmap_b.yaml, config/heatmap_tess.yaml: 10 trials x 20 epochs),
+# trained for 20 epochs with 3 seeds; Fig. 5 shows the mean test accuracy. About 10 GPU hours per file (A5000/A40).
+#   python3 run_exp_campaign.py --custom config/paper/heatmap/final_tess.yaml --name heatmap_final_tess
+
+tess_conv_snn_cifar10:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.2, lambda_pre: 0.5, lr: 0.001}
+  model: {name: conv_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: cifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_conv_snn_dvscifar10: best trial #9 (val 0.4677777777777778)
+tess_conv_snn_dvscifar10:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.17367805361882976, lambda_pre: 0.7078837493747546, lr: 0.00027712938749592297}
+  model: {name: conv_snn, beta: 0.8021724361634284, threshold: 1.3991816871517453}
+  dataset: {name: dvscifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_conv_snn_dvsgesture: best trial #0 (val 0.7636363636363637)
+tess_conv_snn_dvsgesture:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.2, lambda_pre: 0.5, lr: 0.001}
+  model: {name: conv_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: dvsgesture}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_conv_snn_fashionmnist: best trial #5 (val 0.8753333333333333)
+tess_conv_snn_fashionmnist:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.12488049610476343, lambda_pre: 0.32640659429869556, lr: 0.0002664619347105531}
+  model: {name: conv_snn, beta: 0.8029630119351067, threshold: 0.5286331162697208}
+  dataset: {name: fashionmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_conv_snn_mnist: best trial #1 (val 0.9846061575369852)
+tess_conv_snn_mnist:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.7319939418114051, lambda_pre: 0.9507143064099162, lr: 0.00031489116479568613}
+  model: {name: conv_snn, beta: 0.9137451119974369, threshold: 0.6560186404424365}
+  dataset: {name: mnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_conv_snn_nmnist: best trial #7 (val 0.9796666666666667)
+tess_conv_snn_nmnist:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.08929240370288713, lambda_pre: 0.7185756373785503, lr: 0.0005606265169773395}
+  model: {name: conv_snn, beta: 0.8099572349763097, threshold: 0.5172601821644437}
+  dataset: {name: nmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_conv_snn_svhn: best trial #7 (val 0.599)
+tess_conv_snn_svhn:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.5818269455135914, lambda_pre: 0.9847829394084071, lr: 0.000624497500025769}
+  model: {name: conv_snn, beta: 0.822410253227934, threshold: 1.1902432502094293}
+  dataset: {name: svhn}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_fc_snn_cifar10: best trial #5 (val 0.382)
+tess_fc_snn_cifar10:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.12488049610476343, lambda_pre: 0.32640659429869556, lr: 0.0002664619347105531}
+  model: {name: fc_snn, beta: 0.8029630119351067, threshold: 0.5286331162697208}
+  dataset: {name: cifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_fc_snn_dvscifar10: best trial #0 (val 0.2811111111111111)
+tess_fc_snn_dvscifar10:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.2, lambda_pre: 0.5, lr: 0.001}
+  model: {name: fc_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: dvscifar10}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_fc_snn_dvsgesture: best trial #0 (val 0.7454545454545455)
+tess_fc_snn_dvsgesture:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.2, lambda_pre: 0.5, lr: 0.001}
+  model: {name: fc_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: dvsgesture}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_fc_snn_fashionmnist: best trial #0 (val 0.855)
+tess_fc_snn_fashionmnist:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.2, lambda_pre: 0.5, lr: 0.001}
+  model: {name: fc_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: fashionmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_fc_snn_mnist: best trial #7 (val 0.9202319072371051)
+tess_fc_snn_mnist:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.5253106420020183, lambda_pre: 0.1408326963890008, lr: 0.002115097121951705}
+  model: {name: fc_snn, beta: 0.8265770141631403, threshold: 0.5503897881733915}
+  dataset: {name: mnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_fc_snn_nmnist: best trial #3 (val 0.9128333333333334)
+tess_fc_snn_nmnist:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.005023683052644556, lambda_pre: 0.5194556718161084, lr: 0.012767456312796641}
+  model: {name: fc_snn, beta: 0.8895592638600495, threshold: 1.0400091092055468}
+  dataset: {name: nmnist}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_fc_snn_shd: best trial #0 (val 0.8147239263803681)
+tess_fc_snn_shd:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.2, lambda_pre: 0.5, lr: 0.001}
+  model: {name: fc_snn, beta: 0.9, threshold: 1.0}
+  dataset: {name: shd}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
+
+# tess_fc_snn_svhn: best trial #3 (val 0.6045)
+tess_fc_snn_svhn:
+  opt: false
+  trainer: {name: tess, lambda_post: 0.799398819372039, lambda_pre: 0.027185232217577262, lr: 6.359967951131438e-05}
+  model: {name: fc_snn, beta: 0.9161914014234676, threshold: 1.442311299603847}
+  dataset: {name: svhn}
+  runtime: {epochs: 20, device: cuda, lr_schedule: cosine, select_best_epoch: true, n_seeds: 3}
