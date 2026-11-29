@@ -16,12 +16,6 @@ from datasets.nmnist_loader import NMNISTLoader
 from datasets.shd_loader import SHDLoader
 from datasets.dvscifar10_loader import DVSCifar10Loader
 from datasets.synthetic_loader import SyntheticSpikesLoader
-from datasets.neurobench_loaders import (
-    SpeechCommandsLoader,
-    WISDMLoader,
-    PrimateReachingLoader,
-    MackeyGlassLoader,
-)
 
 LOADER_REGISTRY: dict[str, callable] = {
     "mnist":           MNISTLoader,
@@ -33,10 +27,6 @@ LOADER_REGISTRY: dict[str, callable] = {
     "shd":             SHDLoader,
     "dvscifar10":      DVSCifar10Loader,
     "synthetic_spikes": SyntheticSpikesLoader,  # worked example of a custom dataloader; no download
-    "speechcommands":  SpeechCommandsLoader,
-    "wisdm":           WISDMLoader,
-    "primatereaching": PrimateReachingLoader,
-    "mackeyglass":     MackeyGlassLoader,
 }
 
 # Class count of each classification dataset; the figure derives its chance level (1/classes) from it.
@@ -50,8 +40,6 @@ NUM_CLASSES: dict[str, int] = {
     "shd":            20,
     "dvscifar10":     10,
     "synthetic_spikes": 4,  # its default n_classes
-    "speechcommands": 12,
-    "wisdm":          6,
 }
 
 __all__ = ["LOADER_REGISTRY", "NUM_CLASSES"]

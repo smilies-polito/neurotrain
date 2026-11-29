@@ -22,7 +22,6 @@ literature gives none. Sources, one per dataset (the choice lives in ``VALIDATIO
                no published validation split (Xiao et al. 2017; Orchard et al. 2015; Amir et al.
                2017; Li et al. 2017 give train and test only): the default, 10 percent of train,
                stratified. DVS-CIFAR10 lists its validation recordings in the split file.
-- Speech Commands uses the validation list that ships with the dataset (Warden 2018).
 """
 
 from __future__ import annotations

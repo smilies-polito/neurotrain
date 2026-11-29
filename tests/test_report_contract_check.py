@@ -11,9 +11,6 @@ import torch
 
 from show import show
 
-# Registered without a default YAML, so no campaign can use them yet (a known gap, reported by the check).
-NO_YAML = {"mackeyglass", "primatereaching", "speechcommands", "wisdm"}
-
 
 def test_contract_check_report(monkeypatch, capsys):
     import campaign.contract_check as cc
@@ -25,16 +22,12 @@ def test_contract_check_report(monkeypatch, capsys):
     asked = "make test-contract-check\npython3 src/campaign/contract_check.py [--trainer N] [--model N] [--dataset N] [--load]"
     checks, numbers = {}, []
 
-    # 1. Every shipped trainer and network meets the contract; every dataset with a default YAML does.
+    # 1. Every shipped trainer, network and dataloader meets the contract.
     status = cc.main([])
     out = capsys.readouterr().out
-    fails = {line.split()[2] for line in out.splitlines() if line.startswith("FAIL")}
     numbers.append(out.strip().splitlines()[-1])
-    checks["every registered trainer and network: PASS"] = not fails & (set(TRAINER_REGISTRY) | set(NETWORK_REGISTRY))
-    checks[f"datasets: only the YAML-less NeuroBench loaders fail ({', '.join(sorted(NO_YAML))})"] = \
-        fails == NO_YAML and status == 1
-    checks["their reason: no default YAML"] = all(
-        f"no default YAML config/default/datasets/{n}.yaml" in out for n in NO_YAML)
+    checks["every registered trainer, network and dataloader: PASS (exit status 0)"] = \
+        status == 0 and not any(line.startswith("FAIL") for line in out.splitlines())
 
     # 2. Broken trainers: each names its own problem.
     class Sloppy(BaseTrainer):  # takes **kwargs and never counts its updates

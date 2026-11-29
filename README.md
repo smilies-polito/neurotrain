@@ -80,7 +80,6 @@ python3 run_exp_campaign.py --custom config/paper/eprop_conv/final.yaml --name e
 # Single trainers: correctness checks (CPU, seconds) and a smoke run
 make test-tess                                                                          # TESS: fixed-batch learning checks on FC, Conv and VGG9
 make test-eprop-conv                                                                    # eprop_conv: exact form vs the per-synapse equations and vs autograd
-make test-eprop-ff                                                                      # eprop_ff: gradient check against autograd
 python3 run_exp_campaign.py --custom config/smoke/tess.yaml --name tess_smoke           # TESS: 1 epoch of Fashion-MNIST on FC and Conv, plus a 2-trial HPO (GPU)
 ```
 
@@ -279,7 +278,6 @@ neurotrain/
 | Backpropagation Through Time | `bptt` | FC · RC · Conv · VGG9 |
 | Deep Continuous Local Learning | `decolle` | FC · Conv |
 | Eligibility Propagation | `eprop` | RC |
-| E-prop on feed-forward networks (extension) | `eprop_ff` | FC |
 | E-prop on convolutional networks (extension) | `eprop_conv` | Conv |
 | Event-Driven Symmetric RTRL | `esd_rtrl` | FC · RC · Conv |
 | Event-based Three-factor Local Plasticity | `etlp` | FC · RC |

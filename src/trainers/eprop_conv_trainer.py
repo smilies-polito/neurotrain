@@ -1,5 +1,5 @@
 """
-E-prop on convolutional SNNs (``ConvSNN``), a bounded extension of ``EpropTrainer`` / ``EpropFFTrainer``.
+E-prop on convolutional SNNs (``ConvSNN``), a bounded extension of ``EpropTrainer``.
 
     G. Bellec et al., "A solution to the learning dilemma for recurrent networks of spiking
     neurons," Nature Communications, vol. 11, no. 3625, 2020. DOI: 10.1038/s41467-020-17236-y
@@ -29,7 +29,7 @@ Learning signal (Eq. 4), from err(t) = softmax(y(t)) - onehot (Eq. 29), y the ru
   symmetric_last  last conv block L = err @ W_fc (symmetric); earlier blocks L = err @ B_l^T, B_l fixed
                   random N(0, 1) [C_l*H_l*W_l, n_classes] as the authors' random e-prop. Primary.
   random          fixed random B_l on every block.
-Readout: dW_fc = sum_t err(t)^T F_kappa(z_last)(t), as EpropFFTrainer.
+Readout: dW_fc = sum_t err(t)^T F_kappa(z_last)(t), as in E-prop (Eq. 28).
 
 ``trace`` (variant, to measure what the exact non-causal form buys):
   exact   the reordering above: E-prop's update exactly. Primary.
@@ -39,7 +39,7 @@ Readout: dW_fc = sum_t err(t)^T F_kappa(z_last)(t), as EpropFFTrainer.
           and its memory does not grow with T.
 
 The pre-reset membrane: ``snn.Leaky`` with ``reset_delay=True`` returns v^t before the reset of step t
-(see ``eprop_ff_trainer.py``). The trainer walks the blocks itself (conv -> max-pool with indices -> LIF),
+(snnTorch's delayed reset). The trainer walks the blocks itself (conv -> max-pool with indices -> LIF),
 as ``ConvSNN.forward`` does, to keep the pool switches without recomputing the convolution.
 """
 
@@ -109,7 +109,7 @@ class EpropConvTrainer(BaseTrainer):
                 shapes.append(tuple(x.shape[1:]))
         self.block_shapes = shapes
 
-        # Fixed random feedback B_l [C*H*W, n_classes], N(0, 1) unscaled as in EpropFFTrainer; never trained.
+        # Fixed random feedback B_l [C*H*W, n_classes], N(0, 1) unscaled, as the authors' random e-prop; never trained.
         n_random = n - 1 if feedback == "symmetric_last" else n
         self.feedback_matrices = nn.ParameterList(
             nn.Parameter(torch.randn(int(torch.tensor(shapes[l]).prod()), network.n_classes), requires_grad=False)
@@ -124,7 +124,7 @@ class EpropConvTrainer(BaseTrainer):
         return self.network.out_beta
 
     def _psi(self, mem: torch.Tensor, threshold: float) -> torch.Tensor:
-        """Pseudo-derivative ψ = (γ/v_th) · max(0, 1 - |v - v_th| / v_th), as ``EpropFFTrainer._psi``."""
+        """Pseudo-derivative ψ = (γ/v_th) · max(0, 1 - |v - v_th| / v_th) (Methods)."""
         return (self.gamma / threshold) * torch.clamp(1.0 - torch.abs((mem - threshold) / threshold), min=0.0)
 
     def _feedback(self, l: int) -> torch.Tensor:

@@ -209,9 +209,8 @@ def test_eprop_conv_one_block_matches_autograd():
 
 
 def test_eprop_conv_trains_and_originals_refuse():
-    """Every weight trains, the random feedback does not; E-prop and E-prop FF still refuse a ConvSNN."""
+    """Every weight trains, the random feedback does not; the original E-prop still refuses a ConvSNN."""
     from trainers.eprop_conv_trainer import EpropConvTrainer
-    from trainers.eprop_ff_trainer import EpropFFTrainer
     from trainers.eprop_trainer import EpropTrainer
 
     seed(2)
@@ -224,13 +223,13 @@ def test_eprop_conv_trains_and_originals_refuse():
     losses = [float(tr.train_sample(*_data())[0]) for _ in range(2)]
     changed = [not torch.equal(a, w) for a, w in zip(w_before, tr._weights)]
     refused = []
-    for cls in (EpropTrainer, EpropFFTrainer):
+    for cls in (EpropTrainer,):
         try:
             cls(_net([4]), lr=1e-3, batch_size=B)
             refused.append(False)
         except TypeError:
             refused.append(True)
-    lines = [f"losses {losses}", f"weights changed {changed}", f"EpropTrainer / EpropFFTrainer refuse: {refused}"]
+    lines = [f"losses {losses}", f"weights changed {changed}", f"EpropTrainer refuses: {refused}"]
     checks = {
         "loss -> finite": all(math.isfinite(x) for x in losses),
         "every weight -> changed": all(changed),
