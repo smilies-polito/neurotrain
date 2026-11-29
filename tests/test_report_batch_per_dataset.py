@@ -30,7 +30,7 @@ EXPECTED = {
     "dvsgesture": 32,
 }
 
-ALL = "trainers: []\nmodels: []\ndatasets: []\nruntime: {epochs: 1, device: cpu}\n"
+ALL = "trainers: []\nmodels: []\ndatasets: [cifar10, dvscifar10, dvsgesture, fashionmnist, mnist, nmnist, shd, svhn]\nruntime: {epochs: 1, device: cpu}\n"
 
 
 def _all_specs(tmp_path):

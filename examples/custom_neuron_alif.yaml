@@ -1,0 +1,22 @@
+# Example: a custom neuron model, adaptive LIF (paper, Subsection "Benchmarking alternative neuron models").
+# ALIF/RALIF live in src/networks/neurons.py (Bellec et al. 2020, Eqs. 8-10); r_snn_swap and conv_snn_swap take the
+# hidden neuron as the setting `neuron`. E-prop declares ralif in its NEURONS and switches to the paper's ALIF
+# eligibility traces; BPTT differentiates through it. On the synthetic dataset: no download, CPU, under a minute.
+#   python3 run_exp_campaign.py --custom examples/custom_neuron_alif.yaml --name example_alif
+# Change a trainer to one written for LIF only (e.g. ostl) and the run is refused before training:
+#   "trainer OSTLTrainer is written for the neuron models [lif]; the network's hidden neuron is 'ralif'"
+eprop_ralif_synthetic:
+  trainer: {name: eprop, lr: 1.0e-3}
+  model: {name: r_snn_swap, in_shape: [40], num_classes: 4, hidden_sizes: [64], neuron: ralif, tau_a: 20.0, beta_a: 0.2}
+  dataset: {name: synthetic_spikes}
+  runtime: {epochs: 3, device: cpu, seed: 0}
+bptt_ralif_synthetic:
+  trainer: {name: bptt, lr: 1.0e-3}
+  model: {name: r_snn_swap, in_shape: [40], num_classes: 4, hidden_sizes: [64], neuron: ralif, tau_a: 20.0, beta_a: 0.2}
+  dataset: {name: synthetic_spikes}
+  runtime: {epochs: 3, device: cpu, seed: 0}
+eprop_lif_synthetic:   # the matched LIF baseline
+  trainer: {name: eprop, lr: 1.0e-3}
+  model: {name: r_snn_swap, in_shape: [40], num_classes: 4, hidden_sizes: [64], neuron: lif}
+  dataset: {name: synthetic_spikes}
+  runtime: {epochs: 3, device: cpu, seed: 0}

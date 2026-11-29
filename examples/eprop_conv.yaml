@@ -1,0 +1,16 @@
+# Example: a learning rule extended to a new architecture, E-prop on convolutional networks
+# (paper, Subsection "Extending a learning rule to a new architecture"). The trainer is src/trainers/eprop_conv_trainer.py,
+# registered as "eprop_conv"; trace: online is the causal form of the paper. The original eprop trainer still refuses
+# conv_snn (N/S). One epoch of MNIST (GPU if there is one, else CPU) (downloaded on first use, ~10 MB), with BPTT on the same network for comparison.
+#   python3 run_exp_campaign.py --custom examples/eprop_conv.yaml --name example_eprop_conv
+# The paper's runs (DVS Gesture and CIFAR-10, five seeds) are in config/paper/eprop_conv/.
+eprop_conv_mnist:
+  trainer: {name: eprop_conv, trace: online, lr: 1.0e-3}
+  model: {name: conv_snn, preset: small}
+  dataset: {name: MNIST, T: 10}
+  runtime: {epochs: 1, device: cuda, seed: 0}
+bptt_conv_mnist:
+  trainer: {name: bptt, lr: 1.0e-3}
+  model: {name: conv_snn, preset: small}
+  dataset: {name: MNIST, T: 10}
+  runtime: {epochs: 1, device: cuda, seed: 0}

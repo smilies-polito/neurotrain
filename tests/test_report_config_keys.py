@@ -265,10 +265,11 @@ def test_component_with_kwargs_is_a_developer_error():
 
 
 def _shipped():
-    """(path, mode) for every config the sweep sees: anything under config/ except default/ and archive/."""
+    """(path, mode) for every config the sweep sees: anything under config/ except default/ and archive/,
+    and the runnable examples in examples/."""
     out = []
-    for p in sorted(CONFIG.rglob("*.yaml")):
-        if p.relative_to(CONFIG).parts[0] in ("default", "archive"):
+    for p in sorted(CONFIG.rglob("*.yaml")) + sorted((CONFIG.parent / "examples").glob("*.yaml")):
+        if p.is_relative_to(CONFIG) and p.relative_to(CONFIG).parts[0] in ("default", "archive"):
             continue
         data = yaml.safe_load(p.read_text()) or {}
         out.append(

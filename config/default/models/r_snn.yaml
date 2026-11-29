@@ -68,3 +68,9 @@ shd:
   num_classes: 20
   hidden_sizes:
     value: [512]
+
+synthetic_spikes:   # src/datasets/synthetic_loader.py defaults (n_features 40, n_classes 4)
+  in_shape: [40]
+  num_classes: 4
+  hidden_sizes:
+    value: [64]

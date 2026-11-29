@@ -1,7 +1,7 @@
 # Advanced Reference
 
 - [Configuration System](#configuration-system)
-- [NeuroBench Evaluation](#neurobench-evaluation)
+- [Final Measurement Pass](#final-measurement-pass)
 - [Output Structure and Results Generation](#output-structure-and-results-generation)
 - [Visualising HPO Results](#visualising-hpo-results)
 - [Singularity / Apptainer](#singularity--apptainer)
@@ -26,7 +26,7 @@ runtime:
   epochs: 50
   device: cuda
   seed: 42
-  neurobench: false      # set true to run NeuroBench evaluation after training
+  metrics: true          # final measurement pass after each final run (the default)
 opt: false               # set true to run Optuna for every combination
 optuna:
   n_trials: 50
@@ -132,37 +132,33 @@ Trainer-specific sections override dataset sections, so a trainer can enforce al
 
 ---
 
-## NeuroBench Evaluation
+## Final Measurement Pass
 
-NeuroTrain integrates [NeuroBench](https://github.com/NeuroBench/neurobench) for standardised neuromorphic evaluation. When `neurobench: true` is set in the `runtime` block, a full NeuroBench benchmark is run on the trained model after each experiment and its results are written to `metrics.json` alongside the standard training metrics.
+Every final run (not the HPO trials, not pruned runs) ends with one measurement pass on the network selected by validation accuracy, after its single test evaluation. It works on copies of the network and trainer, so it never changes the weights or the reported accuracy. The results are written to `metrics.json` under `metrics` (and flattened into `metrics_*` columns of `summary.csv`); `machine` records the host and the device. Switch it off with `runtime.metrics: false`.
 
-Enable it in either mode:
+**Training metrics** (`metrics.training`, measured by NeuroTrain on the trainer and network of the run):
 
-```yaml
-runtime:
-  neurobench: true
-```
-
-The following metrics are computed automatically:
-
-**Static metrics** (computed once on the model):
-
-| Metric | Description |
+| Key | Description |
 |---|---|
-| `Footprint` | Memory footprint of the model weights |
-| `ConnectionSparsity` | Fraction of zero-valued synaptic connections |
-| `ParameterCount` | Total number of trainable parameters |
+| `epochs_to_95` | First epoch whose validation accuracy reaches 95% of the run's best |
+| `time_per_epoch_s` | Mean training time per epoch (validation excluded) |
+| `peak_memory_mb` | Largest peak GPU memory of a training epoch (null on CPU) |
+| `learning_state_floats_per_sample` | Values the rule carries from one time step to the next, per sample, beyond what inference carries; parameters, gradients and optimizer state are not counted. Found automatically by tracking every tensor allocation of one training step (`src/campaign/metrics_pass.py`); null if the trainer never reads its input step by step |
+| `inference_state_floats_per_sample` | What the network itself carries between steps (subtracted above) |
+| `device` | GPU name or `cpu` |
 
-**Workload metrics** (computed during inference on the test set):
+**Inference metrics** (`metrics.inference`, computed with [NeuroBench](https://github.com/NeuroBench/neurobench) on the test set, hidden layers only):
 
-| Metric | Description |
+| Key | Description |
 |---|---|
-| `ClassificationAccuracy` | Test accuracy via NeuroBench harness |
-| `ActivationSparsity` | Overall spike sparsity across all layers |
-| `ActivationSparsityByLayer` | Per-layer spike sparsity breakdown |
-| `MembraneUpdates` | Number of membrane potential updates per inference |
+| `spike_rate`, `spike_rate_per_layer` | Fraction of hidden neurons that spike per time step |
+| `effective_acs` | Accumulates per sample triggered by spikes |
+| `effective_macs` | Multiply-accumulates per sample of layers with analog input (nonzero inputs only) |
+| `dense_ops` | Operations per sample of a dense input |
+| `parameter_count`, `footprint_bytes` | Size of the trained network (parameters and buffers) |
+| `neurobench_accuracy` | NeuroBench's test accuracy, a cross-check of `test_accuracy` |
 
-All NeuroBench results are stored under a `neurobench` key in `metrics.json` and included in the campaign-level `summary.csv` with `nb_` prefix columns, enabling direct comparison of efficiency metrics across algorithms alongside accuracy.
+NeuroTrain's loaders are time-major and its readout is a non-spiking integrator, so `src/campaign/neurobench_eval.py` gives NeuroBench a batch-first view of the test loader, predicts from the readout membrane (as `evaluate()` does), and excludes the readout from the activation layers.
 
 ---
 

@@ -5,7 +5,7 @@ models:
   - fc_snn
   - conv_snn
 
-datasets:
+datasets: [cifar10, dvscifar10, dvsgesture, fashionmnist, mnist, nmnist, shd, svhn]   # every dataset of the paper (an empty list = every YAML in config/default/datasets/)
 
 runtime:
   epochs: 20

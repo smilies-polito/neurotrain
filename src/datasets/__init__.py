@@ -1,6 +1,6 @@
 """Dataset registry for SNN training.
 
-To add a new dataset:
+To add a new dataset (worked example: datasets/synthetic_loader.py):
   1. Create src/datasets/my_loader.py with a loader function returning (train_loader, val_loader, test_loader).
   2. Add two lines here:
        from datasets.my_loader import MyLoader
@@ -15,6 +15,7 @@ from datasets.dvsgesture_loader import DVSGestureLoader
 from datasets.nmnist_loader import NMNISTLoader
 from datasets.shd_loader import SHDLoader
 from datasets.dvscifar10_loader import DVSCifar10Loader
+from datasets.synthetic_loader import SyntheticSpikesLoader
 from datasets.neurobench_loaders import (
     SpeechCommandsLoader,
     WISDMLoader,
@@ -31,6 +32,7 @@ LOADER_REGISTRY: dict[str, callable] = {
     "nmnist":          NMNISTLoader,
     "shd":             SHDLoader,
     "dvscifar10":      DVSCifar10Loader,
+    "synthetic_spikes": SyntheticSpikesLoader,  # worked example of a custom dataloader; no download
     "speechcommands":  SpeechCommandsLoader,
     "wisdm":           WISDMLoader,
     "primatereaching": PrimateReachingLoader,
@@ -47,6 +49,7 @@ NUM_CLASSES: dict[str, int] = {
     "nmnist":         10,
     "shd":            20,
     "dvscifar10":     10,
+    "synthetic_spikes": 4,  # its default n_classes
     "speechcommands": 12,
     "wisdm":          6,
 }

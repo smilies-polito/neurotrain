@@ -94,7 +94,6 @@ runtime:
   epochs: 100
   device: cuda
   seed: 42
-  neurobench: false
 
 opt: false
 ```
@@ -117,18 +116,18 @@ python3 run_exp_campaign.py --benchmarking config/custom/my_campaign.yaml \
 python3 run_exp_campaign.py --benchmarking config/custom/my_campaign.yaml --dry-run
 ```
 
-Incompatible combinations (e.g. a trainer that does not support convolutional networks) are skipped automatically based on `supported_net_types` declared in each component's default config.
+Incompatible combinations (e.g. a trainer that does not support convolutional networks) are skipped automatically based on `supported_net_types` declared in each component's default config; the log (and the dry run) names each skipped combination and the requirement it does not meet. In custom mode an unsupported combination, or a hidden `neuron` the trainer does not declare in `NEURONS`, is refused before training with the same kind of message.
 
 ### Shared runtime overrides
 
-Any key in the `runtime:` block applies to all experiments in the campaign. You can override epochs, device, seed, and NeuroBench evaluation globally here without touching per-component defaults. Set `runtime.neurobench: true` when you want to include NeuroBench efficiency metrics.
+Any key in the `runtime:` block applies to all experiments in the campaign. You can override epochs, device, seed, and the final measurement pass globally here without touching per-component defaults. The pass (training metrics and NeuroBench inference metrics of every final run, see [ADVANCED.md](ADVANCED.md#final-measurement-pass)) is on by default; `runtime.metrics: false` switches it off.
 
 ```yaml
 runtime:
   epochs: 50
   device: cuda
   seed: 123
-  neurobench: true    # run NeuroBench evaluation for every combination
+  metrics: false      # skip the final measurement pass (e.g. for quick checks)
 ```
 
 ---
@@ -331,7 +330,6 @@ runtime:
   epochs: 75
   device: cuda
   seed: 42
-  neurobench: false
 ```
 
 ```bash
@@ -502,11 +500,11 @@ experiments/my_campaign/
   campaign.yaml              # copy of the input config
   summary.json               # all experiments, one dict per run
   summary.csv                # flat table — trainer, model, dataset,
-                             # test_accuracy, train_loss, elapsed_s, nb_* columns
+                             # test_accuracy, train_loss, elapsed_s, metrics_* columns
   experiments/
     <exp_name>/
       config.yaml            # resolved config for this run
-      metrics.json           # test_accuracy, train_loss, neurobench{}
+      metrics.json           # test_accuracy, epoch_metrics, machine{}, metrics{training, inference}
       log.txt
       optuna/                # only when opt: true
         trials.csv

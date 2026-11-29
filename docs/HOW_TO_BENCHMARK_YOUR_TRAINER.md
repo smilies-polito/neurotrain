@@ -65,6 +65,7 @@ class MyTrainer(BaseTrainer):
         pred = ...
         loss.backward()
         self.optimizer.step()
+        self._count_update()       # once per optimizer step of the whole network
         return loss, pred
 
     def reset(self) -> None:
@@ -76,7 +77,12 @@ class MyTrainer(BaseTrainer):
         # reset eligibility traces, local error accumulators, etc.
 ```
 
-`BaseTrainer` extends `nn.Module`, so your trainer can hold submodules, buffers, and parameters. `**kwargs` not consumed by `__init__` are silently ignored — this keeps your trainer compatible with the config-passing mechanism.
+`BaseTrainer` extends `nn.Module`, so your trainer can hold submodules, buffers, and parameters. Constructors are strict: every config key must be an explicit argument, and a key the trainer does not take is refused with the list of accepted keys (no `**kwargs`).
+
+Two class attributes declare what the rule needs:
+
+- `SCHEDULES` — the update schedules it can do (`("batch",)` by default; add `"step"` if the rule updates at every time step).
+- `NEURONS` — the hidden neuron models its update equations are written for (`("lif",)` by default). The swap networks `r_snn_swap` (`lif`, `ralif`, `rsynaptic`) and `conv_snn_swap` (`lif`, `alif`, `synaptic`, `alpha`) take the neuron as a setting; a configuration that pairs your trainer with a neuron it does not declare is refused before training, with an error naming both. Declare a neuron only if your rule handles its dynamics (see `EpropTrainer`, which uses the ALIF eligibility traces of Bellec et al. for `ralif`).
 
 ### Abstract method specification
 
@@ -136,6 +142,16 @@ Run a dry-run to confirm your trainer appears and matches the expected combinati
 ```bash
 # Create config/benchmarking/my_trainer.yaml, then:
 python3 run_exp_campaign.py --benchmarking config/benchmarking/my_trainer.yaml --dry-run
+```
+
+The dry run lists every experiment it would run and, for each combination it skips (N/S), the declared requirement that is not met (e.g. `trainer 'my_trainer' supports net types [fc, rec]; model 'conv_snn' is 'conv'`).
+
+### Check the contract
+
+Before a real run, check your trainer against the contract. It builds it on a tiny network of each type it declares, runs one `train_sample`, and names anything missing (registry entry, default YAML, strict constructor, an update that is not counted, weights that do not change):
+
+```bash
+python3 src/campaign/contract_check.py --trainer my_trainer
 ```
 
 ---
@@ -308,14 +324,7 @@ experiments/<campaign>/
         study.db        # SQLite — open with optuna-dashboard
 ```
 
-**NeuroBench evaluation:** set `neurobench: true` in the `runtime` block to automatically run a NeuroBench benchmark after training. Results are written under a `neurobench` key in `metrics.json` and included as `nb_*` columns in the campaign-level `summary.csv`. Metrics include activation sparsity, membrane updates, memory footprint, connection sparsity, and parameter count — enabling direct comparison of efficiency alongside accuracy across all algorithms.
-
-```yaml
-runtime:
-  epochs: 50
-  device: cuda
-  neurobench: true    # adds nb_* columns to summary.csv
-```
+**Final measurement pass:** every final run (not the HPO trials) ends with one measurement pass on the network selected by validation accuracy, written under `metrics` in `metrics.json` (and as `metrics_*` columns in `summary.csv`). `metrics.training` holds what NeuroTrain measures on your trainer: epochs to 95% of the best validation accuracy, time per epoch, peak GPU memory, the learning state your rule keeps per sample (found automatically, no code needed in your trainer) and the GPU. `metrics.inference` holds NeuroBench's inference metrics on the test set: hidden-layer spike rate, effective synaptic operations, parameter count and footprint. `machine` records the host and device. Switch the pass off with `runtime.metrics: false`.
 
 When `opt: true`, NeuroTrain writes an SQLite study database. Use [optuna-dashboard](https://github.com/optuna/optuna-dashboard) to inspect trial history, hyperparameter importances, and convergence plots in real time:
 
@@ -338,11 +347,6 @@ python3 src/results_figure.py experiments/my_trainer_bench/
 
 ## Contributing
 
-Open a pull request including:
-- `src/trainers/my_trainer.py`
-- `config/default/trainers/my_trainer.yaml`
-- Your HPO-tuned final entries in `config/paper_examples.yaml`
-- Integration test with pinned result
-- A one-row summary for the algorithm table in `README.md`
+See [CONTRIBUTING.md](../CONTRIBUTING.md): a pull request brings the trainer, its default YAML, the configurations it supports, a runnable example, a small test and, for a published rule, the source and any deviations from it. [TESS](../src/trainers/tess_trainer.py) is a worked example: one trainer file, one registry entry, two configuration files (`config/default/trainers/tess.yaml`, `config/benchmarking/tess.yaml`) and a test (`tests/test_report_tess.py`).
 
 If you have questions or run into issues, open an issue in the repository.

@@ -37,7 +37,7 @@ def _resolved(tmp_path):
 
     path = write_yaml(
         tmp_path,
-        "trainers: []\nmodels: [fc_snn, r_snn]\ndatasets: []\nruntime: {epochs: 1, device: cpu, seed: 0}\nopt: false\n",
+        "trainers: []\nmodels: [fc_snn, r_snn]\ndatasets: [cifar10, dvscifar10, dvsgesture, fashionmnist, mnist, nmnist, shd, svhn]\nruntime: {epochs: 1, device: cpu, seed: 0}\nopt: false\n",
     )
     out = {}
     for s in from_benchmarking(path):

@@ -1,0 +1,20 @@
+# Example: a custom dataloader (paper, Subsection "Using and extending NeuroTrain").
+# The dataset is src/datasets/synthetic_loader.py, registered as "synthetic_spikes" with config/default/datasets/synthetic_spikes.yaml;
+# fc_snn.yaml and r_snn.yaml have a synthetic_spikes: section with its input shape. No download, CPU, under a minute.
+#   python3 run_exp_campaign.py --custom examples/custom_dataloader.yaml --name example_dataloader
+# Three existing trainers reuse the new dataset unchanged:
+bptt_fc_synthetic:
+  trainer: {name: bptt, lr: 1.0e-3}
+  model: {name: fc_snn}
+  dataset: {name: synthetic_spikes}
+  runtime: {epochs: 3, device: cpu, seed: 0}
+ottt_fc_synthetic:
+  trainer: {name: ottt, lr: 1.0e-3}
+  model: {name: fc_snn}
+  dataset: {name: synthetic_spikes}
+  runtime: {epochs: 3, device: cpu, seed: 0}
+eprop_rc_synthetic:
+  trainer: {name: eprop, lr: 1.0e-3}
+  model: {name: r_snn}
+  dataset: {name: synthetic_spikes}
+  runtime: {epochs: 3, device: cpu, seed: 0}
