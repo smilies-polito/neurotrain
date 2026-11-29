@@ -17,3 +17,5 @@ download: true
 use_cache:
   value: true
   type: null   # tonic disk cache; disable only for debugging
+denoise: 10000   # tonic Denoise filter time in microseconds; 0 = no denoising
+augment: false   # training split only: random spatial shift of up to 1/8 of the frame side, and horizontal flip

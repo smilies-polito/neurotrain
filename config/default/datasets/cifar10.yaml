@@ -12,3 +12,4 @@ pin_memory: false
 download: true
 data_root: null
 num_workers: 4
+augment: false   # training split only: random crop and horizontal flip (before encoding)

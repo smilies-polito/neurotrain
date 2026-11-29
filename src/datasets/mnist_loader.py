@@ -38,6 +38,7 @@ def MNISTLoader(
     download: bool = True,
     direct_coding: bool = False,
     val_fraction: float | None = None,
+    augment: bool = False,  # training split only: random crop (before encoding)
 ):
     """
     Build train/validation/test DataLoaders for MNIST with a choice of input encoding.
@@ -57,8 +58,8 @@ def MNISTLoader(
 
             * ``False`` (default) — **Rate coding** via ``[ToTensor, Rate(T)]``.
             * ``True`` — **Direct coding**.  Normalised pixel values are
-              repeated across T timesteps via ``DirectCoding(T)``.  Train
-              pipeline adds ``RandomCrop`` for augmentation.
+              repeated across T timesteps via ``DirectCoding(T)``.
+              Augmentation is chosen separately, with ``augment``.
               ``RandomHorizontalFlip`` is intentionally omitted — flipping
               handwritten digits destroys class labels (e.g. "3", "5", "7").
 
@@ -69,20 +70,15 @@ def MNISTLoader(
     if data_root is None:
         data_root = os.environ.get("MNIST_ROOT", str(DEFAULT_DATA_ROOT))
 
+    # Augmentation (off by default) comes first, before encoding, in both codings.
+    augmentation = [RandomCrop(28, padding=4)] if augment else []
     if direct_coding:
-        train_transform = Compose([
-            RandomCrop(28, padding=4),
-            ToTensor(),
-            Normalize(_MNIST_MEAN, _MNIST_STD),
-            DirectCoding(T),
-        ])
-        test_transform = Compose([
-            ToTensor(),
-            Normalize(_MNIST_MEAN, _MNIST_STD),
-            DirectCoding(T),
-        ])
+        # Normalised pixel values repeated across T timesteps.
+        train_transform = Compose([*augmentation, ToTensor(), Normalize(_MNIST_MEAN, _MNIST_STD), DirectCoding(T)])
+        test_transform = Compose([ToTensor(), Normalize(_MNIST_MEAN, _MNIST_STD), DirectCoding(T)])
     else:
-        train_transform = Compose([ToTensor(), Rate(T)])
+        # Rate coding: raw pixels in [0, 1] are the spike probabilities.
+        train_transform = Compose([*augmentation, ToTensor(), Rate(T)])
         test_transform = ToTensor()  # rate-coded afterwards by FixedRateDataset (DS6)
 
     g = None

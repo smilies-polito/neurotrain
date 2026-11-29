@@ -14,3 +14,4 @@ num_workers: 4
 direct_coding:
   value: false
   type: null   # false = rate coding (default); true = direct/analog coding
+augment: false   # training split only: random crop (before encoding)

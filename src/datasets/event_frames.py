@@ -90,6 +90,42 @@ def frame_transform(
     return tonic_transforms.Compose(steps)
 
 
+class ShiftFlip:
+    """Label-preserving augmentation of one sample's frames ``[F, 2, H, W]`` (training split only).
+
+    The whole recording moves by the same random (dy, dx), each in ``[-H // 8, H // 8]`` and
+    ``[-W // 8, W // 8]``, with zeros shifted in; with ``flip`` it is also mirrored left-right with
+    probability 0.5. DVS Gesture uses the shift only: a mirrored left-hand gesture is the right-hand class.
+    """
+
+    def __init__(self, flip: bool = False):
+        self.flip = flip
+
+    def __call__(self, frames: torch.Tensor) -> torch.Tensor:
+        h, w = frames.shape[-2:]
+        dy, dx = (int(torch.randint(-(n // 8), n // 8 + 1, ())) for n in (h, w))
+        out = torch.zeros_like(frames)
+        out[..., max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = \
+            frames[..., max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
+        if self.flip and bool(torch.rand(()) < 0.5):
+            out = out.flip(-1)
+        return out
+
+
+class Augmented(torch.utils.data.Dataset):
+    """``dataset`` with ``augment`` applied to each sample's input (after the frame cache)."""
+
+    def __init__(self, dataset, augment):
+        self.dataset, self.augment = dataset, augment
+
+    def __len__(self):
+        return len(self.dataset)
+
+    def __getitem__(self, i):
+        x, y = self.dataset[i]
+        return self.augment(x), y
+
+
 def cache_settings(
     T: int,
     resolution,

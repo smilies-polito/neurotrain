@@ -38,6 +38,7 @@ def FashionMNISTLoader(
     download: bool = True,
     direct_coding: bool = False,
     val_fraction: float | None = None,
+    augment: bool = False,  # training split only: random crop (before encoding)
 ):
     """
     Build train/validation/test DataLoaders for Fashion-MNIST with a choice of input encoding.
@@ -59,8 +60,8 @@ def FashionMNISTLoader(
               ``[ToTensor, Rate(T)]``.  Raw pixel values in
               [0, 1] are the spike probabilities (no Normalize, as MNIST).
             * ``True`` — **Direct coding**.  Normalised pixel values are
-              repeated across T timesteps via ``DirectCoding(T)``.  Train
-              pipeline adds ``RandomCrop`` for augmentation.
+              repeated across T timesteps via ``DirectCoding(T)``.
+              Augmentation is chosen separately, with ``augment``.
               ``RandomHorizontalFlip`` is intentionally omitted — while some
               classes tolerate flipping (T-shirt), others do not (boot, bag).
               Omitting it is the safe, consistent choice across all classes.
@@ -76,21 +77,15 @@ def FashionMNISTLoader(
     if data_root is None:
         data_root = os.environ.get("FASHIONMNIST_ROOT", str(DEFAULT_DATA_ROOT))
 
+    # Augmentation (off by default) comes first, before encoding, in both codings.
+    augmentation = [RandomCrop(28, padding=4)] if augment else []
     if direct_coding:
-        train_transform = Compose([
-            RandomCrop(28, padding=4),
-            ToTensor(),
-            Normalize(_FMNIST_MEAN, _FMNIST_STD),
-            DirectCoding(T),
-        ])
-        test_transform = Compose([
-            ToTensor(),
-            Normalize(_FMNIST_MEAN, _FMNIST_STD),
-            DirectCoding(T),
-        ])
+        # Normalised pixel values repeated across T timesteps.
+        train_transform = Compose([*augmentation, ToTensor(), Normalize(_FMNIST_MEAN, _FMNIST_STD), DirectCoding(T)])
+        test_transform = Compose([ToTensor(), Normalize(_FMNIST_MEAN, _FMNIST_STD), DirectCoding(T)])
     else:
-        # Raw pixels in [0, 1], as MNIST: Rate treats each value as a spike probability.
-        train_transform = Compose([ToTensor(), Rate(T)])
+        # Rate coding: raw pixels in [0, 1] are the spike probabilities.
+        train_transform = Compose([*augmentation, ToTensor(), Rate(T)])
         test_transform = ToTensor()  # rate-coded afterwards by FixedRateDataset (DS6)
 
     g = None

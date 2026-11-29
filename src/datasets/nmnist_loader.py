@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader, Subset
 from tonic.datasets import NMNIST
 
 from datasets.event_cache import cache_location, with_cache
-from datasets.event_frames import cache_settings, frame_transform, DENOISE_US
+from datasets.event_frames import Augmented, ShiftFlip, cache_settings, frame_transform, DENOISE_US
 from datasets.rate import time_major_collate
 from datasets.validation_split import eval_loader, policy_split
 
@@ -41,6 +41,8 @@ def NMNISTLoader(
     binning: str = "n_time_bins",  # or "time_window" (fixed delta)
     time_window: int | None = None,  # bin duration in microseconds, with binning="time_window"
     val_fraction: float | None = None,  # share of each class moved from train to validation; None = standard split
+    denoise: int = DENOISE_US,  # tonic Denoise filter time in microseconds; 0 = no denoising
+    augment: bool = False,  # training split only: random spatial shift
 ):
     """
     Build train/validation/test DataLoaders for N-MNIST with binned event frames (2 polarities, raw event counts).
@@ -60,7 +62,8 @@ def NMNISTLoader(
 
     sensor_size = NMNIST.sensor_size  # (34, 34, 2)
 
-    transform = frame_transform(sensor_size, T, binning, time_window)
+    denoise = denoise or None
+    transform = frame_transform(sensor_size, T, binning, time_window, denoise=denoise)
 
     train_ds = NMNIST(save_to=str(Path(data_root) / "NMNIST"), train=True, transform=transform)
     test_ds = NMNIST(save_to=str(Path(data_root) / "NMNIST"), train=False, transform=transform)
@@ -71,7 +74,7 @@ def NMNISTLoader(
     # The cache folder is named from every preprocessing setting (see datasets/event_cache.py).
     dataset_dir = Path(data_root) / "NMNIST"
     settings = cache_settings(
-        T, (sensor_size[1], sensor_size[0]), DENOISE_US, binning, time_window
+        T, (sensor_size[1], sensor_size[0]), denoise, binning, time_window
     )
     train_ds = with_cache(train_ds, cache_location(dataset_dir, "train", **settings), use_cache)
     test_ds = with_cache(test_ds, cache_location(dataset_dir, "test", **settings), use_cache)
@@ -80,6 +83,8 @@ def NMNISTLoader(
     train_idx, val_idx = policy_split("nmnist", labels, val_fraction)
     val_ds = Subset(train_ds, val_idx)
     train_ds = Subset(train_ds, train_idx)
+    if augment:
+        train_ds = Augmented(train_ds, ShiftFlip())
 
     g = None
     worker_init_fn = None

@@ -37,7 +37,7 @@ def _seed_worker(worker_id: int) -> None:
       - Each worker has its own RNG state.
       - If you don't seed workers, runs can differ between executions.
         This affects both stochastic transforms (Rate coding) and random
-        augmentations (RandomCrop, RandomHorizontalFlip in direct coding).
+        augmentations (RandomCrop, RandomHorizontalFlip with ``augment``).
 
     torch.initial_seed() is set by the DataLoader using its generator (if provided).
     We derive a 32-bit seed from it and seed numpy + random so everything is aligned.
@@ -57,6 +57,7 @@ def CIFAR10Loader(
     download: bool = True,
     direct_coding: bool = True,
     val_fraction: float | None = None,
+    augment: bool = False,  # training split only: random crop and horizontal flip (before encoding)
 ):
     """
     Build train/validation/test DataLoaders for CIFAR-10 with a choice of input encoding.
@@ -79,9 +80,8 @@ def CIFAR10Loader(
               sets share the same ``[ToTensor, Rate(T)]`` pipeline.
 
             * ``True`` — **Direct (analog) coding**.  Normalised pixel values
-              are repeated across T timesteps via ``DirectCoding(T)``.  The
-              train pipeline includes ``RandomCrop`` and ``RandomHorizontalFlip``
-              augmentations; the test pipeline uses only normalisation.
+              are repeated across T timesteps via ``DirectCoding(T)``.  
+              Augmentation is chosen separately, with ``augment``.
 
     Output batch shapes (both modes):
         - data:   ``[T, B, 3, 32, 32]``  (time-major, via ``time_major_collate``)
@@ -91,35 +91,22 @@ def CIFAR10Loader(
         - Images are kept in RGB and are NOT flattened here.
           Models that need flattening (e.g., FC networks) should do it inside
           their ``forward()`` method.
-        - Rate coding is stochastic; direct coding augmentations are also
+        - Rate coding is stochastic; augmentations are also
           stochastic.  Setting ``seed`` makes both reproducible.
     """
     # Allow users/HPC scripts to relocate datasets without editing code.
     if data_root is None:
         data_root = os.environ.get("CIFAR10_ROOT", str(DEFAULT_DATA_ROOT))
 
+    # Augmentation (off by default) comes first, before encoding, in both codings.
+    augmentation = [RandomCrop(32, padding=4), RandomHorizontalFlip()] if augment else []
     if direct_coding:
-        # Direct coding: continuous normalised values repeated across T timesteps.
-        # Separate pipelines for train/test because augmentations only apply during
-        # training — applying them at test time would degrade accuracy.
-        train_transform = Compose([
-            RandomCrop(32, padding=4),      # random 32x32 crop from zero-padded 40x40
-            RandomHorizontalFlip(),         # standard left/right flip
-            ToTensor(),                     # PIL -> [0,1] float tensor, shape [C,H,W]
-            Normalize(_CIFAR10_MEAN, _CIFAR10_STD),  # per-channel normalisation
-            DirectCoding(T),                # [C,H,W] -> [T,C,H,W]
-        ])
-        test_transform = Compose([
-            ToTensor(),
-            Normalize(_CIFAR10_MEAN, _CIFAR10_STD),
-            DirectCoding(T),
-        ])
+        # Normalised pixel values repeated across T timesteps.
+        train_transform = Compose([*augmentation, ToTensor(), Normalize(_CIFAR10_MEAN, _CIFAR10_STD), DirectCoding(T)])
+        test_transform = Compose([ToTensor(), Normalize(_CIFAR10_MEAN, _CIFAR10_STD), DirectCoding(T)])
     else:
-        # Rate coding: the same stochastic encoding is applied regardless of split.
-        # Transform pipeline:
-        #  1) ToTensor: converts PIL image -> torch.Tensor in [0,1], shape [C,H,W]
-        #  2) Rate(T):  converts static image -> spike train, shape [T,C,H,W]
-        train_transform = Compose([ToTensor(), Rate(T)])
+        # Rate coding: raw pixels in [0, 1] are the spike probabilities.
+        train_transform = Compose([*augmentation, ToTensor(), Rate(T)])
         test_transform = ToTensor()  # rate-coded afterwards by FixedRateDataset (DS6)
 
     # If a seed is provided, use it to make:

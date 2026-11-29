@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader, Subset
 from tonic.datasets import CIFAR10DVS
 
 from datasets.event_cache import cache_location, with_cache
-from datasets.event_frames import cache_settings, frame_transform, resolve_resolution, DENOISE_US
+from datasets.event_frames import Augmented, ShiftFlip, cache_settings, frame_transform, resolve_resolution, DENOISE_US
 from datasets.rate import time_major_collate
 from datasets.validation_split import eval_loader
 
@@ -87,6 +87,8 @@ def DVSCifar10Loader(
     binning: str = "n_time_bins",  # or "time_window" (fixed delta)
     time_window: int | None = None,  # bin duration in microseconds, with binning="time_window"
     resolution: int | list[int] | None = 48,  # frame side (int) or [H, W]; 128 = native sensor
+    denoise: int = DENOISE_US,  # tonic Denoise filter time in microseconds; 0 = no denoising
+    augment: bool = False,  # training split only: random spatial shift and horizontal flip
 ):
     """
     Build train/validation/test DataLoaders for DVS-CIFAR10 (CIFAR10-DVS) with binned event frames.
@@ -112,7 +114,8 @@ def DVSCifar10Loader(
     sensor_size = CIFAR10DVS.sensor_size  # (128, 128, 2)
 
     resolution = resolve_resolution(sensor_size, resolution)
-    transform = frame_transform(sensor_size, T, binning, time_window, resolution=resolution)
+    denoise = denoise or None
+    transform = frame_transform(sensor_size, T, binning, time_window, denoise=denoise, resolution=resolution)
 
     # Bypass Figshare's bot protection by pointing directly to the S3 backend
     CIFAR10DVS.url = "https://ndownloader.figshare.com/files/38023437"
@@ -131,12 +134,14 @@ def DVSCifar10Loader(
         cache_location(
             Path(data_root) / "DVSCIFAR10",
             "all",
-            **cache_settings(T, resolution, DENOISE_US, binning, time_window),
+            **cache_settings(T, resolution, denoise, binning, time_window),
         ),
         use_cache,
     )
 
     train_ds, val_ds, test_ds = (Subset(full_ds, i) for i in (train_idx, val_idx, test_idx))
+    if augment:
+        train_ds = Augmented(train_ds, ShiftFlip(flip=True))
 
     g = None
     worker_init_fn = None
