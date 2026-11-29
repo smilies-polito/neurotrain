@@ -5,7 +5,7 @@
 
 ![NeuroTrain framework overview — trainers, networks, and datasets are independently registered components wired at runtime; run_exp_campaign.py enumerates all valid combinations and aggregates results into per-dataset accuracy tables.](docs/figures/snn_framework.png)
 
-NeuroTrain is an open framework for implementing, comparing, and benchmarking SNN training algorithms under shared, controlled conditions. Trainers, networks, and datasets are fully decoupled — any combination can be benchmarked from a single config file. Hyperparameter optimization via [Optuna](https://optuna.org) is built-in. This makes it possible to separate algorithmic contributions from experimental choices — something that is typically hard when algorithms live in heterogeneous, one-off codebases.
+NeuroTrain is an open framework for implementing, comparing, and benchmarking SNN training algorithms under shared, controlled conditions. Trainers, networks, and datasets are separate components that follow a shared contract: each declares what it requires, so every compatible combination can be benchmarked from a single config file, and an incompatible one is reported with the requirement it does not meet. Hyperparameter optimization via [Optuna](https://optuna.org) is built-in. This makes it possible to separate algorithmic contributions from experimental choices — something that is typically hard when algorithms live in heterogeneous, one-off codebases.
 
 NeuroTrain accompanies a survey paper providing a comprehensive taxonomy of SNN training algorithms — see the [paper](#citation) for background and the full algorithmic landscape.
 
@@ -44,35 +44,43 @@ Built on **[snnTorch](https://github.com/jeshraghian/snntorch)** (≥ 0.7), **[T
 git clone https://github.com/smilies-polito/neurotrain
 cd neurotrain
 pip install -r requirements.txt
+```
 
-# Single-trainer benchmark (BPTT × all compatible models × datasets)
-python3 run_exp_campaign.py --benchmarking config/benchmarking/bptt.yaml --name my_bench
+## Run
 
-# Custom experiment with optional Optuna HPO
-python3 run_exp_campaign.py --custom config/paper_examples.yaml --name my_exp
+Every way to launch or test, one line each, from the repository root. Add `--dry-run` to any `run_exp_campaign.py` line to list its experiments, and why each skipped combination is unsupported (N/S), without running anything.
 
-# Reproduce paper results (all trainers, Optuna HPO, 10 trials × 20 epochs)
-python3 run_exp_campaign.py --benchmarking config/paper_benchmarking.yaml --name paper
+```bash
+make test                                                                               # every test, CPU, about 3 min
+make test-<name>                                                                        # one test, tests/test_report_<name>.py (index: tests/TESTS.md)
+python3 src/campaign/contract_check.py [--trainer N] [--model N] [--dataset N] [--load] # check components against the contract (all if none named)
 
-# Fig. 4 heatmap rerun (171 experiments, one trial budget of 10 × 20 epochs; add --dry-run to only list them)
-python3 run_exp_campaign.py --benchmarking config/heatmap.yaml --name heatmap
+# Examples of extending NeuroTrain (examples/README.md); the first two need no download and run on CPU in under a minute
+python3 run_exp_campaign.py --custom examples/custom_dataloader.yaml --name example_dataloader
+python3 run_exp_campaign.py --custom examples/custom_neuron_alif.yaml --name example_alif
+python3 run_exp_campaign.py --custom examples/eprop_conv.yaml --name example_eprop_conv
 
-# The same heatmap as two jobs (a: ottt, osttp, tp; b: the rest; a + b = heatmap.yaml, checked by make test-heatmap-split)
-python3 run_exp_campaign.py --benchmarking config/heatmap_a.yaml --name heatmap_a
-python3 run_exp_campaign.py --benchmarking config/heatmap_b.yaml --name heatmap_b
+# Your own campaigns
+python3 run_exp_campaign.py --benchmarking config/benchmarking/bptt.yaml --name my_bench      # one trainer x every compatible model x dataset, with HPO
+python3 run_exp_campaign.py --custom config/paper_examples.yaml --name my_exp                # named experiments with overrides, optional HPO
+python3 run_exp_campaign.py --benchmarking config/paper_benchmarking.yaml --name all_trainers # every registered trainer, 10 trials x 20 epochs
+python3 src/results_figure.py experiments/<campaign>/                                         # heatmap + accuracy tables from the runs' metrics.json
 
-# The TESS row of the heatmap (15 experiments, same settings, separate job)
-python3 run_exp_campaign.py --benchmarking config/heatmap_tess.yaml --name heatmap_tess
+# Paper experiments: searches and final runs with the published winners (config/paper/README.md)
+python3 run_exp_campaign.py --benchmarking config/heatmap_a.yaml --name heatmap_a             # Fig. 5 search, part a (b: heatmap_b.yaml; TESS row: heatmap_tess.yaml; a + b = heatmap.yaml)
+python3 run_exp_campaign.py --custom config/paper/heatmap/final_0.yaml --name heatmap_final_0 # Fig. 5 final runs, 8 files: final_0 ... final_6, final_tess
+python3 run_exp_campaign.py --custom config/paper/detailed_table/hpo.yaml --name table_hpo    # Tables 5-6 search
+python3 run_exp_campaign.py --custom config/paper/detailed_table/final.yaml --name table_final # Tables 5-6 final runs (with the measurement pass)
+python3 run_exp_campaign.py --custom config/paper/neuron_types/hpo.yaml --name neuron_hpo     # Table 4 search
+python3 run_exp_campaign.py --custom config/paper/neuron_types/final.yaml --name neuron_final # Table 4 final runs
+python3 run_exp_campaign.py --custom config/paper/eprop_conv/hpo.yaml --name eprop_conv_hpo   # Table 7 search
+python3 run_exp_campaign.py --custom config/paper/eprop_conv/final.yaml --name eprop_conv_final # Table 7 final runs
 
-# TESS (tess): fixed-batch learning checks on FC, Conv and VGG9, CPU, seconds
-make test-tess
-
-# TESS smoke run: 1 epoch of Fashion-MNIST on FC and Conv, plus a 2-trial HPO (GPU)
-python3 run_exp_campaign.py --custom config/smoke/tess.yaml --name tess_smoke
-# E-prop on feed-forward FC networks (eprop_ff): gradient check against autograd, CPU, seconds
-make test-eprop-ff
-# E-prop on convolutional networks (eprop_conv): exact form vs the paper's per-synapse equations, and vs autograd, CPU, seconds
-make test-eprop-conv
+# Single trainers: correctness checks (CPU, seconds) and a smoke run
+make test-tess                                                                          # TESS: fixed-batch learning checks on FC, Conv and VGG9
+make test-eprop-conv                                                                    # eprop_conv: exact form vs the per-synapse equations and vs autograd
+make test-eprop-ff                                                                      # eprop_ff: gradient check against autograd
+python3 run_exp_campaign.py --custom config/smoke/tess.yaml --name tess_smoke           # TESS: 1 epoch of Fashion-MNIST on FC and Conv, plus a 2-trial HPO (GPU)
 ```
 
 ---
@@ -92,10 +100,12 @@ For reproducible execution on HPC clusters, a Singularity/Apptainer container de
 ## Contents
 
 - [Benchmark Your Algorithm](#benchmark-your-snn-training-algorithm)
+- [Examples of extending NeuroTrain](examples/README.md) · [Contributing](CONTRIBUTING.md) · [Paper experiments](config/paper/README.md)
 - [Run Custom Experiments](#run-custom-experiments)
 - [How NeuroTrain Works](#design-principles)
 - [Repository Structure](#repository-structure)
 - [Implemented Algorithms](#implemented-algorithms)
+- [Datasets and Preprocessing](#datasets-and-preprocessing)
 - [Roadmap](#roadmap)
 - [Current Results](#current-results)
 
@@ -103,7 +113,7 @@ For reproducible execution on HPC clusters, a Singularity/Apptainer container de
 <summary>Advanced / Development</summary>
 
 - [Configuration System](docs/ADVANCED.md#configuration-system)
-- [NeuroBench Evaluation](docs/ADVANCED.md#neurobench-evaluation)
+- [Final Measurement Pass (training and NeuroBench metrics)](docs/ADVANCED.md#final-measurement-pass)
 - [Output Structure and Results Generation](docs/ADVANCED.md#output-structure-and-results-generation)
 - [Visualising HPO Results](docs/ADVANCED.md#visualising-hpo-results)
 - [Singularity / Apptainer](docs/ADVANCED.md#singularity--apptainer)
@@ -156,7 +166,7 @@ python3 src/results_figure.py experiments/my_bench/
 
 # Run Custom Experiments
 
-NeuroTrain supports a wide range of customisation — from selecting a specific subset of algorithms for a campaign, to overriding individual hyperparameters, to adding entirely new trainers, models, and datasets. All combinations are supported.
+NeuroTrain supports a wide range of customisation — from selecting a specific subset of algorithms for a campaign, to overriding individual hyperparameters, to adding entirely new trainers, models, and datasets. Any combination the components declare compatible can be run.
 
 For a complete guide see **[`docs/HOW_TO_RUN_CUSTOM_EXPERIMENTS.md`](docs/HOW_TO_RUN_CUSTOM_EXPERIMENTS.md)**. A quick overview:
 
@@ -180,7 +190,7 @@ python3 run_exp_campaign.py --custom config/custom/my_exp.yaml --name my_exp
 
 ## Design Principles
 
-NeuroTrain separates three orthogonal concerns — *how to train*, *what to train*, and *what data to use* — and wires them together at runtime from a YAML config.
+NeuroTrain separates three concerns — *how to train*, *what to train*, and *what data to use* — and wires them together at runtime from a YAML config.
 
 ```
 Input YAML (benchmarking or custom)
@@ -197,7 +207,7 @@ campaign_builder  ──→  list[ExperimentSpec]
                       ├─ TRAINER_REGISTRY[trainer]
                       ├─ train_one_epoch × epochs
                       ├─ evaluate
-                      └─ neurobench_eval  (if enabled)
+                      └─ metrics_pass  (final runs: training metrics + NeuroBench inference metrics)
                                │
                                ▼
              experiments/<campaign>/
@@ -205,7 +215,7 @@ campaign_builder  ──→  list[ExperimentSpec]
                <exp_name>/  config.yaml  metrics.json  log.txt
 ```
 
-Every trainer implements `train_sample()` and `reset()` from `BaseTrainer`. Every network implements `forward()` and `reset()` from `BaseSNN`. Compatibility between trainers, models, and datasets is declared via `supported_net_types` in each component's default YAML and resolved automatically by `src/campaign/compatibility.py`.
+Every trainer implements `train_sample()` and `reset()` from `BaseTrainer`. Every network implements `forward()` and `reset()` from `BaseSNN`. Compatibility between trainers, models, and datasets is declared via `supported_net_types` in each component's default YAML and resolved automatically by `src/campaign/compatibility.py`, which also says why a combination is unsupported; the neuron models a trainer supports are declared in its `NEURONS`. `src/campaign/contract_check.py` checks a new component against this contract.
 
 ## Repository Structure
 
@@ -216,7 +226,9 @@ neurotrain/
 ├── experiment.py                  # Single-experiment runner (called per spec)
 │
 ├── config/
-│   ├── paper_benchmarking.yaml    # Full benchmark matrix (all trainers, paper settings, HPO)
+│   ├── paper/                     # The paper's experiments: searches + final runs with the published winners
+│   ├── heatmap*.yaml              # Fig. 5 searches (general benchmark)
+│   ├── paper_benchmarking.yaml    # Full benchmark matrix (every registered trainer, HPO)
 │   ├── paper_examples.yaml        # Custom mode: named example experiments with overrides + HPO
 │   ├── default/
 │   │   ├── trainers/              # One YAML per trainer (defaults + tunable blocks)
@@ -239,15 +251,20 @@ neurotrain/
 │   │   ├── compatibility.py       # Trainer × model × dataset compatibility
 │   │   ├── config_loader.py       # YAML loading and deep-merge logic
 │   │   ├── training_loop.py       # train_one_epoch, evaluate
-│   │   ├── neurobench_eval.py     # NeuroBench integration
+│   │   ├── metrics_pass.py        # Final measurement pass: training metrics (learning state, memory, time)
+│   │   ├── neurobench_eval.py     # NeuroBench inference metrics
+│   │   ├── contract_check.py      # Contract self-check of a trainer, network or dataloader
 │   │   ├── optuna_helpers.py      # Tunable block resolution
 │   │   └── results.py             # Output writing (summary.csv, summary.json)
-│   └── results_figure.py          # Fig. 4 heatmap + tables from run folders' metrics.json
+│   └── results_figure.py          # Heatmap + tables from run folders' metrics.json
 │
+├── examples/                      # Runnable examples: custom dataloader, custom neuron (ALIF), eprop_conv
+├── tests/                         # One report per feature (index: tests/TESTS.md)
+├── CONTRIBUTING.md                # Pull-request workflow for new components
 ├── docs/
 │   ├── HOW_TO_BENCHMARK_YOUR_TRAINER.md
 │   ├── HOW_TO_RUN_CUSTOM_EXPERIMENTS.md
-│   ├── ADVANCED.md                # Config system, NeuroBench, output, HPO, Singularity
+│   ├── ADVANCED.md                # Config system, measurement pass, output, HPO, Singularity
 │   └── figures/                   # snn_framework.png, optuna-dashboard-screenshot.png, LOGO_WEB.png
 └── pyproject.toml
 ```
@@ -274,6 +291,25 @@ neurotrain/
 
 Each algorithm is registered in `src/trainers/__init__.py` via `TRAINER_REGISTRY`. Network compatibility is declared in `config/default/trainers/<name>.yaml` via the `supported_net_types` field and resolved automatically — no manual wiring needed.
 
+**Neuron models.** The benchmark networks use LIF neurons; `r_snn_swap` and `conv_snn_swap` take the hidden neuron as a setting: snnTorch's Synaptic and Alpha, and a custom adaptive LIF (ALIF/RALIF, Bellec et al. 2020; `src/networks/neurons.py`). Each trainer declares the neurons its update equations handle (`NEURONS`): BPTT and OTTT all of them, DECOLLE the convolutional ones, E-prop RALIF (with the adaptation-aware eligibility traces) and RSynaptic; every other trainer LIF only, and any other pairing is refused before training with an error naming trainer and neuron.
+
+---
+
+## Datasets and Preprocessing
+
+Each dataloader exposes the preprocessing options suited to its input; they are set in the dataset block of a config (defaults in `config/default/datasets/`), and every run records them in its `config.yaml`. Augmentation applies to the training split only.
+
+| Dataset | Options |
+|---|---|
+| MNIST, Fashion-MNIST | `T`; `direct_coding`: rate coding (Poisson spikes, default) or direct coding (the analog image at every step); `augment`: random crop |
+| CIFAR-10, SVHN | `T`; `direct_coding` (default: direct); `augment`: random crop, plus horizontal flip for CIFAR-10 |
+| N-MNIST | `T`; `binning`: a fixed number of bins per recording (`n_time_bins`) or bins of fixed duration (`time_window`); `denoise`: removes events with no neighbouring event within the window (microseconds, 0 = off); `augment`: random spatial shift. Frames hold raw event counts |
+| DVS Gesture | `T`; `binning`; `resolution` of the frames (events of merged pixels are summed); `denoise`; `augment`: random spatial shift (no flip: left- and right-hand gestures are different classes) |
+| DVS-CIFAR10 | `T`; `binning`; `resolution`; `denoise`; `augment`: random spatial shift and horizontal flip |
+| SHD | `bin_width` and `duration` kept from the start of each recording; `T` = duration / bin width |
+
+`augment` is off by default, except for CIFAR-10 and SVHN, whose default YAMLs keep the random crop (and flip) that direct coding always applied in the reported runs; `denoise` defaults to 10 ms as in those runs.
+
 ---
 
 ## Roadmap
@@ -291,7 +327,7 @@ Planned additions/improvements to the NeuroTrain framework.
 - [ ] Add support to **ResNet** type architectures
 
 ### Framework Features
-- [ ] Improve **trainer** x **network** contract to ease addition of new elements
+- [x] Improve **trainer** x **network** contract to ease addition of new elements (declared requirements, compatibility reasons, contract self-check)
 - [ ] **Standardize** generic parts of trainers to improve **modularity** and ease future development
 - [ ] Perform a through campaign on **VGG9** networks and include results.
 
@@ -300,150 +336,160 @@ Planned additions/improvements to the NeuroTrain framework.
 <details>
 <summary><h1>Current Results</h1></summary>
 
-In this section there are the results of a complete campaign on the components of the framework to showcase its capabilities. All results are obtained with an HPO with Optuna on the default hyperparameter search space defined in `config/default/` (see the paper for details on the search space). Each experiments has been run for 10 trials per 20 epochs and the best final test accuracy for each experiment is reported in the tables below. For some experiments, due to GPU memory constraints, the batch size has been reduced from the default 256.
+The results of the revised paper. Every number below can be reproduced from [`config/paper/`](config/paper/README.md).
 
-## Legend
+## General benchmark (paper Fig. 5)
 
-| Symbol | Meaning |
-| :----: | ------- |
-| 🟢 | Experiment successful |
-| 🟡 | Results but with problems |
-| 🔴 | Error while running |
-| ⚫ | Not supported |
+Every compatible trainer x network x dataset. Each configuration was tuned with 10 Optuna trials of up to 20 epochs (selection on validation accuracy) and then trained for 20 epochs with three seeds; cells show test accuracy at the best-validation epoch, mean ± std over the seeds. **Conv** is 64C3-128C3-MP2-256C3-MP2-256C3-MP2-FC on every dataset; the FC and RC widths per dataset are in [`config/default/models/`](config/default/models/), and all trainers that support RC, E-prop included, use the same RC network. "—" marks an unsupported combination (N/S): the trainer does not support the network, or the network does not accept the dataset's input (Conv on SHD). The hatched cell is within 5 points of chance.
 
-> **Dataset groups** — Frame-based: `MNIST` `F-MNIST` `CIFAR10` `SVHN`
-> · Neuromorphic: `NMNIST` `DVSGest.` `DVSCifar10` `SHD`
->
-> **Network abbreviations** — `FC` = Fully Connected · `RC` = Recurrent · `Conv` = Convolutional
+![General benchmark heatmap](docs/figures/general_benchmark_heatmap.png)
 
-**Default network architectures** (defined in [`config/default/models/`](config/default/models/)):
+#### CIFAR-10
 
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 784-256-10 | 784-800-10 | 3072-1024-512-10 | 3072-1024-512-10 | 2312-512-10 | 32768-2048-11 | 32768-1024-512-10 | 700-512-20 |
-| RC | 784-256-10 | 784-256-10 | 3072-512-256-10 | 3072-512-256-10 | 2312-256-10 | 32768-1024-11 | 32768-512-10 | 700-512-20 |
+| Algorithm | Conv-SNN | FC-SNN | R-SNN |
+|---|---|---|---|
+| BPTT | 81.0% ± 0.2 (n=3) | 47.6% ± 0.3 (n=3) | 47.7% ± 0.7 (n=3) |
+| DECOLLE | 64.1% ± 1.2 (n=3) | 44.8% ± 0.1 (n=3) | — |
+| E-prop | — | — | 51.4% ± 0.4 (n=3) |
+| ESD-RTRL | 80.3% ± 0.4 (n=3) | 50.7% ± 0.3 (n=3) | 50.8% ± 0.4 (n=3) |
+| ETLP | — | 36.1% ± 0.4 (n=3) | 38.9% ± 0.2 (n=3) |
+| OSTL | — | 48.8% ± 0.2 (n=3) | 50.3% ± 0.4 (n=3) |
+| OSTTP | — | 35.5% ± 0.2 (n=3) | 39.1% ± 0.3 (n=3) |
+| OTTT | 66.0% ± 1.6 (n=3) | 46.6% ± 0.3 (n=3) | 47.9% ± 0.2 (n=3) |
+| STSF | — | 29.1% ± 0.9 (n=3) | — |
+| TESS | 50.3% ± 0.7 (n=3) | 37.9% ± 0.1 (n=3) | — |
+| TP | 56.7% ± 2.2 (n=3) | 31.2% ± 0.4 (n=3) | 35.3% ± 0.5 (n=3) |
 
-Conv is always: 12C5-MP2-32C5-MP2-FC
+#### DVS-CIFAR10
+
+| Algorithm | Conv-SNN | FC-SNN | R-SNN |
+|---|---|---|---|
+| BPTT | 57.5% ± 1.9 (n=3) | 32.1% ± 0.1 (n=3) | 29.0% ± 0.8 (n=3) |
+| DECOLLE | 46.7% ± 1.4 (n=3) | 30.9% ± 1.5 (n=3) | — |
+| E-prop | — | — | 32.3% ± 1.0 (n=3) |
+| ESD-RTRL | 55.5% ± 1.5 (n=3) | 31.6% ± 0.2 (n=3) | 33.4% ± 0.7 (n=3) |
+| ETLP | — | 25.9% ± 1.7 (n=3) | 28.4% ± 1.2 (n=3) |
+| OSTL | — | 31.6% ± 0.6 (n=3) | 19.3% ± 1.1 (n=3) |
+| OSTTP | — | 24.9% ± 2.1 (n=3) | 28.7% ± 0.9 (n=3) |
+| OTTT | 49.3% ± 0.9 (n=3) | 31.5% ± 1.7 (n=3) | 32.1% ± 1.3 (n=3) |
+| STSF | — | 20.3% ± 1.7 (n=3) | — |
+| TESS | 46.6% ± 1.9 (n=3) | 26.9% ± 0.7 (n=3) | — |
+| TP | 52.8% ± 1.4 (n=3) | 20.7% ± 1.6 (n=3) | 22.4% ± 0.7 (n=3) |
+
+#### DVSGesture
+
+| Algorithm | Conv-SNN | FC-SNN | R-SNN |
+|---|---|---|---|
+| BPTT | 76.3% ± 6.4 (n=3) | 69.8% ± 3.3 (n=3) | 70.8% ± 1.7 (n=3) |
+| DECOLLE | 66.9% ± 3.8 (n=3) | 69.2% ± 0.8 (n=3) | — |
+| E-prop | — | — | 72.6% ± 0.4 (n=3) |
+| ESD-RTRL | 82.7% ± 1.2 (n=3) | 73.0% ± 1.0 (n=3) | 73.7% ± 1.7 (n=3) |
+| ETLP | — | 25.4% ± 2.4 (n=3) | 24.7% ± 4.2 (n=3) |
+| OSTL | — | 40.8% ± 1.1 (n=3) | 47.6% ± 3.5 (n=3) |
+| OSTTP | — | 28.0% ± 1.0 (n=3) | 29.3% ± 0.6 (n=3) |
+| OTTT | 72.6% ± 3.2 (n=3) | 69.3% ± 2.0 (n=3) | 71.2% ± 2.3 (n=3) |
+| STSF | — | 36.9% ± 6.5 (n=3) | — |
+| TESS | 72.3% ± 3.7 (n=3) | 68.7% ± 1.5 (n=3) | — |
+| TP | 79.5% ± 3.0 (n=3) | 69.6% ± 1.9 (n=3) | 62.4% ± 10.4 (n=3) |
+
+#### Fashion-MNIST
+
+| Algorithm | Conv-SNN | FC-SNN | R-SNN |
+|---|---|---|---|
+| BPTT | 90.2% ± 0.4 (n=3) | 88.9% ± 0.1 (n=3) | 88.4% ± 0.1 (n=3) |
+| DECOLLE | 89.8% ± 0.2 (n=3) | 88.3% ± 0.1 (n=3) | — |
+| E-prop | — | — | 88.7% ± 0.1 (n=3) |
+| ESD-RTRL | 90.7% ± 0.1 (n=3) | 89.2% ± 0.1 (n=3) | 88.3% ± 0.1 (n=3) |
+| ETLP | — | 85.2% ± 0.2 (n=3) | 84.0% ± 0.0 (n=3) |
+| OSTL | — | 87.1% ± 0.1 (n=3) | 87.3% ± 0.1 (n=3) |
+| OSTTP | — | 85.1% ± 0.1 (n=3) | 83.9% ± 0.2 (n=3) |
+| OTTT | 88.9% ± 0.4 (n=3) | 88.3% ± 0.2 (n=3) | 86.9% ± 0.4 (n=3) |
+| STSF | — | 84.2% ± 0.3 (n=3) | — |
+| TESS | 86.8% ± 0.2 (n=3) | 84.8% ± 0.1 (n=3) | — |
+| TP | 87.4% ± 0.3 (n=3) | 86.2% ± 0.2 (n=3) | 86.0% ± 0.1 (n=3) |
+
+#### MNIST
+
+| Algorithm | Conv-SNN | FC-SNN | R-SNN |
+|---|---|---|---|
+| BPTT | 99.4% ± 0.0 (n=3) | 98.1% ± 0.1 (n=3) | 98.1% ± 0.1 (n=3) |
+| DECOLLE | 99.4% ± 0.1 (n=3) | 97.5% ± 0.0 (n=3) | — |
+| E-prop | — | — | 98.2% ± 0.1 (n=3) |
+| ESD-RTRL | 99.4% ± 0.0 (n=3) | 98.1% ± 0.1 (n=3) | 98.2% ± 0.1 (n=3) |
+| ETLP | — | 93.1% ± 0.2 (n=3) | 92.9% ± 0.4 (n=3) |
+| OSTL | — | 96.2% ± 0.1 (n=3) | 97.5% ± 0.1 (n=3) |
+| OSTTP | — | 93.4% ± 0.1 (n=3) | 93.3% ± 0.1 (n=3) |
+| OTTT | 99.3% ± 0.1 (n=3) | 97.6% ± 0.1 (n=3) | 98.0% ± 0.1 (n=3) |
+| STSF | — | 93.1% ± 0.4 (n=3) | — |
+| TESS | 98.8% ± 0.1 (n=3) | 92.2% ± 0.1 (n=3) | — |
+| TP | 99.0% ± 0.1 (n=3) | 97.2% ± 0.1 (n=3) | 97.2% ± 0.0 (n=3) |
+
+#### N-MNIST
+
+| Algorithm | Conv-SNN | FC-SNN | R-SNN |
+|---|---|---|---|
+| BPTT | 99.2% ± 0.0 (n=3) | 97.8% ± 0.1 (n=3) | 97.6% ± 0.1 (n=3) |
+| DECOLLE | 99.2% ± 0.1 (n=3) | 97.3% ± 0.1 (n=3) | — |
+| E-prop | — | — | 97.7% ± 0.0 (n=3) |
+| ESD-RTRL | 99.1% ± 0.1 (n=3) | 97.5% ± 0.1 (n=3) | 97.2% ± 0.1 (n=3) |
+| ETLP | — | 93.0% ± 0.1 (n=3) | 92.7% ± 0.3 (n=3) |
+| OSTL | — | 96.5% ± 0.1 (n=3) | 96.1% ± 0.2 (n=3) |
+| OSTTP | — | 92.8% ± 0.1 (n=3) | 92.7% ± 0.3 (n=3) |
+| OTTT | 98.9% ± 0.1 (n=3) | 97.6% ± 0.1 (n=3) | 97.1% ± 0.1 (n=3) |
+| STSF | — | 80.1% ± 2.3 (n=3) | — |
+| TESS | 98.2% ± 0.0 (n=3) | 90.6% ± 0.0 (n=3) | — |
+| TP | 98.6% ± 0.1 (n=3) | 93.6% ± 0.4 (n=3) | 92.3% ± 0.4 (n=3) |
+
+#### SHD
+
+| Algorithm | FC-SNN | R-SNN |
+|---|---|---|
+| BPTT | 72.2% ± 0.4 (n=3) | 75.7% ± 1.5 (n=3) |
+| DECOLLE | 67.8% ± 1.3 (n=3) | — |
+| E-prop | — | 71.9% ± 1.2 (n=3) |
+| ESD-RTRL | 62.2% ± 0.8 (n=3) | 78.6% ± 2.5 (n=3) |
+| ETLP | 15.9% ± 3.9 (n=3) | 9.4% ± 0.5 (n=3) (chance) |
+| OSTL | 26.0% ± 2.8 (n=3) | 25.3% ± 1.5 (n=3) |
+| OSTTP | 14.2% ± 1.5 (n=3) | 12.7% ± 1.3 (n=3) |
+| OTTT | 65.8% ± 0.8 (n=3) | 76.8% ± 1.7 (n=3) |
+| STSF | 25.4% ± 5.1 (n=3) | — |
+| TESS | 63.2% ± 1.8 (n=3) | — |
+| TP | 51.2% ± 2.7 (n=3) | 48.0% ± 0.5 (n=3) |
+
+#### SVHN
+
+| Algorithm | Conv-SNN | FC-SNN | R-SNN |
+|---|---|---|---|
+| BPTT | 93.9% ± 0.2 (n=3) | 79.1% ± 0.1 (n=3) | 79.3% ± 0.4 (n=3) |
+| DECOLLE | 84.8% ± 1.7 (n=3) | 79.7% ± 0.2 (n=3) | — |
+| E-prop | — | — | 81.3% ± 0.1 (n=3) |
+| ESD-RTRL | 93.7% ± 0.2 (n=3) | 81.5% ± 0.4 (n=3) | 81.4% ± 0.1 (n=3) |
+| ETLP | — | 46.7% ± 2.8 (n=3) | 56.1% ± 0.5 (n=3) |
+| OSTL | — | 78.9% ± 0.4 (n=3) | 80.1% ± 0.3 (n=3) |
+| OSTTP | — | 34.4% ± 0.9 (n=3) | 56.0% ± 0.8 (n=3) |
+| OTTT | 89.7% ± 0.4 (n=3) | 77.1% ± 0.3 (n=3) | 79.5% ± 0.3 (n=3) |
+| STSF | — | 25.0% ± 2.5 (n=3) | — |
+| TESS | 60.5% ± 4.6 (n=3) | 61.8% ± 0.4 (n=3) | — |
+| TP | 87.2% ± 1.3 (n=3) | 62.4% ± 0.8 (n=3) | 68.6% ± 0.4 (n=3) |
+
+*mean ± std over seeds, n = seeds in the cell; hatched red cell = mean accuracy within 5 points of chance (1/classes)*
+
+## Focused benchmark (paper Table 5)
+
+Five trainers that assign credit in different ways, six dataset-architecture settings, a larger budget: 40 trials of up to 30 epochs, then five seeds of up to 100 epochs; test accuracy (%) at the best-validation epoch, mean ± std. Training cost and inference activity of these runs (paper Table 6) are in each run's `metrics.json`.
+
+| Trainer | F-MNIST FC | F-MNIST RC | CIFAR-10 Conv | DVS Gesture Conv | DVS Gesture RC | SHD RC |
+|---|---|---|---|---|---|---|
+| BPTT | 89.43 ± 0.12 | 89.06 ± 0.17 | 86.58 ± 0.19 | 84.77 ± 1.50 | 69.55 ± 2.92 | 80.14 ± 0.95 |
+| OTTT | 88.81 ± 0.32 | 88.42 ± 0.24 | 83.53 ± 0.63 | 81.14 ± 1.55 | 67.58 ± 0.99 | 79.97 ± 1.82 |
+| DECOLLE | 89.43 ± 0.22 | N/S | 74.07 ± 0.78 | 84.02 ± 0.73 | N/S | N/S |
+| E-prop | N/S | 89.13 ± 0.19 | N/S | N/S | 72.95 ± 3.60 | 77.84 ± 0.69 |
+| E-prop Conv (extension, Table 7) | N/S | N/S | 72.77 ± 0.75 | 80.45 ± 2.58 | N/S | N/S |
+| TP | 89.03 ± 0.20 | 88.87 ± 0.14 | 71.81 ± 0.41 | 82.80 ± 2.27 | 70.61 ± 2.43 | 73.84 ± 1.72 |
 
 ---
 
-## BPTT
-
-All results obtained with the default campaign configuration.
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.978 🟢 | 0.837 🟢 | 0.359 🟢 | 0.536 🟢 | 0.968 🟢 | 0.689 🟢 | 0.337 🟢 | 0.496 🟢 |
-| RC | 0.969 🟢 | 0.828 🟢 | 0.343 🟢 | 0.561 🟢 | 0.958 🟢 | 0.712 🟢 | 0.340 🟢 | 0.696 🟢 |
-| Conv | 0.989 🟢 | 0.829 🟢 | 0.449 🟢 | 0.838 🟢 | 0.982 🟢 | 0.636 🟢 | 0.379 🟢 | ⚫ |
-
----
-
-## DECOLLE
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.957 🟢 | 0.801 🟢 | 0.399 🟢 | 0.749 🟢 | 0.931 🟢 | 0.708 🟢 | 0.361 🟢 | 0.375 🟢 |
-| RC | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ |
-| Conv | 0.971 🟢 | 0.783 🟢 | 0.352 🟢 | 0.559 🟢 | 0.955 🟢 | 0.784 🟢 [^d1] | 0.394 🟢 [^d1] | ⚫ |
-
-[^d1]: Results obtained with a lower batch size of 64 due to GPU memory constraints.
-
----
-
-## EPROP
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ |
-| RC | 0.9783 🟢 | 0.8550 🟢 | 0.425 🟢 [^e1] | 0.596 🟢 [^e1] | 0.960 🟢 [^e1] | 0.667 🟢 [^e2] | 0.253 🟢 [^e2] | 0.6913 🟢 |
-| Conv | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ |
-
-[^e1]: Results obtained with 512 hidden units instead of the standard 256 for a fair comparison, run in a separate campaign.
-[^e2]: Results obtained with a lower batch size of 32 due to GPU memory constraints.
-
----
-
-## ESD_RTRL
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.956 🟢 | 0.864 🟢 | 0.426 🟢 | 0.732 🟢 | 0.958 🟢 | 0.731 🟢 | 0.379 🟢 | 0.510 🟢 |
-| RC | 0.827 🟢 | 0.678 🟢 | 0.311 🟢 | 0.253 🟢 | 0.801* 🟢 | 0.708 🟢 [^r1] | 0.191 🟢 [^r1] | 0.451 🟢 |
-| Conv | 0.963 🟢 | 0.808 🟢 | 0.569 🟢 | 0.661 🟢 | 0.949 🟢 | 0.474 🟢 | 0.233 🟢 | ⚫ |
-
-[^r1]: Batch size of 32.
-
-
----
-
-## ETLP
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.932 🟢 | 0.822 🟢 | 0.249 🟢 | 0.361 🟢 | 0.888 🟢 | 0.636 🟢 [^t1] | 0.264 🟢 [^t1] | 0.260 🟢 |
-| RC | 0.913 🟢 | 0.807 🟢 | 0.261 🟢 | 0.308 🟢 | 0.901 🟢 | 0.689 🟢 [^t1] | 0.308 🟢 | 0.269 🟢 |
-| Conv | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ |
-
-[^t1]: Results obtained with a lower batch size of 64 due to GPU memory constraints.
-
----
-
-## OSTL
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.963 🟢 | 0.837 🟢 | 0.379 🟢 | 0.618 🟢 | 0.932 🟢 | 0.712 🟢 [^o1] | 0.324 🟢 [^o1] | 0.236 🟢 |
-| RC | 0.965 🟢 | 0.832 🟢 | 0.237 🟢 | 0.279 🟢 | 0.941 🟢 | 0.712 🟢 [^o1] | 0.323 🟢 [^o1] | 0.308 🟢 |
-| Conv | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ |
-
-[^o1]: Results obtained with a lower batch size of 32 due to GPU memory constraints.
-
----
-
-## OSTTP
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.925 🟢 | 0.823 🟢 | 0.315* 🟢 | 0.300 🟢 | 0.910 🟢 | 0.693 🟢 [^p1] | 0.253 🟢 [^p1] | 0.280 🟢 |
-| RC | 0.921 🟢 | 0.810 🟢 | 0.215 🟢 | 0.217 🟢 | 0.918 🟢 | 0.655 🟢 [^p1] | 0.100 🟡 | 0.057 🟡 |
-| Conv | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ |
-
-[^p1]: Results obtained with a lower batch size of 16 due to GPU memory constraints.
-
----
-
-## OTTT
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.932 🟢 | 0.807 🟢 | 0.349 🟢 | 0.609 🟢 | 0.870 🟢 | 0.572 🟢 | 0.297 🟢 | 0.264 🟢 |
-| RC | 0.930 🟢 | 0.810 🟢 | 0.350 🟢 | 0.583 🟢 | 0.882 🟢 | 0.606 🟢 | 0.357 🟢 | 0.412 🟢 |
-| Conv | 0.954 🟢 | 0.738 🟢 | 0.492 🟢 | 0.795 🟢 | 0.802 🟢 | 0.576 🟢 | 0.357 🟢 | ⚫ |
-
----
-
-## STSF
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.933 🟢 | 0.800 🟢 | 0.277 🟢 | 0.276 🟢 | 0.904 🟢 | 0.708 🟢 | 0.199 🟢 | 0.221 🟢 |
-| RC | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ |
-| Conv | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ | ⚫ |
-
----
-
-## TP
-
-| Network | MNIST | F-MNIST | CIFAR10 | SVHN | NMNIST | DVSGest. | DVSCifar10 | SHD |
-| ------- | :---: | :-----: | :-----: | :--: | :----: | :------: | :--------: | :-: |
-| FC | 0.975 🟢 | 0.862 🟢 | 0.339 🟢 | 0.457 🟢 | 0.963 🟢 | 0.686 🟢 | 0.307 🟢 | 0.498 🟢 |
-| RC | 0.974 🟢 | 0.859 🟢 | 0.348 🟢 | 0.562 🟢 | 0.962 🟢 | 0.701 🟢 | 0.338 🟢 | 0.576 🟢 |
-| Conv | 0.982 🟢 | 0.846 🟢 | 0.547 🟢 | 0.785 🟢 | 0.972 🟢 | 0.629 🟢 | 0.333 🟢 | ⚫ |
-
----
-
-## VGG9 Networks
+## VGG9 Networks (earlier campaign, not in the paper)
 
 The framework also supports VGG9 architectures. They are tested separately from the standard experiments given the increased training time and complexity. Results below cover the trainers that support VGG9 (BPTT, OTTT, TP) on the more complex datasets (CIFAR10, SVHN, DVSCifar10, DVSGesture), using two VGG9 variants. VGG9 Optuna HPO configs are stored in [`config/vgg9/`](config/vgg9/) following the naming convention `{trainer}_vgg9{v1|v2}_{dataset}.yaml`.
 
