@@ -60,6 +60,7 @@ def epoch_summary(epoch_metrics: list[dict]) -> dict:
 
 def learning_state(network, trainer, loader, device) -> dict:
     """Learning state per sample of one ``train_sample``, on copies of network and trainer."""
+    _detach_buffers(network, trainer)
     network, trainer = copy.deepcopy((network, trainer))
     network.train()
     batches = iter(loader)
@@ -81,6 +82,22 @@ def learning_state(network, trainer, loader, device) -> dict:
         "learning_state_floats_per_sample": None if no_boundaries else per_sample - inference,
         "inference_state_floats_per_sample": inference,
     }
+
+
+def _detach_buffers(*modules) -> None:
+    """Drop the autograd graph that module buffers and tensor attributes may still hold from the last training
+    step (TP's target-path neurons keep their last membrane and spikes; a network its last readout and membranes), so
+    the modules can be deep-copied. Values are unchanged."""
+    for module in modules:
+        for m in module.modules():
+            for name, buffer in m._buffers.items():
+                if buffer is not None and not buffer.is_leaf:
+                    m._buffers[name] = buffer.detach()
+            for name, value in list(vars(m).items()):
+                if torch.is_tensor(value) and not value.is_leaf:
+                    setattr(m, name, value.detach())
+                elif isinstance(value, (list, tuple)) and any(torch.is_tensor(v) and not v.is_leaf for v in value):
+                    setattr(m, name, type(value)(v.detach() if torch.is_tensor(v) else v for v in value))
 
 
 def _train_once(trainer, data, target):

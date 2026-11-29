@@ -595,7 +595,7 @@ Final measurement pass (R2.6, R1.4; plan 16). Every final run ends with `campaig
 Expected:
 - `PASS <net>: NeuroBench accuracy == evaluate() accuracy`, `PASS <net>: hidden spike rate == our hooks, readout excluded`, `PASS <fc|rc>: effective ACs per sample == our hooks (each layer counted once)`, `PASS conv_snn: effective ACs per sample within 10% of our hooks (padding counted exactly)`, `PASS <net>: parameter count == the network's`
 - `PASS BPTT: learning state doubles when T doubles`, `PASS OTTT and E-prop: learning state independent of T`
-- `PASS epochs_to_95: ...`, `PASS the pass leaves every weight unchanged`, `PASS block has training (...) and inference`
+- `PASS epochs_to_95: ...`, `PASS the pass leaves every weight unchanged`, `PASS TP after a training step: the pass runs (graph-holding buffers detached before the copy)`, `PASS block has training (...) and inference`
 - `PASS final run: metrics block present (pass on by default), NeuroBench accuracy == test_accuracy`, `PASS final run: machine records hostname and device`, `PASS HPO trial: no measurement pass`, `PASS runtime.metrics: false -> no pass`
 
 ### test_report_contract_check.py  (`make test-contract-check`)
@@ -611,3 +611,5 @@ Expected:
 - `PASS <experiment>: <n> final cells, the same <n> cells searched` (24, 15, 2), `PASS <experiment>: finals are 5 seeds x 100 epochs, best-validation epoch, no search`, `PASS <experiment>: searches are 40 trials x 30 epochs, journal under logs/paper/<experiment>/`, `PASS <experiment>: the final measurement pass is on`
 - `PASS eprop_conv: the causal form of the paper (trace: online) on conv_snn`
 - `PASS heatmap: 186 final cells, exactly the cells of heatmap_a + heatmap_b + heatmap_tess`, `PASS heatmap: finals are 3 seeds x 20 epochs, searches 10 trials x 20 epochs`
+
+GPU smoke of the pass (not a pytest): `python3 run_exp_campaign.py --custom config/smoke/metrics_pass.yaml --name metrics_smoke` runs seven published paper cells for 1 epoch. On 29 Nov 2026 (daredevil, RTX A4000, NeuroBench 2.1.0) the learning state equalled paper Table 6 in all six cells it has (SHD RC: BPTT 172,636, OTTT 2,788, E-prop 622,820, TP 5,428; DVS Gesture Conv: BPTT 9,998,347, DECOLLE 370,721 floats per sample), peak GPU memory was within 1-7 MB of the table (measured on an A40), and NeuroBench's accuracy equalled the test accuracy.

@@ -1,0 +1,48 @@
+# Smoke run of the final measurement pass (plan 16) on the GPU: the published configurations of seven paper cells
+# (config/paper/detailed_table and eprop_conv; SHD RC and DVS Gesture Conv), cut to 1 epoch and 1 seed.
+# The learning state does not depend on training, so it must equal paper Table 6: SHD BPTT 172.6k, OTTT 2.8k,
+# E-prop 622.8k, TP 5.4k; DVS Gesture Conv BPTT 10.0M, DECOLLE 370.7k floats per sample.
+#   python3 run_exp_campaign.py --custom config/smoke/metrics_pass.yaml --name metrics_smoke
+
+bptt_rc_shd:
+  opt: false
+  trainer: {lr: 0.000494460301558154, name: bptt}
+  model: {beta: 0.8955485833025696, hidden_sizes: [512], name: r_snn, threshold: 1.456573738787799}
+  dataset: {name: SHD}
+  runtime: {device: cuda, epochs: 1, lr_schedule: cosine, n_seeds: 1, select_best_epoch: true}
+ottt_rc_shd:
+  opt: false
+  trainer: {loss_lambda: 0.0, lr: 0.00033724323046025004, name: ottt}
+  model: {beta: 0.918897080814605, hidden_sizes: [512], name: r_snn, threshold: 0.6938375403423758}
+  dataset: {name: SHD}
+  runtime: {device: cuda, epochs: 1, lr_schedule: cosine, n_seeds: 1, select_best_epoch: true}
+eprop_rc_shd:
+  opt: false
+  trainer: {lr: 0.0003388608426056253, name: eprop}
+  model: {beta: 0.9180691652349146, hidden_sizes: [512], name: r_snn, threshold: 0.8544155353883817}
+  dataset: {name: SHD}
+  runtime: {device: cuda, epochs: 1, lr_schedule: cosine, n_seeds: 1, select_best_epoch: true}
+tp_rc_shd:
+  opt: false
+  trainer: {beta: 0.876431108837244, lr: 0.0006862038282014911, name: tp, train_target_propagator: false}
+  model: {beta: 0.9076069248460407, hidden_sizes: [512], name: r_snn, surrogate: atan, threshold: 1.451819966475937}
+  dataset: {name: SHD}
+  runtime: {device: cuda, epochs: 1, lr_schedule: cosine, n_seeds: 1, select_best_epoch: true}
+bptt_conv_dvsgesture:
+  opt: false
+  trainer: {lr: 0.0009625577278495666, name: bptt}
+  model: {beta: 0.9471697303962365, name: conv_snn, preset: medium, threshold: 1.103385487676471}
+  dataset: {name: DVSGesture}
+  runtime: {device: cuda, epochs: 1, lr_schedule: cosine, n_seeds: 1, select_best_epoch: true}
+decolle_conv_dvsgesture:
+  opt: false
+  trainer: {g_scale: 0.5, lr: 0.001, name: decolle, surrogate_scale: 5.0}
+  model: {beta: 0.9, name: conv_snn, preset: medium, threshold: 1.0}
+  dataset: {name: DVSGesture}
+  runtime: {device: cuda, epochs: 1, lr_schedule: cosine, n_seeds: 1, select_best_epoch: true}
+eprop_conv_online_dvsgesture:
+  opt: false
+  trainer: {lr: 0.00041689629106807013, name: eprop_conv, trace: online}
+  model: {beta: 0.8806557634663427, name: conv_snn, preset: medium, threshold: 1.1048889855745037}
+  dataset: {name: DVSGesture}
+  runtime: {device: cuda, epochs: 1, lr_schedule: cosine, n_seeds: 1, select_best_epoch: true}

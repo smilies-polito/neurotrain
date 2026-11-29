@@ -141,12 +141,20 @@ def test_metrics_pass_report(monkeypatch, tmp_path):
     checks["epochs_to_95: first epoch >= 0.95 x best (0.86 >= 0.855 -> 2); time mean 4.0; peak max 12.0"] = \
         summary == {"epochs_to_95": 2, "time_per_epoch_s": 4.0, "peak_memory_mb": 12.0}
 
-    # 4. The pass never changes the weights or the trainer.
+    # 4. The pass never changes the weights, also after real training (TP keeps graph-holding neuron buffers).
     net = _network("fc_snn")
     trainer = TRAINER_REGISTRY["bptt"](network=net, lr=1e-3, batch_size=8)
     before = copy.deepcopy(net.state_dict())
     block = run_metrics_pass(net, trainer, _loader(16, 6, (20,)), _loader(16, 6, (20,)), cpu, ep)
     checks["the pass leaves every weight unchanged"] = all(torch.equal(before[k], v) for k, v in net.state_dict().items())
+    tp_net = _network("r_snn")
+    tp = TRAINER_REGISTRY["tp"](network=tp_net, lr=1e-3, batch_size=8)
+    x, y = next(iter(_loader(16, 6, (20,))))
+    tp.reset()
+    tp.train_sample(x, y)  # leaves non-leaf buffers in TP's target neurons, as at the end of a real run
+    tp_block = run_metrics_pass(tp_net, tp, _loader(16, 6, (20,)), _loader(16, 6, (20,)), cpu, ep)
+    checks["TP after a training step: the pass runs (graph-holding buffers detached before the copy)"] = \
+        tp_block["training"]["learning_state_floats_per_sample"] is not None
     checks["block has training (epochs_to_95, time_per_epoch_s, peak_memory_mb, learning state, device) and inference"] = (
         set(block) == {"training", "inference"}
         and {"epochs_to_95", "time_per_epoch_s", "peak_memory_mb", "learning_state_floats_per_sample",
