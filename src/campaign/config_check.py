@@ -1,5 +1,5 @@
 """
-Unknown-key check for resolved experiment specs (FW2b).
+Unknown-key check for resolved experiment specs.
 
 Accepted keys are read from the signature of the registered callable (trainer class,
 network class/factory, dataset loader), so there is no hand-kept allow-list to drift.
@@ -29,7 +29,7 @@ METADATA_KEYS = {"name", "net_type", "supported_net_types", "algorithm_name"}
 # here: the framework only supplies a default, and the shipped trainer/dataset YAMLs set them.
 FRAMEWORK_SUPPLIED = {
     "trainer": {"network", "batch_size", "seed"},
-    "dataset": {"seed"},  # batch_size is the dataset YAML's own key (FW6)
+    "dataset": {"seed"},  # batch_size is the dataset YAML's own key
 }
 
 
@@ -115,7 +115,7 @@ def check_names(exp: str, trainer, model, dataset) -> list[str]:
 
 
 def _check_tp_head(spec: ExperimentSpec) -> list[str]:
-    """TP on VGG9 needs the leaky-integrator head sized for the TP pooling (N9 otherwise)."""
+    """TP on VGG9 needs the leaky-integrator head sized for the TP pooling (otherwise it builds but cannot run)."""
     if spec.trainer.get("name") != "tp" or spec.model.get("name") != "vgg9":
         return []
     head = _value(spec.model.get("head_type"))
@@ -126,12 +126,12 @@ def _check_tp_head(spec: ExperimentSpec) -> list[str]:
         f"experiment '{spec.name}', model: key 'head_type'/'use_tp_pool': head_type is '{head}', "
         f"use_tp_pool is {pool}, but trainer tp on vgg9 requires head_type: leaky_integrator "
         "(TP needs the integrator head) and use_tp_pool: true (the head is sized for the TP "
-        "pooling). TP with this head is N9: it builds but is not runnable."
+        "pooling). TP with this head builds but is not runnable."
     ]
 
 
 def _check_update_schedule(spec: ExperimentSpec) -> list[str]:
-    """FW8: ``update_schedule`` must be a known value and one the trainer can do."""
+    """``update_schedule`` must be a known value and one the trainer can do."""
     from trainers import BaseTrainer, TRAINER_REGISTRY
 
     value = _value(spec.trainer.get("update_schedule"))
@@ -155,7 +155,7 @@ def _check_update_schedule(spec: ExperimentSpec) -> list[str]:
 
 
 def _check_neuron(spec: ExperimentSpec) -> list[str]:
-    """R1.2: the network's hidden neuron must be one the trainer declares in ``NEURONS``."""
+    """The network's hidden neuron must be one the trainer declares in ``NEURONS``."""
     from trainers import TRAINER_REGISTRY
     from trainers.base_trainer import neuron_problem
 

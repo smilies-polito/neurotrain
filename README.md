@@ -236,8 +236,7 @@ neurotrain/
 │   │   └── datasets/              # One YAML per dataset (timesteps, batch size, etc.)
 │   ├── benchmarking/              # Per-trainer benchmarking configs
 │   ├── custom/                    # User-created experiment files — create this directory locally (not tracked by git)
-│   ├── vgg9/                      # VGG9-specific experiment configs
-│   └── archive/                   # Configs the sweep skips (see its README)
+│   └── vgg9/                      # VGG9-specific experiment configs
 │
 ├── src/
 │   ├── trainers/                  # Learning algorithm implementations
@@ -532,7 +531,6 @@ python run_exp_campaign.py --custom config/vgg9/<config>.yaml --name vgg9_run
 | BPTT | VGG9v2 | `bptt_vgg9v2_cifar10.yaml` | `bptt_vgg9v2_svhn.yaml` | `bptt_vgg9v2_dvscifar10.yaml` | `bptt_vgg9v2_dvsgesture.yaml` |
 | OTTT | VGG9v1 | `ottt_vgg9v1_cifar10.yaml` | `ottt_vgg9v1_svhn.yaml` | `ottt_vgg9v1_dvscifar10.yaml` | `ottt_vgg9v1_dvsgesture.yaml` |
 | OTTT | VGG9v2 | `ottt_vgg9v2_cifar10.yaml` | `ottt_vgg9v2_svhn.yaml` | `ottt_vgg9v2_dvscifar10.yaml` | `ottt_vgg9v2_dvsgesture.yaml` |
-| TP | VGG9v1 (archived, see `config/archive/`) | `tp_vgg9v1_cifar10.yaml` | `tp_vgg9v1_svhn.yaml` | `tp_vgg9v1_dvscifar10.yaml` | `tp_vgg9v1_dvsgesture.yaml` |
 | TP | VGG9v2 | `tp_vgg9v2_cifar10.yaml` | `tp_vgg9v2_svhn.yaml` | `tp_vgg9v2_dvscifar10.yaml` | `tp_vgg9v2_dvsgesture.yaml` |
 
 </details>

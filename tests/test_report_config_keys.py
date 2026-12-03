@@ -1,4 +1,4 @@
-"""FW2b: an unknown or misplaced config key fails when the campaign is built. Run with
+"""An unknown or misplaced config key fails when the campaign is built. Run with
 ``make test-config-keys``. CPU only, no dataset download, a few seconds.
 
 Seam: campaign build (``from_custom`` / ``from_benchmarking`` -> ExperimentSpec, or ``ConfigError``).
@@ -160,7 +160,7 @@ def test_metadata_and_framework_keys_stay_allowed(tmp_campaign):
     ],
 )
 def test_framework_supplied_args_are_rejected(tmp_campaign, block, key):
-    """`runtime` owns the seed and the framework passes the trainer batch size (the dataset block owns batch_size, FW6); the framework builds the network: a user value would clash or be ignored."""
+    """`runtime` owns the seed and the framework passes the trainer batch size (the dataset block owns batch_size); the framework builds the network: a user value would clash or be ignored."""
     msg = _error(tmp_campaign, _exp(**{f"{block}_extra": f"        {key}: 1"}))
     assert block in msg and key in msg
 
@@ -197,7 +197,7 @@ def test_benchmarking_mode_goes_through_the_check(tmp_campaign):
 
 
 def test_tp_with_global_linear_vgg9_head_is_rejected(tmp_campaign):
-    """TP needs the leaky-integrator head (the always-on integrator head); global_linear is N9, not runnable."""
+    """TP needs the leaky-integrator head (the always-on integrator head); global_linear is not runnable."""
     msg = _error(
         tmp_campaign,
         _exp(
@@ -209,7 +209,7 @@ def test_tp_with_global_linear_vgg9_head_is_rejected(tmp_campaign):
         ),
     )
     assert "tp_gl" in msg and "model" in msg and "head_type" in msg
-    assert "global_linear" in msg and "leaky_integrator" in msg and "N9" in msg
+    assert "global_linear" in msg and "leaky_integrator" in msg and "not runnable" in msg
 
 
 def test_tp_with_leaky_integrator_vgg9_head_builds(tmp_campaign):
@@ -221,18 +221,6 @@ def test_tp_with_leaky_integrator_vgg9_head_builds(tmp_campaign):
             model_extra="        head_type: leaky_integrator",
         )
     )
-
-
-def test_archived_tp_vgg9v1_configs_trip_the_guard():
-    """Their v1 overrides resolve to a global_linear head, so they no longer build."""
-    from campaign.campaign_builder import from_custom
-    from campaign.experiment_spec import ConfigError
-
-    files = sorted((CONFIG / "archive").rglob("tp_vgg9v1_*.yaml"))
-    assert files
-    for f in files:
-        with pytest.raises(ConfigError, match="N9"):
-            from_custom(f)
 
 
 @pytest.mark.parametrize(
@@ -265,11 +253,11 @@ def test_component_with_kwargs_is_a_developer_error():
 
 
 def _shipped():
-    """(path, mode) for every config the sweep sees: anything under config/ except default/ and archive/,
+    """(path, mode) for every config the sweep sees: anything under config/ except default/,
     and the runnable examples in examples/."""
     out = []
     for p in sorted(CONFIG.rglob("*.yaml")) + sorted((CONFIG.parent / "examples").glob("*.yaml")):
-        if p.is_relative_to(CONFIG) and p.relative_to(CONFIG).parts[0] in ("default", "archive"):
+        if p.is_relative_to(CONFIG) and p.relative_to(CONFIG).parts[0] == "default":
             continue
         data = yaml.safe_load(p.read_text()) or {}
         out.append(
@@ -306,11 +294,6 @@ def test_every_shipped_config_builds():
         )
         n_defaults = len(from_benchmarking(everything))
 
-    archived = (
-        sorted((CONFIG / "archive").rglob("*.yaml"))
-        if (CONFIG / "archive").exists()
-        else []
-    )
     show(
         "config keys",
         "make test-config-keys\npytest tests/test_report_config_keys.py -s",
@@ -318,14 +301,10 @@ def test_every_shipped_config_builds():
             "numbers": [
                 f"configs checked: {n_files} files -> {n_specs} specs",
                 f"all default YAMLs (benchmark of everything): {n_defaults} specs",
-                f"archived configs skipped by the sweep: {len(archived)}",
             ]
         },
         {
             f"every shipped config builds ({n_files} files checked)": n_files > 0,
             f"all default YAMLs build together ({n_defaults} specs)": n_defaults > 0,
-            "archived configs are not part of the sweep": all(
-                "archive" not in str(p) for p, _ in configs
-            ),
         },
     )

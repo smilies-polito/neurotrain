@@ -1,4 +1,4 @@
-# Smoke run of the final measurement pass (plan 16) on the GPU: the published configurations of seven paper cells
+# Smoke run of the final measurement pass on the GPU: the published configurations of seven paper cells
 # (config/paper/detailed_table and eprop_conv; SHD RC and DVS Gesture Conv), cut to 1 epoch and 1 seed.
 # The learning state does not depend on training, so it must equal paper Table 7: SHD BPTT 172.6k, OTTT 2.8k,
 # E-prop 622.8k, TP 5.4k; DVS Gesture Conv BPTT 10.0M, DECOLLE 370.7k floats per sample.
