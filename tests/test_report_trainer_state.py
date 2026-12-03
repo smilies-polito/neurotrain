@@ -1,4 +1,4 @@
-"""Report for ticket 07 (spec 8_launch-fixes, D22): trainer state saved beside the best-epoch weights. CPU only.
+"""Report: trainer state saved beside the best-epoch weights. CPU only.
 
 Run with ``make test-trainer-state``.
 

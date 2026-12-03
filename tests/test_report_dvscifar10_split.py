@@ -1,4 +1,4 @@
-"""Report for DS4: the DVS-CIFAR10 test set is the same for every run seed and every machine.
+"""Report: the DVS-CIFAR10 test set is the same for every run seed and every machine.
 CPU only, a fake folder of empty recordings, no download, a few seconds.
 
 Run with ``make test-dvscifar10-split``.
@@ -77,7 +77,7 @@ def _fake_class(order):
 
 def _loaders(monkeypatch, root, order="sorted", seed_=42, **kw):
     monkeypatch.setattr(mod, "CIFAR10DVS", _fake_class(order))
-    # the fake sensor is tiny: keep its own size (DS3's 48x48 default would be an upscale)
+    # the fake sensor is tiny: keep its own size (the 48x48 default would be an upscale)
     return mod.DVSCifar10Loader(
         batch_size=100, T=3, num_workers=0, seed=seed_, data_root=str(root), use_cache=False,
         **{"resolution": None, **kw},
@@ -100,7 +100,7 @@ def _fails(fn):
 def test_dvscifar10_split_report(monkeypatch, tmp_path):
     """Committed split file: 8100/900/1000, 100 test per class. Test set unchanged for seeds 42 and 43 and for
     shuffled file order; a missing or extra recording fails naming it; `train_fraction` is refused.
-    Why it matters: the reported test accuracy must be on the same recordings in every run (DS4, D7-D9).
+    Why it matters: the reported test accuracy must be on the same recordings in every run.
     """
     seed(0)
     asked = "make test-dvscifar10-split\npytest tests/test_report_dvscifar10_split.py -s"
@@ -123,7 +123,7 @@ def test_dvscifar10_split_report(monkeypatch, tmp_path):
     )
     train_idx_ok = all(
         sorted(_idx(n) for n in tr if n.startswith(c + "/")) == list(range(810)) for c in CLASSES
-    ) and all(  # FW3: the validation recordings are indices 810-899 of every class
+    ) and all(  # the validation recordings are indices 810-899 of every class
         sorted(_idx(n) for n in va if n.startswith(c + "/")) == list(range(810, 900)) for c in CLASSES
     )
 

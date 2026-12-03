@@ -71,7 +71,7 @@ def test_ralif_matches_rleaky_without_adaptation():
         beta=BETA, linear_features=N, threshold=THRESHOLD, spike_grad=grad, all_to_all=True,
         learn_recurrent=True, reset_delay=False, reset_mechanism="subtract", init_hidden=True, output=True,
     )
-    rleaky.recurrent = nn.Linear(N, N, bias=False)  # as r_snn does (NET3)
+    rleaky.recurrent = nn.Linear(N, N, bias=False)  # as r_snn does
     rleaky.recurrent.weight.data.copy_(ralif.recurrent.weight.data)
     spk_a, mem_a, grad_a = _run(ralif, x)
     spk_r, mem_r, grad_r = _run(rleaky, x)

@@ -1,4 +1,4 @@
-"""Report for NET6: the heatmap (Experiment E) configs carry the widths decided on 30 Oct, for every
+"""Report: the heatmap configs carry the fixed widths, for every
 trainer. CPU only, no training, no download, a few seconds.
 
 Run with ``make test-heatmap-widths``.
@@ -18,7 +18,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT / "src"))
 
-# Written down from the 30 Oct decision (spec D10), not read back from the configs.
+# Written down by hand, not read back from the configs.
 DATASETS = ["mnist", "fashionmnist", "cifar10+svhn", "nmnist", "dvsgesture", "dvscifar10", "shd"]
 WIDTHS = {
     "fc_snn": dict(zip(DATASETS, [(256,), (800,), (1024, 512), (512,), (1024,), (1024, 512), (512,)])),
@@ -48,7 +48,7 @@ def _resolved(tmp_path):
 
 
 def test_every_heatmap_experiment_has_the_decided_widths(tmp_path):
-    """Every trainer x FC/RC x dataset resolves to the NET6 widths (same for every trainer)."""
+    """Every trainer x FC/RC x dataset resolves to the heatmap widths (same for every trainer)."""
     got = _resolved(tmp_path)
     assert got, "no experiment resolved"
     bad = {k: v for k, v in got.items() if v != _expected(k[2], k[1])}

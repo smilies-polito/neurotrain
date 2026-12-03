@@ -1,4 +1,4 @@
-"""Report for the Fig. 5 heatmap rerun config (Experiment E, 19 Nov 2026): ``config/heatmap.yaml``
+"""Report for the Fig. 5 heatmap config: ``config/heatmap.yaml``
 resolves to 171 experiments, Conv defaults to the medium preset, and RC has the same width for every
 trainer (E-prop included). CPU only, no training, a few seconds.
 

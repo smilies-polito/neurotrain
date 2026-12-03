@@ -1,4 +1,4 @@
-"""Report for FW9 (D15, D16): cosine LR, best-validation epoch, its weights saved, test once. CPU only.
+"""Report: cosine LR, best-validation epoch, its weights saved, test once. CPU only.
 
 Run with ``make test-cosine-best-val``.
 
@@ -96,7 +96,7 @@ def _reloaded_val_accuracy(path) -> float:
 def test_cosine_best_val_report(synthetic_dataset, tmp_path, monkeypatch):
     """Default run: cosine LR, best-val epoch reported with its weights, one test evaluation on them.
     Switched off: constant LR, last epoch, still one test evaluation.
-    Why it matters: R2.5 -- the numbers must not be limited by the training protocol, and the test
+    Why it matters: the numbers must not be limited by the training protocol, and the test
     set must not steer any choice.
     """
     seed(0)

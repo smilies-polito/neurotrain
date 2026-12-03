@@ -1,4 +1,4 @@
-"""Report for ticket 16 (D22): several Optuna workers share one study through a journal file.
+"""Report: several Optuna workers share one study through a journal file.
 CPU only, a few seconds.
 
 Run with ``make test-parallel-optuna``.

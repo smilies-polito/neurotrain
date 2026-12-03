@@ -1,10 +1,10 @@
-"""Report for TR4: TP's target path carries the recurrent term on RC (block 0 through the target
+"""Report: TP's target path carries the recurrent term on RC (block 0 through the target
 propagator's own R~_0, as the reference's target_propagator.rc), runs the network's own neuron
 dynamics, and the output-layer update uses the undecayed trace of the last hidden layer (the exact
 CE gradient for an integrator head).
 CPU only, a few seconds.
 
-Run with ``make test-tr4-tp``.
+Run with ``make test-tp``.
 
 Seam: ``TPTrainer.train_sample`` on a tiny RC and a tiny FC, synthetic input, ``use_optimizer=False``
 so the accumulated ``.grad`` of each weight is readable after the call. The expected gradients come
@@ -204,14 +204,14 @@ def _maxdiff(a, b):
     return max(float((x - y).abs().max()) for x, y in zip(a, b))
 
 
-def test_report_tr4_tp():
+def test_report_tp():
     got, ref_with, ref_without = _rc_run()
     got_o, ref_paper, ref_decayed = _fc_run()
     names = ["input W", "recurrent W", "S", "target R0"]
 
     show(
         "TP, recurrent term and output trace",
-        f"make test-tr4-tp\ntiny RC r_snn {IN}-{HID}-{C} and tiny FC {IN}-{HID}-{C}, binary input "
+        f"make test-tp\ntiny RC r_snn {IN}-{HID}-{C} and tiny FC {IN}-{HID}-{C}, binary input "
         f"[T={T}, B={B}, {IN}], network beta={ALPHA} threshold={VTH} ArcTan surrogate, trace beta={BETA}, CPU",
         {
             "in": [f"input [T, B, features] = [{T}, {B}, {IN}]", f"classes {C}, update schedule batch"],

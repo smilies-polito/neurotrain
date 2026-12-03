@@ -1,4 +1,4 @@
-"""Report for DS3: DVSGesture frames are 32x32, DVS-CIFAR10 48x48, NMNIST stays 34x34; the native
+"""Report: DVSGesture frames are 32x32, DVS-CIFAR10 48x48, NMNIST stays 34x34; the native
 size and any other size stay available through the dataset YAML. CPU only, synthetic 128x128 events,
 no download, a few seconds.
 
@@ -68,7 +68,7 @@ def _batch(monkeypatch, name, root, **kw):
     with monkeypatch.context() as mp:
         mod = importlib.import_module(module)
         mp.setattr(mod, attr, _fake_class())
-        if name == "dvscifar10":  # the split (DS4) is not under test here: 7 train / 1 val / 2 test
+        if name == "dvscifar10":  # the split is not under test here: 7 train / 1 val / 2 test
             mp.setattr(mod, "read_split_file", lambda: None)
             mp.setattr(mod, "split_indices", lambda data, split: (list(range(7)), [7], [8, 9]))
         _, _, test = getattr(mod, fn)(
@@ -95,7 +95,7 @@ def _forward(net_name, dataset, batch):
 
 def test_dvs_resolution_report(monkeypatch, tmp_path):
     """Default sizes, native option, equal totals, networks build, resolution in the cache location.
-    Why it matters: 128x128 frames made every DVS run far more expensive than needed (D6).
+    Why it matters: 128x128 frames made every DVS run far more expensive than needed.
     """
     from datasets.event_cache import cache_location
     from datasets.event_frames import cache_settings, frame_transform

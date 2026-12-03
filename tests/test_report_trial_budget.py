@@ -1,4 +1,4 @@
-"""Report for FW4: the trial budget and trial 0 = defaults. CPU only, a few seconds.
+"""Report: the trial budget and trial 0 = defaults. CPU only, a few seconds.
 
 Run with ``make test-trial-budget``.
 

@@ -1,4 +1,4 @@
-"""Report for DS6: the rate-coded test set has one fixed encoding. CPU only, no download.
+"""Report: the rate-coded test set has one fixed encoding. CPU only, no download.
 
 Run with ``make test-test-encoding``.
 
@@ -55,7 +55,7 @@ def _first(loader):
 def test_test_encoding_report(monkeypatch):
     """The rate-coded test set is the same tensor for every epoch, trainer, seed and worker setup.
     Why it matters: the test Bernoulli draws used the global RNG, so accuracy was measured on a
-    different input every epoch and for every trainer (report D5).
+    different input every epoch and for every trainer.
     """
     asked = "make test-test-encoding\npytest tests/test_report_test_encoding.py -s"
 

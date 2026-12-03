@@ -1,4 +1,4 @@
-"""Report for the DECOLLE pooling switches (spec 8_launch-fixes, D6): on a pooled Conv block the position
+"""Report for the DECOLLE pooling switches: on a pooled Conv block the position
 a max-pool window selects comes from the current of that timestep (the one that went through the pool),
 and the modulation is sent back to that position and applied to the filtered trace. CPU only, synthetic
 input, a few seconds.
@@ -16,8 +16,8 @@ from pathlib import Path
 import torch
 
 from show import seed, show
-from test_report_tr7_decolle import (
-    B as TR7_B,
+from test_report_decolle_conv_readouts import (
+    B as DECOLLE_B,
     TINY,
     TINY_SHAPE,
     _autograd_grads,
@@ -98,10 +98,10 @@ def _loss_curve(steps=50):
 
     g = torch.Generator().manual_seed(0)
     tr = TRAINER_REGISTRY["decolle"](
-        network=_net(TINY_SHAPE, **TINY), lr=1e-2, batch_size=TR7_B, seed=0,
+        network=_net(TINY_SHAPE, **TINY), lr=1e-2, batch_size=DECOLLE_B, seed=0,
         surrogate="sigmoid", surrogate_scale=5.0,
     )
-    x = (torch.rand(6, TR7_B, *TINY_SHAPE, generator=g) < 0.5).float()
+    x = (torch.rand(6, DECOLLE_B, *TINY_SHAPE, generator=g) < 0.5).float()
     y = torch.tensor([0, 1, 2, 1])
     losses = []
     for _ in range(steps):
@@ -126,7 +126,7 @@ def test_decolle_pool_switches_report():
 
     tr = _trainer(_net(TINY_SHAPE, **TINY))
     g = torch.Generator().manual_seed(0)
-    x1 = (torch.rand(1, TR7_B, *TINY_SHAPE, generator=g) < 0.5).float()
+    x1 = (torch.rand(1, DECOLLE_B, *TINY_SHAPE, generator=g) < 0.5).float()
     y1 = torch.tensor([0, 1, 2, 1])
     got = _local_grads(tr, x1, y1)
     ref = _autograd_grads(tr.network, tr, x1, y1)

@@ -1,4 +1,4 @@
-"""Report for NET3: the RC recurrent Linear has no bias, so no hidden neuron fires without input.
+"""Report: the RC recurrent Linear has no bias, so no hidden neuron fires without input.
 CPU only, a few seconds.
 
 Run with ``make test-recurrent-bias``.

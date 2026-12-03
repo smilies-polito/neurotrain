@@ -1,7 +1,7 @@
-"""Report for NET1b: BPTT, OTTT and TP predict from ``network.logits()`` while training, so the
+"""Report: BPTT, OTTT and TP predict from ``network.logits()`` while training, so the
 accuracy they log is computed exactly like ``evaluate()``. Loss timing is unchanged. CPU only, seconds.
 
-Run with ``make test-net1-trainers``.
+Run with ``make test-integrator-head-trainers``.
 
 Seam: ``experiment._train_and_evaluate`` (synthetic loader whose train and test batches are the
 same, 1 epoch, T = 5), read back through ``metrics.json``. With lr = 0 the weights are frozen, so the
@@ -82,7 +82,7 @@ def _run(trainer: str, lr: float, head: str, tmp_path):
     try:
         out = tmp_path / f"{trainer}_{head}_{lr}"
         out.mkdir()
-        log = logging.getLogger("test_net1_trainers")
+        log = logging.getLogger("test_integrator_head_trainers")
         save_experiment_metrics(out, experiment._train_and_evaluate(_spec(trainer, lr, head), out, log))
     finally:
         TRAINER_REGISTRY[trainer] = real
@@ -108,7 +108,7 @@ def _reference(net):
     return ref
 
 
-def test_net1_trainers_report(synthetic_dataset, tmp_path):
+def test_integrator_head_trainers_report(synthetic_dataset, tmp_path):
     """Frozen weights (lr = 0): the prediction each trainer makes during training equals the one
     evaluate() makes, so logged train accuracy equals test accuracy on identical batches; the loss
     is still last-step (BPTT, TP) or per-step (OTTT); with lr > 0 the weights move.
@@ -116,7 +116,7 @@ def test_net1_trainers_report(synthetic_dataset, tmp_path):
     """
     seed(0)
     asked = (
-        "make test-net1-trainers\npytest tests/test_report_net1_trainers.py -s\n"
+        "make test-integrator-head-trainers\npytest tests/test_report_integrator_head_trainers.py -s\n"
         f"trainers: bptt, ottt, tp; fc_snn 20-16-{C}, integrator head; "
         f"train batches = test batches ({N_BATCHES} x {B}), T={T}, 1 epoch, CPU"
     )
@@ -143,4 +143,4 @@ def test_net1_trainers_report(synthetic_dataset, tmp_path):
         moved = any(not torch.equal(a, b) for a, b in zip(tr.w0, tr.network.parameters()))
         out.append(f"{name:5s} lr=1e-2: parameters moved {moved}")
         checks[f"{name}: training moves the parameters -> yes"] = moved
-    show("net1 trainers", asked, {"out": out}, checks)
+    show("integrator head trainers", asked, {"out": out}, checks)

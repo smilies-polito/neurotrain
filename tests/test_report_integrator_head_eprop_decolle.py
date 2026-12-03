@@ -1,6 +1,6 @@
-"""Report for NET1c: E-prop and DECOLLE read the network's integrator head. CPU only, seconds.
+"""Report: E-prop and DECOLLE read the network's integrator head. CPU only, seconds.
 
-Run with ``make test-net1-eprop-decolle``.
+Run with ``make test-integrator-head-eprop-decolle``.
 
 Seam: ``experiment._train_and_evaluate`` (synthetic loader, 2 epochs of 3 batches, T=5) for each
 trainer, with the trainer captured as it is built. E-prop's learning signal is read from the gradient
@@ -37,7 +37,7 @@ def _spec(trainer: str, **extra):
         "out_beta": OUT_BETA,
     }
     return ExperimentSpec(
-        name=f"net1c_{trainer}",
+        name=f"integrator_head_{trainer}",
         opt=False,
         trainer={"name": trainer, "lr": 1e-3, **extra},
         model=model,
@@ -73,7 +73,7 @@ def _train(trainer: str, tmp_path, **extra):
     try:
         out = tmp_path / f"{trainer}_{len(list(tmp_path.iterdir()))}"
         out.mkdir()
-        experiment._train_and_evaluate(_spec(trainer, **extra), out, logging.getLogger("net1c"))
+        experiment._train_and_evaluate(_spec(trainer, **extra), out, logging.getLogger("integrator_head_eprop_decolle"))
     finally:
         TRAINER_REGISTRY[trainer] = real
     return built[0]
@@ -103,7 +103,7 @@ def _owned_tensors(tr):
     return found
 
 
-def test_net1_eprop_decolle_report(synthetic_dataset, tmp_path):
+def test_integrator_head_eprop_decolle_report(synthetic_dataset, tmp_path):
     """E-prop owns no readout and uses κ = out_beta; DECOLLE predicts logits(); both agree with
     evaluate() on frozen weights.
     Why it matters: the table compares rules, so every trainer must be scored on the readout it trained.
@@ -112,7 +112,7 @@ def test_net1_eprop_decolle_report(synthetic_dataset, tmp_path):
 
     seed(0)
     asked = (
-        "make test-net1-eprop-decolle\npytest tests/test_report_net1_eprop_decolle.py -s\n"
+        "make test-integrator-head-eprop-decolle\npytest tests/test_report_integrator_head_eprop_decolle.py -s\n"
         f"fc/rc network, integrator head out_beta={OUT_BETA}; T={T}, batch={B}, classes={C}"
     )
     lines, checks = [], {}
@@ -169,4 +169,4 @@ def test_net1_eprop_decolle_report(synthetic_dataset, tmp_path):
     checks["E-prop and DECOLLE: train-time prediction vs evaluate(), frozen weights -> identical"] = all(
         same and abs(a - b) < 1e-9 for same, a, b in frozen.values()
     )
-    show("net1 e-prop and decolle", asked, {"out": lines}, checks)
+    show("integrator head: e-prop and decolle", asked, {"out": lines}, checks)

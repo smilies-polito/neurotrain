@@ -1,6 +1,6 @@
 """Component reports for ``make test-<component>``: one sample followed through a component.
 
-Sections in order: asked, in, through, out, numbers, checks (see the human-check skill).
+Sections in order: asked, in, through, out, numbers, checks.
 """
 
 import random

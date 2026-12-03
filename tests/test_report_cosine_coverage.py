@@ -1,4 +1,4 @@
-"""Report for FW9 coverage: the cosine schedule reaches every trainer's optimizer. CPU only, seconds.
+"""Report: the cosine schedule reaches every trainer's optimizer. CPU only, seconds.
 
 Run with ``make test-cosine-coverage``.
 

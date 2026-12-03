@@ -1,4 +1,4 @@
-"""Report for ticket 05 (D10, D11): a numerical divergence is a FAIL trial and the worker carries
+"""Report: a numerical divergence is a FAIL trial and the worker carries
 on; any other exception stops the worker; a study at its budget runs nothing when reopened. CPU
 only, a few seconds.
 

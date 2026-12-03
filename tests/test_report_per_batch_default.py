@@ -1,4 +1,4 @@
-"""Report for FW8b: every trainer takes one optimizer step per batch by default. CPU only, seconds.
+"""Report: every trainer takes one optimizer step per batch by default. CPU only, seconds.
 
 Run with ``make test-per-batch-default``.
 
@@ -25,7 +25,7 @@ EPOCHS = 2
 T = 5
 TWO_N = EPOCHS * N_BATCHES
 
-# Trainers that stepped per time step before FW8b; the others already step once per batch.
+# Trainers that stepped per time step before the per-batch default; the others already step once per batch.
 PER_STEP = ("eprop", "etlp", "ostl", "ottt", "tp", "decolle")
 ALREADY_PER_BATCH = ("stsf", "esd_rtrl", "osttp")
 

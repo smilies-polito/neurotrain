@@ -1,4 +1,4 @@
-"""Report for FW11: a trial leaves no snntorch neurons behind. CPU only, a few seconds.
+"""Report: a trial leaves no snntorch neurons behind. CPU only, a few seconds.
 
 Run with ``make test-trial-cleanup``.
 

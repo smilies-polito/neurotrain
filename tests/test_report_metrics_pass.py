@@ -1,4 +1,4 @@
-"""Report for the final measurement pass (R2.6, R1.4): training metrics by NeuroTrain, inference metrics by
+"""Report for the final measurement pass: training metrics by NeuroTrain, inference metrics by
 NeuroBench, on the selected network of every final run. CPU, synthetic spikes, about 20 s.
 
 Run with ``make test-metrics-pass``.

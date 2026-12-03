@@ -1,4 +1,4 @@
-"""FW5: the table trainers' search spaces lose the knobs that do nothing. Run with
+"""The table trainers' search spaces lose the knobs that do nothing. Run with
 ``make test-search-spaces``. CPU only, no dataset download, no training, a few seconds.
 
 Seam: campaign build (``from_benchmarking`` / ``from_custom`` -> ExperimentSpec.trainer, or
@@ -18,7 +18,7 @@ TABLE_TRAINERS = [
     "bptt", "decolle", "eprop", "esd_rtrl", "etlp", "ostl", "osttp", "ottt", "stsf", "tp", "tess",
 ]
 N_SAMPLES = 1000
-# The five rules of the detailed table (spec 8_launch-fixes, D1/D2).
+# The five rules of the detailed table.
 DETAILED_TABLE = ["bptt", "decolle", "eprop", "ottt", "tp"]
 
 

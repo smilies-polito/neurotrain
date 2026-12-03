@@ -1,4 +1,4 @@
-"""Report for FW10 (D21): a final run takes N seeds of the selected config, one output folder per seed,
+"""Report: a final run takes N seeds of the selected config, one output folder per seed,
 and a summary with mean +- std. CPU only, no download, a few seconds.
 
 Run with ``make test-seed-loop``.

@@ -1,4 +1,4 @@
-"""Report for the per-dataset preprocessing options (R1.5): ``augment`` and ``denoise``. CPU, no download.
+"""Report for the per-dataset preprocessing options: ``augment`` and ``denoise``. CPU, no download.
 
 Run with ``make test-preprocessing``.
 

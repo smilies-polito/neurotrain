@@ -1,4 +1,4 @@
-"""Report for FW8c (D14): per-step vs per-batch check for DECOLLE, TP, STSF and ETLP. CPU only.
+"""Report: per-step vs per-batch check for DECOLLE, TP, STSF and ETLP. CPU only.
 
 Run with ``make test-schedule-check``.
 
@@ -6,7 +6,7 @@ Seam: ``experiment._train_and_evaluate`` on a tiny synthetic cell (2 epochs of N
 once with ``update_schedule: step`` and once with ``batch`` per rule, read back through the saved
 ``metrics.json``. The table (rule, schedule, test accuracy, update count, wall-clock) is the
 "numbers" panel. A rule that cannot do a schedule is printed as an unsupported row, with the error
-it raised at build time. STSF already steps once per batch and refuses ``step`` (FW8a, D13), so
+it raised at build time. STSF already steps once per batch and refuses ``step``, so
 its ``step`` row is unsupported and its expectation is "step refused" instead of "counts differ".
 The 1-2 real small cells run later on the lab servers; accuracy on random synthetic data is
 chance-level noise and only shows that the run completed.
@@ -63,7 +63,7 @@ def _run(rule: str, schedule: str, tmp_path) -> dict:
     start = time.perf_counter()
     try:
         metrics = experiment._train_and_evaluate(spec, out, logging.getLogger("test_schedule_check"))
-    except ValueError as e:  # trainer refused the schedule at construction (D13)
+    except ValueError as e:  # trainer refused the schedule at construction
         return {**row, "unsupported": str(e)}
     wall = time.perf_counter() - start
     save_experiment_metrics(out, metrics)
@@ -92,7 +92,7 @@ def _table(rows) -> Table:
 def test_schedule_check_report(synthetic_dataset, tmp_path):
     """Four rules x two schedules on a tiny synthetic cell. Rules that can do both schedules record
     more updates on `step` than on `batch`; STSF refuses `step` and is printed as unsupported.
-    Why it matters: D14 asks whether per-step and per-batch training differ for these rules before
+    Why it matters: we want to know whether per-step and per-batch training differ for these rules before
     the heatmap is trusted; a silently fallen-back row would carry the wrong label.
     """
     seed(0)
@@ -104,8 +104,8 @@ def test_schedule_check_report(synthetic_dataset, tmp_path):
     notes = [
         f"{r['rule']} + {r['schedule']}: unsupported -> {r['unsupported']}" for r in unsupported
     ] + [
-        "STSF already steps once per batch (FW8a) and cannot do `step`: its `step` row is "
-        "unsupported, so 7 of the ticket's 8 rows are trained. The ticket's 'update counts differ "
+        "STSF already steps once per batch and cannot do `step`: its `step` row is "
+        "unsupported, so 7 of the 8 rows are trained. The 'update counts differ "
         "for each rule' holds for DECOLLE, TP and ETLP; for STSF it becomes 'step refused'."
     ]
 

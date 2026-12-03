@@ -1,4 +1,4 @@
-"""FW1: a value the user writes in an experiment config wins over the default model YAML,
+"""A value the user writes in an experiment config wins over the default model YAML,
 including its trainer section. Run with ``make test-config-precedence``. CPU only, a few seconds.
 
 Seam: campaign build (``from_custom`` / ``from_benchmarking`` -> ExperimentSpec).
@@ -50,7 +50,7 @@ def _model(tmp_campaign, model_block, **kw):
 
 
 def test_default_section_beats_trainer_section(tmp_campaign):
-    """User `model.default.scale_after_lif` beats the OTTT trainer section (2.74). This is M5."""
+    """User `model.default.scale_after_lif` beats the OTTT trainer section (2.74)."""
     m = _model(tmp_campaign, "        default: {scale_after_lif: 3.0}")
     assert m["scale_after_lif"] == 3.0, f"trainer section won: {m['scale_after_lif']}"
 
@@ -127,7 +127,7 @@ def test_trainer_and_dataset_overrides_win(tmp_campaign):
 
 
 def test_benchmark_mode_matches_saved_snapshot(tmp_campaign):
-    """Every `config/benchmarking` experiment resolves exactly as saved before FW1 (no user overrides there)."""
+    """Every `config/benchmarking` experiment resolves exactly as in the saved snapshot (no user overrides there)."""
     from campaign.campaign_builder import from_benchmarking
 
     snap = json.loads(SNAPSHOT.read_text())

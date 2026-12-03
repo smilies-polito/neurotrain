@@ -1,4 +1,4 @@
-"""Report for FW2a, strict constructors: every registered trainer, network and loader refuses an
+"""Report for strict constructors: every registered trainer, network and loader refuses an
 argument it doesn't have, instead of dropping it. CPU only, a few seconds.
 
 Run with ``make test-strict-constructors``.

@@ -1,4 +1,4 @@
-"""Report for NET5: the run record holds the firing rate of each hidden layer before training.
+"""Report: the run record holds the firing rate of each hidden layer before training.
 CPU only, a few seconds.
 
 Run with ``make test-initial-firing-rate``.

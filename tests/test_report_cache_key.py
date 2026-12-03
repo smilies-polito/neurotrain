@@ -1,4 +1,4 @@
-"""Report for DS5: an event dataset's disk cache can never serve frames built with other settings.
+"""Report: an event dataset's disk cache can never serve frames built with other settings.
 CPU only, synthetic events, no download, a few seconds.
 
 Run with ``make test-cache-key``.
@@ -81,7 +81,7 @@ def _fake_class(sensor, has_y: bool):
 
 
 def _test_frames(loader_fn, root, use_cache, **extra):
-    # the fake sensors are tiny: keep their own size (DS3's DVS defaults would be an upscale)
+    # the fake sensors are tiny: keep their own size (the default DVS resolutions would be an upscale)
     if "resolution" in inspect.signature(loader_fn).parameters:
         extra = {"resolution": None, **extra}
     _, _, test = loader_fn(
@@ -111,7 +111,7 @@ class _Ones:
 def test_cache_key_report(monkeypatch, tmp_path):
     """Same settings, same folder; any setting changed, another folder; the old T-only folder is
     never read; cache off and cache on give identical frames, on all four event loaders.
-    Why it matters: a stale cache would silently feed new frames from old settings (DS5, D10, D11).
+    Why it matters: a stale cache would silently feed new frames from old settings.
     """
     from datasets.event_cache import cache_location
     from tonic import DiskCachedDataset
@@ -141,7 +141,7 @@ def test_cache_key_report(monkeypatch, tmp_path):
         with monkeypatch.context() as mp:
             mod = importlib.import_module(module)
             mp.setattr(mod, attr, _fake_class(sensor, has_y))
-            if name == "dvscifar10":  # tiny split file: 8 train, 1 val, 1 test (DS4 reads the split from a file)
+            if name == "dvscifar10":  # tiny split file: 8 train, 1 val, 1 test (DVS-CIFAR10 reads the split from a file)
                 tiny = tmp_path / "tiny_split.txt"
                 tiny.write_text(
                     "".join(f"{'train' if i < N - 2 else 'val' if i == N - 2 else 'test'} cls/r{i}.aedat4\n" for i in range(N))

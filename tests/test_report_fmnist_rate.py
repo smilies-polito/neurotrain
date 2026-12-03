@@ -1,4 +1,4 @@
-"""Report for DS1: F-MNIST rate coding follows the raw pixel values. CPU only, no download.
+"""Report: F-MNIST rate coding follows the raw pixel values. CPU only, no download.
 
 Run with ``make test-fmnist-rate``.
 
@@ -54,7 +54,7 @@ def _test_batch(monkeypatch, module, loader_name, dataset_attr, **kw):
 
 def test_fmnist_rate_report(monkeypatch):
     """Rate-coded F-MNIST spikes follow the raw grey level, like MNIST; direct coding keeps Normalize.
-    Why it matters: Normalize before the rate encoder erased the grey levels (report M7).
+    Why it matters: Normalize before the rate encoder erased the grey levels.
     """
     asked = "make test-fmnist-rate\npytest tests/test_report_fmnist_rate.py -s"
     fm = ("datasets.fashionmnist_loader", "FashionMNISTLoader", "FashionMNIST")

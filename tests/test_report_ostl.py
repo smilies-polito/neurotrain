@@ -1,6 +1,6 @@
-"""Report for TR5: OSTL's hidden-layer update matches autograd for the reset the network really uses. CPU only, seconds.
+"""Report: OSTL's hidden-layer update matches autograd for the reset the network really uses. CPU only, seconds.
 
-Run with ``make test-tr5-ostl``.
+Run with ``make test-ostl``.
 
 Seam: ``OSTLTrainer.train_sample`` on a tiny ``fc_snn`` (one hidden layer + integrator head), the weight update it emits
 read through ``_apply_update``. Reference: autograd through the hidden membrane (reset detached, as snnTorch does), with the
@@ -67,7 +67,7 @@ def test_ostl_update_matches_autograd_for_each_reset():
 
     show(
         "OSTL hidden update vs autograd",
-        f"make test-tr5-ostl\nfc_snn in {N_IN}, hidden [{N_HID}], T={T}, batch {B}, update_schedule batch",
+        f"make test-ostl\nfc_snn in {N_IN}, hidden [{N_HID}], T={T}, batch {B}, update_schedule batch",
         {
             "numbers": [
                 f"cosine, subtract reset: {cos_subtract:.4f}",

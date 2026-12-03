@@ -64,7 +64,7 @@ def _frames(mod, root, T=100, **kw):
 
 def test_shd_bins_report(monkeypatch, tmp_path):
     """Fixed 10 ms bins, raw counts, crop/pad at the end, mismatched T refused.
-    Why it matters: stretching each utterance to 100 bins and clipping erased absolute timing (D3, D5).
+    Why it matters: stretching each utterance to 100 bins and clipping erased absolute timing.
     """
     import datasets.shd_loader as mod
 

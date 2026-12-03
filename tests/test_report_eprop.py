@@ -1,6 +1,6 @@
-"""Report for TR2: E-prop computes exact (symmetric) e-prop. CPU only, seconds.
+"""Report: E-prop computes exact (symmetric) e-prop. CPU only, seconds.
 
-Run with ``make test-tr2-eprop``.
+Run with ``make test-eprop``.
 
 Seam: ``EpropTrainer.train_sample`` on a tiny RC (RSNN, integrator head) with a synthetic spike
 input; the gradient it hands to the optimizer (one step per batch) is recorded and compared, per
@@ -110,13 +110,13 @@ def _cos(a, b):
     return float(a @ b / (a.norm() * b.norm() + 1e-30))
 
 
-def test_tr2_eprop_report():
+def test_eprop_report():
     """E-prop's gradient equals exact e-prop on networks whose decay and threshold differ from the paper's.
     Why it matters: the table compares rules; E-prop must run the rule, not an approximation of it.
     """
     seed(0)
     asked = (
-        "make test-tr2-eprop\npytest tests/test_report_tr2_eprop.py -s\n"
+        "make test-eprop\npytest tests/test_report_eprop.py -s\n"
         f"tiny RC, {N_IN}->{N_REC}->{C}, integrator head, T={T}, batch={B}; "
         f"(decay, threshold) in {NETS}"
     )
@@ -160,4 +160,4 @@ def test_tr2_eprop_report():
         "α and v_th used by the trainer -> the network's": alpha_ok and vth_ok,
         "RC membrane exposed -> pre-reset": pre_ok,
     }
-    show("tr2 e-prop", asked, {"out": lines}, checks)
+    show("e-prop", asked, {"out": lines}, checks)

@@ -1,4 +1,4 @@
-"""Report for the two-job split of the Fig. 5 heatmap (Experiment E): ``config/heatmap_a.yaml`` and
+"""Report for the two-job split of the Fig. 5 heatmap: ``config/heatmap_a.yaml`` and
 ``config/heatmap_b.yaml`` together resolve to exactly the 171 experiments of ``config/heatmap.yaml``, each
 once and with identical resolved specs (trainer, model, dataset, runtime, optuna), so running the two
 jobs gives what one command would. CPU only, no training, a few seconds.

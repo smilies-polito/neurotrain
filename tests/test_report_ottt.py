@@ -1,8 +1,8 @@
-"""Report for TR3: OTTT's trace decay is the network's beta, its synapse gradient is OTTT's formula on
+"""Report: OTTT's trace decay is the network's beta, its synapse gradient is OTTT's formula on
 every layer (the first one included), and a NaN gradient raises instead of being zeroed.
 CPU only, a few seconds.
 
-Run with ``make test-tr3-ottt``.
+Run with ``make test-ottt``.
 
 Seam: ``TRAINER_REGISTRY["ottt"]`` on a tiny FC and a tiny RC, synthetic spike input. The gradient the
 trainer hands to the optimizer is captured by an lr = 0 optimizer and compared with a formula computed
@@ -114,7 +114,7 @@ def _cosine(a, b):
     return float(F.cosine_similarity(a.flatten(), b.flatten(), dim=0))
 
 
-def test_report_tr3_ottt():
+def test_report_ottt():
     seed(0)
     data, target = _data()
     rows, decays, cos_first, max_err = [], {}, {}, {}
@@ -158,8 +158,8 @@ def test_report_tr3_ottt():
         no_beta_raises = True
 
     show(
-        "tr3 ottt",
-        f"make test-tr3-ottt\ntiny FC and RC, in {IN}, hidden {HID}, {C} classes, beta {BETA}, "
+        "ottt",
+        f"make test-ottt\ntiny FC and RC, in {IN}, hidden {HID}, {C} classes, beta {BETA}, "
         f"synthetic spikes [T={T}, B={B}, {IN}], CPU",
         {
             "in": [f"network beta  {BETA}", f"loss  cross-entropy of the head membrane at every step, / T"],

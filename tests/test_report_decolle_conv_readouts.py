@@ -1,7 +1,7 @@
-"""Report for TR7 (D26): DECOLLE's Conv local readouts keep the spatial map (no global average pooling)
+"""Report: DECOLLE's Conv local readouts keep the spatial map (no global average pooling)
 and the local gradient goes through the pooling layers. CPU only, synthetic input, a few seconds.
 
-Run with ``make test-tr7-decolle``.
+Run with ``make test-decolle-conv-readouts``.
 
 Seam: ``TRAINER_REGISTRY["decolle"]`` on ``NETWORK_REGISTRY["conv_snn"]`` (tiny stack, then the medium
 preset). The readout size is read from the trainer's local readout matrices; the gradient is the
@@ -81,7 +81,7 @@ def _autograd_grads(net, tr, x, y):
     return out
 
 
-def test_tr7_decolle_report():
+def test_decolle_conv_readouts_report():
     """Readout input is the whole pooled map (tiny and medium); the local gradient through pooling
     equals autograd's. Why it matters: with a pooled readout and an unpooled update DECOLLE's conv
     layers learn from a gradient that is not the gradient of anything."""
@@ -103,8 +103,8 @@ def test_tr7_decolle_report():
     close = all(torch.allclose(a, b, rtol=1e-4, atol=1e-6) for a, b in zip(grads, ref))
 
     show(
-        "TR7 DECOLLE",
-        "make test-tr7-decolle\ntiny conv_snn 3C3-MP2-4C3-MP2 on 1x12x12, then the medium preset; "
+        "DECOLLE Conv readouts",
+        "make test-decolle-conv-readouts\ntiny conv_snn 3C3-MP2-4C3-MP2 on 1x12x12, then the medium preset; "
         f"decolle, {C} classes, batch {B}, T=1, CPU",
         {
             "in": [f"input [time, batch, C, H, W] {list(x.shape)}, labels {y.tolist()}"],

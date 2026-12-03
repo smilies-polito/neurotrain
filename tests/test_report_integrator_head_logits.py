@@ -1,7 +1,7 @@
-"""Report for NET1a: every FC, RC and Conv network can end in an integrator head and exposes
+"""Report: every FC, RC and Conv network can end in an integrator head and exposes
 ``logits()``; the shared ``evaluate()`` predicts from ``logits()`` only. CPU only, seconds.
 
-Run with ``make test-net1-logits``.
+Run with ``make test-integrator-head-logits``.
 
 Seams: the network built from the registry (forward over T steps, then ``logits()``), and
 ``campaign.training_loop.evaluate`` on a one-batch loader. The tie case calls ``logits()`` directly.
@@ -50,7 +50,7 @@ def _run(net, x):
     return torch.stack(out_spikes), torch.stack(head_in)
 
 
-def test_net1_logits_report():
+def test_integrator_head_logits_report():
     """Integrator head: logits() is the running sum of the output currents, never spikes; a silent
     network is not rewarded by argmax ties; evaluate() reads logits() on every network.
     Why it matters: every trainer must be scored on the readout it was trained for.
@@ -59,7 +59,7 @@ def test_net1_logits_report():
 
     seed(0)
     asked = (
-        "make test-net1-logits\npytest tests/test_report_net1_logits.py -s\n"
+        "make test-integrator-head-logits\npytest tests/test_report_integrator_head_logits.py -s\n"
         f"networks: fc_snn, r_snn, conv_snn; out_beta=1.0; T={T}, batch={B}, classes={C}"
     )
     through, out, numbers, checks = [], [], [], {}
@@ -118,4 +118,4 @@ def test_net1_logits_report():
     checks["evaluate() on FC, RC, Conv -> predicts from logits()"] = all(
         pred_ok.values()
     )
-    show("net1 logits", asked, {"in": in_, "through": through, "out": out, "numbers": numbers}, checks)
+    show("integrator head logits", asked, {"in": in_, "through": through, "out": out, "numbers": numbers}, checks)

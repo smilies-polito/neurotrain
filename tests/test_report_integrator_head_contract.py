@@ -1,5 +1,5 @@
-"""Report for NET1e (contract): the spiking head and the ``out_integrator`` key are gone. Run with
-``make test-net1-contract``. CPU only, synthetic data, no download, seconds.
+"""Report: the spiking head and the ``out_integrator`` key are gone. Run with
+``make test-integrator-head-contract``. CPU only, synthetic data, no download, seconds.
 
 Seams: the campaign build (a config that sets ``out_integrator``), a text search of ``src/`` outside
 ``src/networks`` for prediction code reading output spikes, and ``experiment._train_and_evaluate`` on
@@ -30,7 +30,7 @@ MODELS = {
         channels=[4], kernel_sizes=[3], pool_sizes=[2], paddings=[1],
     ),
 }
-# What each trainer can be built on today (the others raise at construction; not a NET1 matter).
+# What each trainer can be built on today (the others raise at construction; not an integrator-head matter).
 SUPPORTED = {
     "bptt": ("fc_snn", "r_snn", "conv_snn"),
     "ottt": ("fc_snn", "r_snn", "conv_snn"),
@@ -99,7 +99,7 @@ def _run(trainer: str, model: str, loader_shape) -> str:
         runtime={"epochs": 1, "device": "cpu", "seed": 1, "batch_size": B, "metrics": False},
     )
     try:
-        experiment._train_and_evaluate(spec, Path(tempfile.mkdtemp()), logging.getLogger("net1_contract"))
+        experiment._train_and_evaluate(spec, Path(tempfile.mkdtemp()), logging.getLogger("integrator_head_contract"))
     except Exception as e:  # noqa: BLE001 - shown in the report
         return f"{type(e).__name__}: {str(e)[:80]}"
     finally:
@@ -107,14 +107,14 @@ def _run(trainer: str, model: str, loader_shape) -> str:
     return "ok"
 
 
-def test_net1_contract_report(tmp_campaign):
+def test_integrator_head_contract_report(tmp_campaign):
     """No network takes `out_integrator`; nothing outside the networks predicts from output spikes;
     every trainer still runs one epoch on each network it supports.
     Why it matters: one head and one prediction rule for every trainer, so a gap comes from the rule.
     """
     seed(0)
     asked = (
-        "make test-net1-contract\npytest tests/test_report_net1_contract.py -s\n"
+        "make test-integrator-head-contract\npytest tests/test_report_integrator_head_contract.py -s\n"
         f"config key out_integrator on fc_snn, r_snn, conv_snn; search of src/ outside networks; "
         f"{sum(len(v) for v in SUPPORTED.values())} trainer x network cells, 1 synthetic epoch, T={T}, batch={B}"
     )
@@ -138,4 +138,4 @@ def test_net1_contract_report(tmp_campaign):
     lines.append(f"cells run: {len(results) - len(bad)}/{len(results)}")
     lines += [f"{t} on {n}: {v}" for (t, n), v in bad.items()]
     checks["every registered trainer on FC/RC/Conv it supports, 1 synthetic epoch -> runs"] = not bad
-    show("net1 contract", asked, {"out": lines}, checks)
+    show("integrator head contract", asked, {"out": lines}, checks)

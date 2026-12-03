@@ -1,4 +1,4 @@
-"""Report for compatibility reasons (R1.5, R2.4): every unsupported combination says which declared
+"""Report for compatibility reasons: every unsupported combination says which declared
 requirement it does not meet, before training. CPU, no data, a few seconds.
 
 Run with ``make test-compatibility``.

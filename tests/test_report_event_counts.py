@@ -59,7 +59,7 @@ def _fake_class():
 
 
 def _first_batch(loader_fn, root):
-    # the fake sensors are tiny: keep their own size (DS3's DVS defaults would be an upscale)
+    # the fake sensors are tiny: keep their own size (the default DVS resolutions would be an upscale)
     extra = {"resolution": None} if "resolution" in inspect.signature(loader_fn).parameters else {}
     _, _, test = loader_fn(batch_size=2, T=T, num_workers=0, seed=0, data_root=str(root), use_cache=False, **extra)
     return next(iter(test))[0]
@@ -68,7 +68,7 @@ def _first_batch(loader_fn, root):
 def test_event_counts_report(monkeypatch, tmp_path):
     """Repeated events add up, totals survive denoise, T frames by default, fixed delta on request,
     unknown binning refused, counts and fixed delta never share a cache folder.
-    Why it matters: clipping to 0/1 turned frames into silhouettes (report D2, D3, D4).
+    Why it matters: clipping to 0/1 turned frames into silhouettes.
     """
     from datasets.event_frames import frame_transform, cache_settings
     from datasets.event_cache import cache_location
@@ -116,7 +116,7 @@ def test_event_counts_report(monkeypatch, tmp_path):
         with monkeypatch.context() as mp:
             mod = importlib.import_module(module)
             mp.setattr(mod, attr, _fake_class())
-            if name == "dvscifar10":  # tiny split file: 8 train, 1 val, 1 test (DS4 reads the split from a file)
+            if name == "dvscifar10":  # tiny split file: 8 train, 1 val, 1 test (DVS-CIFAR10 reads the split from a file)
                 tiny = tmp_path / "tiny_split.txt"
                 tiny.write_text("".join(f"{'train' if i < 8 else 'val' if i == 8 else 'test'} cls/r{i}.aedat4\n" for i in range(10)))
                 mp.setattr(mod, "SPLIT_FILE", tiny)

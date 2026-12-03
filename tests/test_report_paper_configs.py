@@ -5,7 +5,7 @@ Run with ``make test-paper-configs``.
 
 Seam: ``campaign_builder.from_custom`` / ``from_benchmarking`` on every file of ``config/paper/`` and the heatmap
 search configs. That each final cell equals the configuration its archived run recorded was checked once against
-the archived runs (29 Nov 2026, 227/227; see config/paper/README.md); this test keeps the files from drifting.
+the archived runs (227/227; see config/paper/README.md); this test keeps the files from drifting.
 """
 
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Report for ticket 06 (D16, D21): the campaign runner's exit status and recognition of final runs.
+"""Report: the campaign runner's exit status and recognition of final runs.
 
 Run with ``make test-runner-results``.
 

@@ -1,4 +1,4 @@
-"""Report for FW12: snntorch and tonic are pinned the same everywhere and recorded with each run.
+"""Report: snntorch and tonic are pinned the same everywhere and recorded with each run.
 
 Run with ``make test-pinned-versions``. CPU only, no download.
 """

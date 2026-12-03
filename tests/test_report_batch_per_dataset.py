@@ -1,4 +1,4 @@
-"""FW6 (D19): each dataset YAML sets the batch size every trainer uses. Run with
+"""Each dataset YAML sets the batch size every trainer uses. Run with
 ``make test-batch-per-dataset``. CPU only, seconds, no training.
 
 Seam: campaign build (``from_benchmarking`` over every trainer, model and dataset -> ExperimentSpec)
@@ -18,7 +18,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-# D19, written out independently of the YAMLs.
+# Written out independently of the YAMLs.
 EXPECTED = {
     "mnist": 128,
     "fashionmnist": 128,

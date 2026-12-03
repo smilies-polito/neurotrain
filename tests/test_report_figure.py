@@ -1,4 +1,4 @@
-"""Report for EV1: Fig. 5 is rebuilt from run folders' metrics.json alone. CPU only, no training.
+"""Report: Fig. 5 is rebuilt from run folders' metrics.json alone. CPU only, no training.
 
 Run with ``make test-figure``.
 
@@ -104,14 +104,14 @@ def test_figure_report(tmp_path):
             "two runs, same seed, same cell: error naming both folders": (
                 "first" in msg and "second" in msg
             ),
-            "record without the new EV2 fields: loads": old_ok,
+            "record without the newer fields: loads": old_ok,
             "no README or summary file present: still works": bare and png_ok,
         },
     )
 
 
 def test_old_records_without_seed_are_not_duplicates(tmp_path, caplog):
-    """Records with no seed (D8) are all kept and averaged; only equal non-None seeds clash."""
+    """Records with no seed are all kept and averaged; only equal non-None seeds clash."""
     import logging
 
     import results_figure as rf
@@ -141,7 +141,7 @@ def test_dataset_without_class_count_skips_chance_flag(tmp_path, caplog):
 
 
 def test_runs_under_different_conditions_never_share_a_cell(tmp_path):
-    """R1.5: seeds of one config share a cell; the same triple with another neuron (or preprocessing,
+    """Seeds of one config share a cell; the same triple with another neuron (or preprocessing,
     or trainer variant) is refused with the differing keys, instead of being averaged in."""
     import yaml
 

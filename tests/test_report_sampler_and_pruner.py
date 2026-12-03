@@ -1,4 +1,4 @@
-"""Report for ticket 04 (D8, D9): workers sharing a journal draw their own proposals, and the
+"""Report: workers sharing a journal draw their own proposals, and the
 pruner config accepts a percentile pruner. CPU only, under a minute.
 
 Run with ``make test-sampler-and-pruner``.
@@ -153,7 +153,7 @@ def test_sampler_and_pruner_report(tmp_path):
                 set(codes) == {0} and len(trials) >= N_TRIALS and n_distinct == len(trials)
             ),
             "trial 0: the defaults, once": trial0.params == DEFAULTS and n_default == 1,
-            "single process, same seed twice: same proposals as before this ticket": (
+            "single process, same seed twice: same proposals as a seeded sampler": (
                 first == second == reference
             ),
             "pruner: percentile 75, warm-up 15, 10 start-up trials: builds with those values": (

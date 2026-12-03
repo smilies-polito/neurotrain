@@ -1,7 +1,7 @@
-"""Report for TR6: OSTTP's recurrent eligibility is the diagonal RTRL one, its surrogate sits at the pre-reset membrane, and its
+"""Report: OSTTP's recurrent eligibility is the diagonal RTRL one, its surrogate sits at the pre-reset membrane, and its
 output update is exact on the integrator head. CPU only, seconds.
 
-Run with ``make test-tr6-osttp``.
+Run with ``make test-osttp``.
 
 Seam: ``OSTTPTrainer.train_sample`` on a tiny one-hidden-layer ``r_snn`` (dense recurrent matrix H of norm ~0.3, subtract reset),
 the weight updates read through ``_apply_update``. References written in the test, from the spikes, membranes and learning signals
@@ -114,7 +114,7 @@ def test_osttp_recurrent_and_output_updates():
     cos_w, cos_h, cos_out = _cosine(dw, ref_w), _cosine(dh, ref_h), _cosine(d_out, ref_out)
     show(
         "OSTTP updates vs references",
-        f"make test-tr6-osttp\nr_snn in {N_IN}, hidden [{N_HID}], |H| 0.3, T={T}, batch {B}, subtract reset",
+        f"make test-osttp\nr_snn in {N_IN}, hidden [{N_HID}], |H| 0.3, T={T}, batch {B}, subtract reset",
         {
             "numbers": [
                 f"hidden input weights vs diagonal RTRL: cosine {cos_w:.4f}",

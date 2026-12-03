@@ -2,7 +2,7 @@
 
 Run with ``make test-shd-targets``. CPU only, no download (a tiny HDF5 file stands in for SHD).
 tonic's ``Dataset.__init__`` assigns ``self.targets = []``; the loader's read-only ``targets``
-property made that raise ``AttributeError`` (found when the image first loaded SHD on Legion).
+property made that raise ``AttributeError`` (found when the container first loaded SHD).
 """
 
 import h5py

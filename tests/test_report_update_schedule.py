@@ -1,4 +1,4 @@
-"""Report for FW8a: every trainer takes an update-schedule setting and counts its optimizer steps.
+"""Report: every trainer takes an update-schedule setting and counts its optimizer steps.
 CPU only, a few seconds.
 
 Run with ``make test-update-schedule``.
@@ -25,7 +25,7 @@ EPOCHS = 2
 T = 5
 
 # Optimizer steps expected from ONE batch of T time steps, written down from the algorithms
-# (not read back from the trainers). Since FW8b every trainer left on default steps once per batch.
+# (not read back from the trainers). Every trainer left on default steps once per batch.
 EXPECTED_PER_BATCH = {
     "bptt": 1, "stsf": 1, "esd_rtrl": 1, "osttp": 1,
     "ostl": 1, "ottt": 1, "eprop": 1, "tp": 1, "decolle": 1, "tess": 1,

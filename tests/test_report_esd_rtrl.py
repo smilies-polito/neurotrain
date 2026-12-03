@@ -1,7 +1,7 @@
-"""Report for TR1: ES-D-RTRL updates every layer, the output layer exactly, and uses the reset the neuron really has.
+"""Report: ES-D-RTRL updates every layer, the output layer exactly, and uses the reset the neuron really has.
 CPU only, seconds.
 
-Run with ``make test-tr1-esd-rtrl``.
+Run with ``make test-esd-rtrl``.
 
 Seam: ``ESDRTRLTrainer.train_sample`` on a tiny ``fc_snn`` (one hidden layer) and a tiny ``r_snn``, ``use_optimizer=False`` so the
 weight gradients stay in ``.grad``. References written in the test: (1) the output weight gradient by autograd of
@@ -98,7 +98,7 @@ def test_esd_rtrl_updates():
                 checks[f"{kind}: {name}: positive cosine with BPTT"] = cos > 0.0
     show(
         "ES-D-RTRL updates",
-        f"make test-tr1-esd-rtrl\nfc_snn and r_snn, in {N_IN}, hidden [{N_HID}], T={T}, batch {B}, subtract reset",
+        f"make test-esd-rtrl\nfc_snn and r_snn, in {N_IN}, hidden [{N_HID}], T={T}, batch {B}, subtract reset",
         {"numbers": rows},
         checks,
     )
@@ -117,7 +117,7 @@ def test_hidden_jacobian_follows_the_reset():
     zero = trainer._hidden_jacobian_diag(z_prev, neuron)
     show(
         "ES-D-RTRL state Jacobian",
-        "make test-tr1-esd-rtrl\nfc_snn hidden neuron, z_prev = [0, 1]",
+        "make test-esd-rtrl\nfc_snn hidden neuron, z_prev = [0, 1]",
         {"numbers": [f"subtract: {subtract.tolist()}", f"zero: {zero.tolist()}", f"beta {beta}"]},
         {
             "subtract reset: beta for every neuron": bool(torch.allclose(subtract, torch.full_like(subtract, beta))),

@@ -1,6 +1,6 @@
-"""Report for B8: ETLP and OSTL take the surrogate at the membrane before the reset on ``r_snn``. CPU only, seconds.
+"""Report: ETLP and OSTL take the surrogate at the membrane before the reset on ``r_snn``. CPU only, seconds.
 
-Run with ``make test-b8-pre-reset``.
+Run with ``make test-pre-reset-surrogate``.
 
 Seam: ``train_sample`` on a tiny one-hidden-layer ``r_snn`` with a strong input (some neurons spike). The membrane each
 trainer feeds its surrogate (ETLP: the ``_surrogate`` argument; OSTL: h' read from the ``_compute_jacobian`` argument of the
@@ -84,8 +84,8 @@ def test_surrogate_at_pre_reset_membrane():
     ostl_fc_h, ostl_fc_step, ostl_fc = _ostl_h_prime("fc_snn")
 
     show(
-        "B8 pre-reset surrogate",
-        f"make test-b8-pre-reset\nr_snn in {N_IN}, hidden [{N_HID}], T={T}, strong input; step 0 of ETLP and OSTL",
+        "pre-reset surrogate",
+        f"make test-pre-reset-surrogate\nr_snn in {N_IN}, hidden [{N_HID}], T={T}, strong input; step 0 of ETLP and OSTL",
         {"numbers": [f"spiking hidden neurons at t=0: {int(spiking.sum())} of {spiking.numel()}"]},
         {
             "the hidden layer spikes (the check is not vacuous)": bool(spiking.any()),

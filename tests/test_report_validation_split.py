@@ -1,4 +1,4 @@
-"""Report for FW3: train / validation / test are disjoint, the validation split is fixed, and an HPO
+"""Report: train / validation / test are disjoint, the validation split is fixed, and an HPO
 trial selects and prunes on validation only. CPU only, no download, a few seconds.
 
 Run with ``make test-validation-split``.

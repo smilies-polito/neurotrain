@@ -1,7 +1,7 @@
-"""Report for NET1d: OSTL, OSTTP, ETLP, STSF and ES-D-RTRL train and predict on the integrator head.
+"""Report: OSTL, OSTTP, ETLP, STSF and ES-D-RTRL train and predict on the integrator head.
 CPU only, seconds.
 
-Run with ``make test-net1-heatmap-trainers``.
+Run with ``make test-integrator-head-online-trainers``.
 
 Seam: ``experiment._train_and_evaluate`` (synthetic loader, 2 epochs of 3 batches, T=5, FC) for each trainer, with the network's parameters compared before and after.
 Then, on frozen weights, one batch through ``trainer.train_sample`` (the training-time prediction)
@@ -30,7 +30,7 @@ def _spec(trainer: str):
     from campaign.experiment_spec import ExperimentSpec
 
     return ExperimentSpec(
-        name=f"net1d_{trainer}",
+        name=f"integrator_head_{trainer}",
         opt=False,
         trainer={"name": trainer, "lr": 1e-2},
         model=dict(MODEL),
@@ -58,7 +58,7 @@ def _train(trainer: str, tmp_path):
     try:
         out = tmp_path / trainer
         out.mkdir()
-        metrics = experiment._train_and_evaluate(_spec(trainer), out, logging.getLogger("net1d"))
+        metrics = experiment._train_and_evaluate(_spec(trainer), out, logging.getLogger("integrator_head_online_trainers"))
     finally:
         TRAINER_REGISTRY[trainer] = real
     tr = built[0]
@@ -87,13 +87,13 @@ def _frozen_agreement(trainer: str):
     return pred.view(-1), net.logits().argmax(1)
 
 
-def test_net1_heatmap_trainers_report(synthetic_dataset, tmp_path):
+def test_integrator_head_online_trainers_report(synthetic_dataset, tmp_path):
     """Each of the five trains on the integrator head and predicts from it.
     Why it matters: the heatmap compares gradient quality, so the five must be scored on the same readout.
     """
     seed(0)
     asked = (
-        "make test-net1-heatmap-trainers\npytest tests/test_report_net1_heatmap_trainers.py -s\n"
+        "make test-integrator-head-online-trainers\npytest tests/test_report_integrator_head_online_trainers.py -s\n"
         f"fc_snn 20-8-{C}, integrator head; synthetic loader, {EPOCHS} epochs; T={T}, batch={B}"
     )
     lines, checks = [], {}
@@ -116,4 +116,4 @@ def test_net1_heatmap_trainers_report(synthetic_dataset, tmp_path):
         checks[f"{name}: train-time prediction vs evaluate(), frozen weights -> identical"] = same
         if metrics:
             lines.append(f"{name:9s} train_loss {metrics['train_loss']:.4f}  updates {metrics['update_count']}")
-    show("net1 heatmap trainers", asked, {"out": lines}, checks)
+    show("integrator head: online trainers", asked, {"out": lines}, checks)

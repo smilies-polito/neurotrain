@@ -1,4 +1,4 @@
-"""Report for the configurable Conv network (D11): the stack comes from the config, the medium
+"""Report for the configurable Conv network: the stack comes from the config, the medium
 preset (table and heatmap Conv) is the default, and the old 12C5-32C5 is preset="small". CPU only, synthetic
 CIFAR-sized input.
 

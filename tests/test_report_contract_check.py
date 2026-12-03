@@ -1,4 +1,4 @@
-"""Report for the contract self-check (R1.5, R2.4): ``src/campaign/contract_check.py`` passes the shipped
+"""Report for the contract self-check: ``src/campaign/contract_check.py`` passes the shipped
 components and names what a broken one gets wrong. CPU, no data, about 10 s.
 
 Run with ``make test-contract-check``.
