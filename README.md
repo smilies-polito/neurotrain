@@ -9,7 +9,7 @@ NeuroTrain is an open framework for implementing, comparing, and benchmarking SN
 
 NeuroTrain accompanies a survey paper providing a comprehensive taxonomy of SNN training algorithms — see the [paper](#citation) for background and the full algorithmic landscape.
 
-Built on **[snnTorch](https://github.com/jeshraghian/snntorch)** (≥ 0.7), **[Tonic](https://github.com/neuromorphs/tonic)** (≥ 1.0), and **[NeuroBench](https://github.com/NeuroBench/neurobench)**.
+Built on **[snnTorch](https://github.com/jeshraghian/snntorch)** (0.9.4), **[Tonic](https://github.com/neuromorphs/tonic)** (1.6.0), and **[NeuroBench](https://github.com/NeuroBench/neurobench)** (≥ 2.3); snnTorch and Tonic are pinned in `requirements.txt`.
 
 
 > <a name="citation"></a>**If you use NeuroTrain in your research, please cite:**
@@ -77,17 +77,16 @@ python3 run_exp_campaign.py --custom config/paper/neuron_types/final.yaml --name
 python3 run_exp_campaign.py --custom config/paper/eprop_conv/hpo.yaml --name eprop_conv_hpo   # Table 8 search
 python3 run_exp_campaign.py --custom config/paper/eprop_conv/final.yaml --name eprop_conv_final # Table 8 final runs
 
-# Single trainers: correctness checks (CPU, seconds) and a smoke run
+# Single trainers: correctness checks (CPU, seconds)
 make test-tess                                                                          # TESS: fixed-batch learning checks on FC, Conv and VGG9
 make test-eprop-conv                                                                    # eprop_conv: exact form vs the per-synapse equations and vs autograd
-python3 run_exp_campaign.py --custom config/smoke/tess.yaml --name tess_smoke           # TESS: 1 epoch of Fashion-MNIST on FC and Conv, plus a 2-trial HPO (GPU)
 ```
 
 ---
 
 ## Installation
 
-**Requirements:** Python ≥ 3.9, PyTorch ≥ 2.0. CUDA is optional — CPU and MPS are supported via `device: auto`.
+**Requirements:** Python ≥ 3.10, PyTorch ≥ 2.0. CUDA is optional — CPU and MPS are supported via `device: auto`.
 
 ```bash
 pip install -r requirements.txt
@@ -243,7 +242,7 @@ neurotrain/
 │   │   ├── base_trainer.py        # Abstract interface: train_sample() + reset()
 │   │   ├── __init__.py            # TRAINER_REGISTRY — maps name → class
 │   │   └── …                      # One file per algorithm
-│   ├── networks/                  # SNN architectures (fc_snn, r_snn, conv_snn, vgg9*)
+│   ├── networks/                  # SNN architectures (fc_snn, r_snn, conv_snn, their *_swap variants, vgg9)
 │   ├── datasets/                  # Dataset loaders
 │   ├── campaign/                  # Orchestration layer
 │   │   ├── campaign_builder.py    # Builds ExperimentSpec list from YAML
@@ -327,7 +326,7 @@ Planned additions/improvements to the NeuroTrain framework.
 ### Framework Features
 - [x] Improve **trainer** x **network** contract to ease addition of new elements (declared requirements, compatibility reasons, contract self-check)
 - [ ] **Standardize** generic parts of trainers to improve **modularity** and ease future development
-- [ ] Perform a through campaign on **VGG9** networks and include results.
+- [ ] Perform a thorough campaign on **VGG9** networks and include results.
 
 ---
 
@@ -489,7 +488,7 @@ Five trainers that assign credit in different ways, six dataset-architecture set
 
 ## VGG9 Networks (earlier campaign, not in the paper)
 
-The framework also supports VGG9 architectures. They are tested separately from the standard experiments given the increased training time and complexity. Results below cover the trainers that support VGG9 (BPTT, OTTT, TP) on the more complex datasets (CIFAR10, SVHN, DVSCifar10, DVSGesture), using two VGG9 variants. VGG9 Optuna HPO configs are stored in [`config/vgg9/`](config/vgg9/) following the naming convention `{trainer}_vgg9{v1|v2}_{dataset}.yaml`.
+The framework also supports VGG9 architectures. They are tested separately from the standard experiments given the increased training time and complexity. Results below cover the trainers that support VGG9 (BPTT, OTTT, TP) on the more complex datasets (CIFAR10, SVHN, DVSCifar10, DVSGesture), using two VGG9 variants (TP runs VGG9v2 only: its leaky-integrator head needs the v2 pooling). VGG9 Optuna HPO configs are stored in [`config/vgg9/`](config/vgg9/) following the naming convention `{trainer}_vgg9{v1|v2}_{dataset}.yaml`.
 
 ### VGG9 Architecture Variants
 
@@ -514,7 +513,6 @@ Both variants share the same base convolutional structure with 8 layers (64, 128
 | BPTT | VGG9v2 | 0.910 🟢 | 0.960 🟢 | 0.626 🟡  | 0.894 🟢 |
 | OTTT | VGG9v1 | 0.525 🟡  | 0.485 🟡 | 0.100 🟡 | 0.091 🟡 |
 | OTTT | VGG9v2 | 0.666 🟡  | 0.224 🟡  | 0.587 🟡 | 0.091 🟡 |
-| TP | VGG9v1 | 0.534 🟡  | 0.311 🟡 | 0.375 🟡 | 0.920 🟢 |
 | TP | VGG9v2 | 0.750 🟡  | 0.944 🟢 | 0.311 🟡 | 0.882 🟢 |
 
 ### VGG9 HPO Config Files

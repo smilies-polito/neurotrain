@@ -1,4 +1,4 @@
-"""Report for E-prop on the adaptive neuron (neuron-types plan, phase 4). CPU only, a few seconds.
+"""Report for E-prop on the adaptive neuron. CPU only, a few seconds.
 
 Run with ``make test-eprop-alif``.
 

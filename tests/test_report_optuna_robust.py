@@ -1,4 +1,4 @@
-"""Report for review fixes on the Optuna journal path (trial 0 and the trial budget).
+"""Report for the Optuna journal path (trial 0 and the trial budget).
 CPU only, a few seconds.
 
 Run with ``make test-optuna-robust``.

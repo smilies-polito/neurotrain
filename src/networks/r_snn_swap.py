@@ -1,7 +1,7 @@
-"""Single-step recurrent spiking network whose hidden neuron is a setting (neuron-types plan).
+"""Single-step recurrent spiking network whose hidden neuron is a setting.
 
 A copy of ``r_snn.RSNN`` with an explicit if/elif on ``neuron``; ``r_snn.py`` itself is untouched, so
-the detailed table cannot change. ``neuron="lif"`` builds exactly what ``RSNN`` builds.
+its results cannot change. ``neuron="lif"`` builds exactly what ``RSNN`` builds.
 """
 
 from __future__ import annotations

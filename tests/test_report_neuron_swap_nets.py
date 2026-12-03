@@ -1,4 +1,4 @@
-"""Report for the neuron-swap networks (neuron-types plan, phase 2). CPU only, a few seconds.
+"""Report for the neuron-swap networks. CPU only, a few seconds.
 
 Run with ``make test-neuron-swap-nets``.
 

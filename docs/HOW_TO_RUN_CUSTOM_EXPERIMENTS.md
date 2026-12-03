@@ -186,7 +186,7 @@ bptt_long_sequences:
     name: NMNIST
     T: 50              # override: longer time window (default is 10)
     num_workers: 8     # override: more dataloader workers
-    direct_coding: true  # override: use direct/analog coding instead of rate
+    denoise: 0         # override: no event denoising (default 10000 microseconds)
   runtime:
     epochs: 50
     device: cuda

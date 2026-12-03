@@ -1,7 +1,7 @@
-"""Conv spiking network whose hidden neuron is a setting (neuron-types plan).
+"""Conv spiking network whose hidden neuron is a setting.
 
 A copy of ``conv_snn.ConvSNN`` with an explicit if/elif on ``neuron``; ``conv_snn.py`` itself is
-untouched, so the detailed table cannot change. ``neuron="lif"`` builds exactly what ``ConvSNN`` builds.
+untouched, so its results cannot change. ``neuron="lif"`` builds exactly what ``ConvSNN`` builds.
 """
 
 from __future__ import annotations

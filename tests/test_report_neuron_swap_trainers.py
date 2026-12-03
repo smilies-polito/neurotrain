@@ -1,4 +1,4 @@
-"""Report for the trainers on the swap networks (neuron-types plan, phase 3). CPU only, a few seconds.
+"""Report for the trainers on the swap networks. CPU only, a few seconds.
 
 Run with ``make test-neuron-swap-trainers``.
 

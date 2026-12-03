@@ -241,4 +241,4 @@ The dashboard is served at `http://localhost:8080`. Using an absolute path avoid
 pip install -r requirements.txt
 ```
 
-**Requirements:** Python ≥ 3.9, CUDA optional (MPS and CPU supported via `device: auto`).
+**Requirements:** Python ≥ 3.10, CUDA optional (MPS and CPU supported via `device: auto`).

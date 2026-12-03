@@ -18,7 +18,7 @@ if str(_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_ROOT / "src"))
 
 CONFIG = _ROOT / "config" / "heatmap.yaml"
-EXPECTED_EXPERIMENTS = 171  # counted by hand from the compatibility rules in the plan
+EXPECTED_EXPERIMENTS = 171  # counted by hand from the compatibility rules
 CONV_TRAINERS = {"bptt", "decolle", "esd_rtrl", "ottt", "tp"}  # no ETLP/OSTL/OSTTP/STSF/E-prop on conv
 
 
