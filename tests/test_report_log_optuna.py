@@ -1,4 +1,4 @@
-"""Report for EV2b: every run fills its own ``log.txt``, and an Optuna run saves its settings.
+"""Report: every run fills its own ``log.txt``, and an Optuna run saves its settings.
 CPU only, a few seconds.
 
 Run with ``make test-log-optuna``.

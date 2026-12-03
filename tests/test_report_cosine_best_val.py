@@ -30,7 +30,7 @@ def _spec(**runtime):
     from campaign.experiment_spec import ExperimentSpec
 
     return ExperimentSpec(
-        name="fw9",
+        name="cosine_best_val",
         opt=False,
         trainer={"name": "bptt", "lr": LR},
         model={"name": "fc_snn", "in_shape": [20], "num_classes": 4, "hidden_sizes": [8]},
@@ -76,7 +76,7 @@ def _run(tmp_path, monkeypatch, name, **runtime):
     monkeypatch.setattr(experiment, "evaluate", rec)
     out = tmp_path / name
     out.mkdir()
-    metrics = experiment._train_and_evaluate(_spec(**runtime), out, logging.getLogger("fw9"))
+    metrics = experiment._train_and_evaluate(_spec(**runtime), out, logging.getLogger("cosine_best_val"))
     save_experiment_metrics(out, metrics)
     return load_experiment_metrics(out), rec, out
 
@@ -158,7 +158,7 @@ def test_hpo_trial_and_figure_without_test_number(synthetic_dataset, tmp_path, f
     seed(0)
     out = tmp_path / "trial"
     out.mkdir()
-    m = experiment._train_and_evaluate(_spec(), out, logging.getLogger("fw9"), trial=fake_trial())
+    m = experiment._train_and_evaluate(_spec(), out, logging.getLogger("cosine_best_val"), trial=fake_trial())
     folder = tmp_path / "runs" / "a"
     folder.mkdir(parents=True)
     rec = {"trainer": "bptt", "model": "fc_snn", "dataset": "mnist", "test_accuracy": None, "seed": 1}

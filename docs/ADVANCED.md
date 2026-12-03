@@ -224,18 +224,41 @@ The dashboard is served at `http://localhost:8080`. Using an absolute path avoid
 
 ---
 
+## Singularity / Apptainer
+
+`src/snn-training-benchmarking.def` builds an Ubuntu 24.04 image with Python 3.12, PyTorch for CUDA 12.8 and the pinned
+snnTorch, Tonic and NeuroBench versions. Build it once, from the repository root:
+
+```bash
+apptainer build snn-training-benchmarking.sif src/snn-training-benchmarking.def
+```
+
+The image holds the environment, not the code: run it from the repository root, with `--nv` to expose the GPU.
+
+```bash
+apptainer exec --nv snn-training-benchmarking.sif python3 run_exp_campaign.py --custom config/paper_examples.yaml --name my_exp
+apptainer run --nv snn-training-benchmarking.sif --custom config/paper_examples.yaml --name my_exp   # same, via the runscript
+make test RUN="apptainer exec --nv snn-training-benchmarking.sif "                                  # the test suite inside the image
+```
+
+---
+
 ## Dependencies
+
+All are in `requirements.txt`; snnTorch and Tonic are pinned exactly, and every run records their versions.
 
 | Package | Version | Role |
 |---|---|---|
-| [torch](https://pytorch.org) | ≥ 2.0 | Core deep learning |
-| [snntorch](https://github.com/jeshraghian/snntorch) | ≥ 0.7 | LIF neuron models, surrogate gradients — core SNN engine |
-| [tonic](https://github.com/neuromorphs/tonic) | ≥ 1.0 | Event-based dataset loading (N-MNIST, DVSGesture, SHD, DVS-CIFAR10) |
-| [neurobench](https://github.com/NeuroBench/neurobench) | latest | Neuromorphic benchmarking metrics and datasets |
-| [optuna](https://optuna.org) | ≥ 3.0 | Built-in hyperparameter optimisation |
-| `pandas` | ≥ 2.0 | Results table generation (`src/results_figure.py`) |
-| `matplotlib` | ≥ 3.7 | Heatmap generation (`src/results_figure.py`) |
-| `pyyaml` | ≥ 6.0 | Config parsing |
+| [torch](https://pytorch.org), torchvision | ≥ 2.0, ≥ 0.15 | Core deep learning; static image datasets |
+| [snntorch](https://github.com/jeshraghian/snntorch) | 0.9.4 | LIF neuron models, surrogate gradients |
+| [tonic](https://github.com/neuromorphs/tonic) | 1.6.0 | Event-based datasets (N-MNIST, DVS Gesture, DVS-CIFAR10, SHD) |
+| aedat | ≥ 2.2 | Reading DVS recordings |
+| [neurobench](https://github.com/NeuroBench/neurobench) | ≥ 2.3 | Inference metrics of the final measurement pass |
+| [optuna](https://optuna.org), optuna-dashboard | ≥ 4.8, ≥ 0.20 | Hyperparameter optimisation and its dashboard |
+| numpy, pyyaml, tqdm | ≥ 1.24, ≥ 6.0, ≥ 4.65 | Arrays, config parsing, progress bars |
+| matplotlib | ≥ 3.7 | Heatmap generation (`src/results_figure.py`) |
+| pytest, pytest-cov, rich | ≥ 7.4, ≥ 4.1, ≥ 13.0 | Test suite and its reports |
+| flake8, black | ≥ 6.1, ≥ 23.0 | Linting and formatting |
 
 ```bash
 pip install -r requirements.txt

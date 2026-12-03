@@ -32,7 +32,7 @@ def _spec(root):
     from campaign.experiment_spec import ExperimentSpec
 
     return ExperimentSpec(
-        name="fw10",
+        name="seed_loop",
         opt=False,
         trainer={"name": "bptt", "lr": 1e-2},
         model={"name": "fc_snn", "in_shape": [1, 28, 28], "num_classes": 10, "hidden_sizes": [8]},

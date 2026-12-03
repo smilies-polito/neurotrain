@@ -29,10 +29,10 @@ from campaign.experiment_spec import ExperimentSpec
 TRACKED_PACKAGES = ("snntorch", "tonic")
 
 
-# Folder whose git commit is recorded with every run (EV2a).
+# Folder whose git commit is recorded with every run.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Fields added by EV2a; an older metrics.json lacks them and loads with them empty (None).
+# Newer fields; an older metrics.json lacks them and loads with them empty (None).
 RUN_FIELDS = ("seed", "git_hash", "update_count", "update_schedule", "initial_firing_rate")
 EPOCH_FIELDS = ("train_time_s", "eval_time_s", "train_peak_memory_mb", "eval_peak_memory_mb")
 
@@ -78,7 +78,7 @@ def save_experiment_metrics(exp_dir: Path, metrics: dict) -> None:
 def load_experiment_metrics(exp_dir: Path) -> dict:
     """Load metrics.json from an experiment directory. Returns {} on failure.
 
-    A file written before EV2a loads with the new run and epoch fields set to None.
+    An older file loads with the new run and epoch fields set to None.
     """
     path = exp_dir / "metrics.json"
     if not path.exists():

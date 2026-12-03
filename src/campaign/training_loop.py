@@ -29,7 +29,7 @@ def _wrap(loader, desc: str, progress: bool):
 
 @contextmanager
 def _measured(device: torch.device):
-    """Time one phase and measure its peak GPU memory (EV2a).
+    """Time one phase and measure its peak GPU memory.
 
     Yields a dict filled on exit with ``time_s`` and ``peak_memory_mb`` (None on CPU). The
     peak counter is reset on entry, so each phase reports its own peak, not the run's.

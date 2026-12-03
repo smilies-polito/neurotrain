@@ -156,7 +156,7 @@ def test_validation_split_report(monkeypatch, tmp_path):
     trial = FakeTrial()
     out = tmp_path / "trial"
     out.mkdir()
-    experiment._train_and_evaluate(_spec("synthetic", "trial"), out, logging.getLogger("fw3"), trial=trial)
+    experiment._train_and_evaluate(_spec("synthetic", "trial"), out, logging.getLogger("validation_split"), trial=trial)
     rec = recs[-1]
     reported = [v for _, v in trial.reports]
     steps = [s for s, _ in trial.reports]

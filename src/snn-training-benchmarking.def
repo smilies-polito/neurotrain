@@ -50,7 +50,7 @@ From: ubuntu:24.04
     pip install --no-cache-dir tqdm
     pip install --no-cache-dir "aedat==2.2.0"
     pip install --no-cache-dir "pytest>=7.4.0"  # make test runs inside the image
-    pip install --no-cache-dir rich  # tests/conftest.py imports it (not listed in requirements.txt)
+    pip install --no-cache-dir rich  # test reports (tests/show.py)
 
 
 %environment
@@ -60,4 +60,4 @@ From: ubuntu:24.04
 
 %runscript
     # What runs when you execute the container
-    python3 src/run.py O
+    python3 run_exp_campaign.py "$@"

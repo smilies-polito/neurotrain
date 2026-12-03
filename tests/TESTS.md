@@ -93,14 +93,14 @@ Expected:
 - `PASS no README or summary file present: still works`
 
 ### test_report_log_optuna.py  (`make test-log-optuna`)
-EV2b. Runs two experiments in a row through the campaign runner's inline path (root logging already configured, as the runner does), then a 3-trial Optuna run through `experiment.main`, on a minimal FC network with the synthetic loader (CPU). Checks each run's own `log.txt`, that no log handler leaks between runs, and that the Optuna settings and best params are saved with the run.
+Runs two experiments in a row through the campaign runner's inline path (root logging already configured, as the runner does), then a 3-trial Optuna run through `experiment.main`, on a minimal FC network with the synthetic loader (CPU). Checks each run's own `log.txt`, that no log handler leaks between runs, and that the Optuna settings and best params are saved with the run.
 Expected:
 - `PASS run through the campaign runner: log.txt non-empty, contains the epoch lines`
 - `PASS two runs in a row in one process: second log has no lines of the first`
 - `PASS short Optuna run (3 trials): experiment folder has the Optuna settings and best params`
 
 ### test_report_run_record.py  (`make test-run-record`)
-EV2a. A run's `metrics.json` is its full record. Runs the training-and-evaluation function of `experiment.py` for 2 epochs on a minimal FC network with the synthetic loader (CPU), saves and reloads the metrics. Each epoch record has `train_time_s`, `eval_time_s`, `train_peak_memory_mb`, `eval_peak_memory_mb` (training and evaluation timed and measured separately, peak memory reset between phases; null on CPU). The run has `seed`, `elapsed_s`, `git_hash` (also saved in `config.yaml` under `runtime`, next to the library versions); no `.git` gives `"unknown"`. An old file without the new fields loads with them `None`.
+A run's `metrics.json` is its full record. Runs the training-and-evaluation function of `experiment.py` for 2 epochs on a minimal FC network with the synthetic loader (CPU), saves and reloads the metrics. Each epoch record has `train_time_s`, `eval_time_s`, `train_peak_memory_mb`, `eval_peak_memory_mb` (training and evaluation timed and measured separately, peak memory reset between phases; null on CPU). The run has `seed`, `elapsed_s`, `git_hash` (also saved in `config.yaml` under `runtime`, next to the library versions); no `.git` gives `"unknown"`. An old file without the new fields loads with them `None`.
 Expected:
 - `PASS 2-epoch run, epoch records: each has train_time_s, eval_time_s > 0, peak_memory null on CPU`
 - `PASS run fields: seed, elapsed_s, git_hash present`
@@ -143,7 +143,7 @@ Expected:
 - `PASS cache on vs cache off, same sample: identical frames (first build and re-read), all four loaders`
 
 ### test_report_event_counts.py  (`make test-event-counts`)
-DS2a. DVSGesture, DVS-CIFAR10 and NMNIST frames hold raw event counts per pixel and polarity, no clipping, built by one shared helper (`datasets.event_frames`: denoise, then frame). T frames per sample by default; `binning: time_window` + `time_window` (microseconds) in the dataset YAML gives fixed-duration bins. Both settings are part of the cache location; `PREPROCESSING_VERSION` is now 2. Synthetic event streams, CPU, no download; the three loaders run with their tonic class replaced by a tiny synthetic one. The total check is against tonic's own `Denoise`.
+DVSGesture, DVS-CIFAR10 and NMNIST frames hold raw event counts per pixel and polarity, no clipping, built by one shared helper (`datasets.event_frames`: denoise, then frame). T frames per sample by default; `binning: time_window` + `time_window` (microseconds) in the dataset YAML gives fixed-duration bins. Both settings are part of the cache location; `PREPROCESSING_VERSION` is now 2. Synthetic event streams, CPU, no download; the three loaders run with their tonic class replaced by a tiny synthetic one. The total check is against tonic's own `Denoise`.
 Expected:
 - `PASS three events at one pixel in one bin -> that cell holds 3`
 - `PASS total of a frame stack equals the number of events kept after denoise`
@@ -165,7 +165,7 @@ Expected:
 - `PASS two resolutions -> different cache locations`
 
 ### test_report_shd_bins.py  (`make test-shd-bins`)
-DS2b. SHD frames hold raw spike counts in fixed bins of `bin_width` (default 10 ms) over `duration` (default 1 s), so T = 100, with no clipping and no per-sample stretching. Crop/pad: the window starts at the recording start (t = 0), spikes after `duration` are dropped and shorter recordings end in empty bins (tonic `ToFrame` with `time_window`, `start_time`, `end_time`; the fixed-window convention of Cramer et al. and SpikingJelly). A T that is not duration ÷ bin width raises `ValueError`. Seam: `SHDLoader` with `_SHDFixed` replaced by synthetic spike trains (hand-written times, CPU, no download). `bin_width` and `duration` are dataset-YAML keys (`config/default/datasets/shd.yaml`, also added to `tests/snapshots/benchmark_specs.json` for the SHD experiments) and part of the cache location.
+SHD frames hold raw spike counts in fixed bins of `bin_width` (default 10 ms) over `duration` (default 1 s), so T = 100, with no clipping and no per-sample stretching. Crop/pad: the window starts at the recording start (t = 0), spikes after `duration` are dropped and shorter recordings end in empty bins (tonic `ToFrame` with `time_window`, `start_time`, `end_time`; the fixed-window convention of Cramer et al. and SpikingJelly). A T that is not duration ÷ bin width raises `ValueError`. Seam: `SHDLoader` with `_SHDFixed` replaced by synthetic spike trains (hand-written times, CPU, no download). `bin_width` and `duration` are dataset-YAML keys (`config/default/datasets/shd.yaml`, also added to `tests/snapshots/benchmark_specs.json` for the SHD experiments) and part of the cache location.
 Expected:
 - `PASS 0.5 s sample: 100 bins of 10 ms, the last 50 empty`
 - `PASS 1.2 s sample: 100 bins of 10 ms, spikes after 1 s dropped`

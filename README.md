@@ -330,6 +330,7 @@ Planned additions/improvements to the NeuroTrain framework.
 
 ---
 
+<a name="current-results"></a>
 <details>
 <summary><h1>Current Results</h1></summary>
 

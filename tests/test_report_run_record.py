@@ -1,4 +1,4 @@
-"""Report for EV2a: a run's metrics.json is its full record. CPU only, a few seconds.
+"""Report: a run's metrics.json is its full record. CPU only, a few seconds.
 
 Run with ``make test-run-record``.
 

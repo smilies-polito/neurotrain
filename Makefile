@@ -4,7 +4,7 @@
 # RUN is the command that enters the environment. Override it per machine:
 #   laptop venv (default)    make test
 #   system python / already inside the env    make test RUN=
-#   HPC container            make test RUN="apptainer exec --nv snn-training-benchmarking.sif"
+#   HPC container            make test RUN="apptainer exec --nv snn-training-benchmarking.sif "
 RUN ?= .venv/bin/
 
 .PHONY: test

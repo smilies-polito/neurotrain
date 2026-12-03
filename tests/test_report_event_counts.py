@@ -1,4 +1,4 @@
-"""Report for DS2a: DVSGesture, DVS-CIFAR10 and NMNIST frames hold raw event counts, no clipping.
+"""Report: DVSGesture, DVS-CIFAR10 and NMNIST frames hold raw event counts, no clipping.
 CPU only, synthetic events, no download, a few seconds.
 
 Run with ``make test-event-counts``.

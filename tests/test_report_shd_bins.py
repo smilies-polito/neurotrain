@@ -1,4 +1,4 @@
-"""Report for DS2b: SHD frames are raw spike counts in fixed 10 ms bins over 1 s (T = 100).
+"""Report: SHD frames are raw spike counts in fixed 10 ms bins over 1 s (T = 100).
 CPU only, synthetic spike trains, no download, a few seconds.
 
 Run with ``make test-shd-bins``.

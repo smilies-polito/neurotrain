@@ -261,7 +261,7 @@ def main() -> None:
         # ── Print final report ──────────────────────────────────────────────────
         _print_summary(all_metrics, failed, campaign_dir)
 
-    if failed:  # the log already names them; Slurm and later stages need the status
+    if failed:  # the log already names them; a batch scheduler or a later stage needs the status
         sys.exit(1)
 
 
