@@ -25,7 +25,7 @@ import yaml
 
 from campaign.experiment_spec import ExperimentSpec
 
-# Library versions recorded with every run (FW12).
+# Library versions recorded with every run.
 TRACKED_PACKAGES = ("snntorch", "tonic")
 
 
@@ -33,7 +33,7 @@ TRACKED_PACKAGES = ("snntorch", "tonic")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Fields added by EV2a; an older metrics.json lacks them and loads with them empty (None).
-RUN_FIELDS = ("seed", "git_hash", "update_count", "update_schedule", "initial_firing_rate")  # FW8a, NET5
+RUN_FIELDS = ("seed", "git_hash", "update_count", "update_schedule", "initial_firing_rate")
 EPOCH_FIELDS = ("train_time_s", "eval_time_s", "train_peak_memory_mb", "eval_peak_memory_mb")
 
 
@@ -59,7 +59,7 @@ def experiment_dir(campaign_dir: Path, exp_name: str) -> Path:
 def save_experiment_config(exp_dir: Path, spec: ExperimentSpec) -> None:
     """Write the resolved ExperimentSpec as config.yaml in --custom compatible format."""
     cfg = asdict(spec)
-    # Record the library versions this run used (FW12), next to the other runtime settings.
+    # Record the library versions this run used, next to the other runtime settings.
     cfg["runtime"] = {
         **cfg["runtime"],
         **{f"{p}_version": importlib_metadata.version(p) for p in TRACKED_PACKAGES},
@@ -94,7 +94,7 @@ def load_experiment_metrics(exp_dir: Path) -> dict:
 
 
 def load_experiment_result(exp_dir: Path) -> dict:
-    """Result row of one campaign cell, or {} when the cell has no complete result (D21).
+    """Result row of one campaign cell, or {} when the cell has no complete result.
 
     A single run or an HPO cell leaves ``metrics.json``. A final run (``runtime.n_seeds``) leaves
     ``summary.json`` and one ``seed_<s>/metrics.json`` per seed: it counts only when every seed in the

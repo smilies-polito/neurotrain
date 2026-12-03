@@ -17,7 +17,7 @@ class BaseTrainer(ABC, nn.Module):
     that does not use ``batch_size`` or ``seed`` still accepts it). The
     config-key check (campaign.config_check) relies on this: no trainer takes ``**kwargs``.
 
-    Update schedule (FW8): every trainer also takes ``update_schedule`` (``None``, ``"batch"`` or
+    Update schedule: every trainer also takes ``update_schedule`` (``None``, ``"batch"`` or
     ``"step"``) and counts its optimizer steps in ``update_count`` (cumulative over the run, never
     reset by ``reset()``). ``SCHEDULES`` lists the schedules the trainer can do. Asking for one it
     cannot do raises a ``ValueError`` naming trainer and schedule; ``None`` means ``batch``, so
@@ -33,7 +33,7 @@ class BaseTrainer(ABC, nn.Module):
     # Hidden neuron models the rule is written for: the ``neuron`` setting of the network
     # (``r_snn_swap``: lif, ralif, rsynaptic; ``conv_snn_swap``: lif, alif, synaptic, alpha). A network
     # without that setting is LIF. A trainer whose update equations assume LIF keeps the default; the
-    # campaign check and experiment.py refuse any other neuron with an error naming both (R1.2).
+    # campaign check and experiment.py refuse any other neuron with an error naming both.
     NEURONS: tuple[str, ...] = ("lif",)
 
     def _init_schedule(self, update_schedule: str | None) -> None:
@@ -51,7 +51,7 @@ class BaseTrainer(ABC, nn.Module):
                 f"(it can do: {', '.join(can)}). Refusing to fall back silently."
             )
         if update_schedule is None:
-            update_schedule = "batch"  # D11: one optimizer step per batch unless asked otherwise
+            update_schedule = "batch"  # one optimizer step per batch unless asked otherwise
         self.update_schedule = update_schedule
         self.update_count = 0
 
@@ -60,7 +60,7 @@ class BaseTrainer(ABC, nn.Module):
         self.update_count += n
 
     def checkpoint_state(self) -> dict | None:
-        """State that belongs to the trained system besides the network's weights (D22), saved
+        """State that belongs to the trained system besides the network's weights, saved
         beside the best-epoch weights. ``None`` (default): the trainer has none. No optimizer state."""
         return None
 
@@ -99,7 +99,7 @@ TRAINER_STATE_FILE = "best_trainer_state.pt"
 
 
 def trainer_state_path(weights_path) -> "Path":
-    """The trainer-state file that sits beside a ``best_weights.pt`` (D22)."""
+    """The trainer-state file that sits beside a ``best_weights.pt``."""
     return Path(weights_path).with_name(TRAINER_STATE_FILE)
 
 

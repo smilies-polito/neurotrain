@@ -1,4 +1,4 @@
-"""Fixed, stratified validation split carved from the training set (FW3, D13).
+"""Fixed, stratified validation split carved from the training set.
 
 Every loader returns ``(train, validation, test)``. The validation samples are chosen once per
 dataset, per class, with a generator seeded by the constant ``VALIDATION_SPLIT_SEED``. They do not

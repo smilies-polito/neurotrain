@@ -32,7 +32,7 @@ From: ubuntu:24.04
     export PIP_CONSTRAINT=/opt/constraints.txt
     pip install --no-cache-dir "numpy==1.26.0"
     # torch family first and pinned (also in the constraints above), so no later package swaps it.
-    # CUDA 12.8 wheels: Legion's NVIDIA driver supports CUDA 12.8 at most, and the default (CUDA 13.x)
+    # CUDA 12.8 wheels: the target cluster's NVIDIA driver supports CUDA 12.8 at most, and the default (CUDA 13.x)
     # wheels fail there with "driver too old", so torch silently falls back to the CPU.
     pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 "torch==2.11.0" "torchvision==0.26.0" "torchaudio==2.11.0"  # torchaudio: NeuroBench SpeechCommands
     pip install --no-cache-dir "scikit-learn==1.6.1"

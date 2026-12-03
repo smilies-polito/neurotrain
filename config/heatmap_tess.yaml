@@ -1,4 +1,4 @@
-# Fig. 5 heatmap rerun, TESS row (added 23 Nov 2026, plan code/alessio/15_tess/): same settings as heatmap.yaml,
+# Fig. 5 heatmap, TESS row: same settings as heatmap.yaml,
 # trainer tess only. Not part of the a + b split; r_snn is skipped (TESS is feed-forward only).
 #   python run_exp_campaign.py --benchmarking config/heatmap_tess.yaml --name heatmap_tess
 trainers: [tess]

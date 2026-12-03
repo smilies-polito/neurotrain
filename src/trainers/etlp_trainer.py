@@ -61,7 +61,7 @@ class ETLPTrainer(BaseTrainer):
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         surrogate_scale: float = 0.3,
         weight_l1: float = 0.0,
         weight_l2: float = 0.0,
@@ -76,7 +76,7 @@ class ETLPTrainer(BaseTrainer):
         super().__init__()
         self._init_schedule(update_schedule)
 
-        # NET1: with an integrator head the output error and the prediction read its membrane.
+        # with an integrator head the output error and the prediction read its membrane.
         self.integrator_head = bool(getattr(network, "out_integrator", False))
 
         self.network = network
@@ -311,7 +311,7 @@ class ETLPTrainer(BaseTrainer):
                 if self.integrator_head and l == len(self.linear_layers) - 1:
                     psi = torch.ones_like(mem_rec[l])                 # identity activation (never fires)
                 else:
-                    # psi is taken at the membrane before this step's reset (B8); r_snn exposes it
+                    # psi is taken at the membrane before this step's reset; r_snn exposes it
                     pre_reset = getattr(self.network, "pre_reset_mem", None)
                     v_t = pre_reset[l] if pre_reset and pre_reset[l] is not None else mem_rec[l]
                     psi = self._surrogate(v_t, thresh)                # [B, n_out_l]

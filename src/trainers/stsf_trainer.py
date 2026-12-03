@@ -61,14 +61,14 @@ class STSFTrainer(BaseTrainer):
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
     ):
         super().__init__()
         self._init_schedule(update_schedule)
 
-        # NET1: with an integrator head the output error and the prediction read its membrane.
+        # with an integrator head the output error and the prediction read its membrane.
         self.integrator_head = bool(getattr(network, "out_integrator", False))
 
         self.network       = network

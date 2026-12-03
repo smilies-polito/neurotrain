@@ -1,7 +1,7 @@
 # OTTT trainer config.
 # Paper: Xiao et al. 2022 — SGD lr=0.1 for CIFAR/DVS-CIFAR, Adam lr=1e-3 for DVSGesture.
 # lr and loss_lambda are tunable; all other hyperparams fixed to paper values.
-# FW7: Adam is the default (lr 1e-3, the paper's Adam value). `optimizer: sgd` gives the paper's
+# Adam is the default (lr 1e-3, the paper's Adam value). `optimizer: sgd` gives the paper's
 # SGD with momentum 0.9 (then set lr near 0.1).
 
 name: ottt

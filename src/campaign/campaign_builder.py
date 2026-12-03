@@ -226,7 +226,7 @@ def _build_spec(
     dataset_cfg = merge(dataset_default, dataset_override)
 
     # Model: resolve defaults (default -> dataset -> trainer section), resolve the user's block
-    # the same way, then merge the user result on top so the user always wins (FW1).
+    # the same way, then merge the user result on top so the user always wins.
     model_cfg = resolve_model_for_trainer_and_dataset(model_default, trainer_name, dataset_name)
     model_cfg = merge(model_cfg, resolve_user_model(model_override, trainer_name, dataset_name),
                       replace_tunable=True)

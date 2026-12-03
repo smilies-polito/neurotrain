@@ -1,4 +1,4 @@
-# Fig. 5 heatmap rerun (Experiment E, 19 Nov 2026), plan code/alessio/14_heatmap/.
+# Fig. 5 heatmap: hyperparameter search over every trainer x network x dataset.
 #   python run_exp_campaign.py --benchmarking config/heatmap.yaml --name heatmap
 trainers: [bptt, decolle, eprop, esd_rtrl, etlp, ostl, osttp, ottt, stsf, tp]
 models: [fc_snn, r_snn, conv_snn]

@@ -42,7 +42,7 @@ class OTTTTrainer(BaseTrainer):
     # `step`: one step per time step (OTTT's online rule). `online_updates` is the legacy spelling.
     SCHEDULES = ("batch", "step")
     NEURONS = ("lif", "alif", "synaptic", "alpha", "ralif", "rsynaptic")  # spatial autograd at each step, presynaptic traces as for LIF
-    OPTIMIZERS = ("adam", "sgd")  # FW7: adam by default; sgd is the paper's SGD with momentum
+    OPTIMIZERS = ("adam", "sgd")  # adam by default; sgd is the paper's SGD with momentum
 
     def __init__(
         self,
@@ -50,7 +50,7 @@ class OTTTTrainer(BaseTrainer):
         lr: float,                                       # Learning rate for optimizer updates
         batch_size: int,                                 # Batch size for training (used for loss scaling; not a dataloader batch size)
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         online_updates: bool | None = None,  # legacy: True = step, False = batch; None follows update_schedule
         loss_lambda: float = 0.0,                        # CE/MSE interpolation weight (0 = pure CE)
         grad_clip: float = 0.0,                          # Element-wise gradient clip before optimizer step (0 = disabled)
@@ -60,7 +60,7 @@ class OTTTTrainer(BaseTrainer):
         self.network = network
         self.lr = float(lr)
         self.batch_size = int(batch_size)
-        # trace_decay = beta, since beta = 1 - 1/tau by definition. No silent default (D24).
+        # trace_decay = beta, since beta = 1 - 1/tau by definition. No silent default.
         if not hasattr(self.network, "beta"):
             raise AttributeError(
                 "OTTTTrainer needs the network's hidden decay as `network.beta` (the trace decay)."
@@ -102,7 +102,7 @@ class OTTTTrainer(BaseTrainer):
             raise TypeError(
                 "OTTTTrainer requires at least one nn.Linear or nn.Conv2d in the network."
             )
-        # Every synapse, the first included, takes the presynaptic trace (D24).
+        # Every synapse, the first included, takes the presynaptic trace.
 
         self._trace_by_module: Dict[nn.Module, torch.Tensor] = {}
 

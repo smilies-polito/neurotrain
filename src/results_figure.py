@@ -72,7 +72,7 @@ class Run:
     model: str
     dataset: str
     accuracy: float
-    seed: int | None  # None for records written before EV2
+    seed: int | None  # None for records written by older versions
     condition: dict | None = None  # resolved trainer/model/dataset blocks and epochs; None without config.yaml
 
 
@@ -134,7 +134,7 @@ def load_runs(root: Path) -> list[Run]:
         m = d / "metrics.json"
         if m.is_file():  # a run folder: its sub-folders (trials, optuna) are not runs
             rec = json.loads(m.read_text())
-            if rec.get("test_accuracy") is None:  # an HPO record: no test number (FW3, FW9)
+            if rec.get("test_accuracy") is None:  # an HPO record: no test number
                 log.warning("%s has no test_accuracy (HPO record); skipped", m)
                 return
             runs.append(

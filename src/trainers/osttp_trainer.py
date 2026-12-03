@@ -58,7 +58,7 @@ class OSTTPTrainer(BaseTrainer):
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed (B_l); None means 42
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         pseudo: str = "tanh",
         output_loss: str = "mse",
         feedback_scale: float = 1.0,
@@ -94,7 +94,7 @@ class OSTTPTrainer(BaseTrainer):
 
         self.num_layers = len(self.linear_layers)
         self.n_classes = int(getattr(network, "n_classes"))
-        # NET1: with an integrator head the output layer has identity activation and no reset.
+        # with an integrator head the output layer has identity activation and no reset.
         self.integrator_head = bool(getattr(network, "out_integrator", False))
 
         # Per-layer metadata
@@ -418,7 +418,7 @@ class OSTTPTrainer(BaseTrainer):
                 if is_head:
                     psi_t = torch.ones_like(s_t)
                 else:
-                    # ψ is taken at the membrane before this step's reset (B8); r_snn exposes it
+                    # ψ is taken at the membrane before this step's reset; r_snn exposes it
                     pre_reset = getattr(self.network, "pre_reset_mem", None)
                     v_t = pre_reset[l] if pre_reset and pre_reset[l] is not None else s_t
                     psi_t = self._psi(v_t, thresh)  # [B, n_out]

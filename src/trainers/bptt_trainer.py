@@ -40,8 +40,8 @@ class BPTTTrainer(BaseTrainer):
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
-        loss_type: str | None = None,  # unused since NET1b (the loss is always last-step CE); kept so configs still build
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
+        loss_type: str | None = None,  # unused (the loss is always last-step CE); kept so configs still build
         quant: bool = False,
         use_optimizer: bool = True,
         optimizer=None,

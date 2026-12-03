@@ -107,7 +107,7 @@ def CIFAR10Loader(
     else:
         # Rate coding: raw pixels in [0, 1] are the spike probabilities.
         train_transform = Compose([*augmentation, ToTensor(), Rate(T)])
-        test_transform = ToTensor()  # rate-coded afterwards by FixedRateDataset (DS6)
+        test_transform = ToTensor()  # rate-coded afterwards by FixedRateDataset
 
     # If a seed is provided, use it to make:
     #  - train shuffle order deterministic (via generator)

@@ -119,7 +119,7 @@ class TPTrainer(BaseTrainer):
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         beta: float = 0.98,
         train_target_propagator: bool = True,
         use_optimizer: bool = True,
@@ -741,7 +741,7 @@ class TPTrainer(BaseTrainer):
 
             # --- Alg 1 line 28: W^{t+1} = W^t - η·ΔW ---
             # `step`: every time step. `batch`: the .grad above keeps summing over the
-            # sequence and one step follows the loop (FW8b).
+            # sequence and one step follows the loop.
             if self.update_schedule == "step":
                 self._apply_step()
 
@@ -765,7 +765,7 @@ class TPTrainer(BaseTrainer):
         self._count_update()
 
     def checkpoint_state(self) -> dict:
-        """The learned target propagator: S, plus R̃_0 on RC (D22)."""
+        """The learned target propagator: S, plus R̃_0 on RC."""
         state = {"S": self.S.state_dict()}
         if self.recurrent_weights:
             state["R0"] = self.target_neurons[0].recurrent.state_dict()

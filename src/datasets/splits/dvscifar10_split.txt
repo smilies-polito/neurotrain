@@ -1,4 +1,4 @@
-# DVS-CIFAR10 standard split (DS4, D7, D8) plus a validation split (FW3, D13): per class, recordings in numeric index order
+# DVS-CIFAR10 standard split plus a validation split: per class, recordings in numeric index order
 # (..._0, _1, _2, ... _999, NOT string order); indices 0-809 are train, 810-899 are val (10% of the 900 standard train
 # recordings, the last ones, 90 per class, so stratified by construction), 900-999 are test. Train + val is the standard 900.
 # Standard 900 / 100 split: SpikingJelly's CIFAR10DVS example and Fang et al. 2021. No published validation split exists

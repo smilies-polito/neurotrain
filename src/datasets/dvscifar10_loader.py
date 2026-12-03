@@ -18,9 +18,9 @@ from datasets.validation_split import eval_loader
 
 DEFAULT_DATA_ROOT = Path(__file__).resolve().parent.parent / "Data"
 
-# Standard split (DS4, D7-D9): per class, recordings in numeric index order (_0, _1, ... _999, not string
+# Standard split: per class, recordings in numeric index order (_0, _1, ... _999, not string
 # order), first 900 train / last 100 test (indices 900-999), as in SpikingJelly's CIFAR10DVS example
-# (https://github.com/fangwei123456/spikingjelly) and Fang et al. 2021. FW3 carves the validation split from
+# (https://github.com/fangwei123456/spikingjelly) and Fang et al. 2021. datasets/validation_split.py carves the validation split from
 # train in the same file: indices 810-899 of every class (10% of train; no published validation split exists).
 SPLIT_FILE = Path(__file__).resolve().parent / "splits" / "dvscifar10_split.txt"
 

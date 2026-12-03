@@ -1,7 +1,7 @@
 """Adaptive LIF neurons (ALIF, RALIF) for the neuron-swap networks.
 
 Equations: Bellec et al. 2020 ("A solution to the learning dilemma for recurrent networks of
-spiking neurons"), Eqs. 8-10 and Q33 of the rebuttal notes. With b_t the adaptation state before
+spiking neurons"), Eqs. 8-10. With b_t the adaptation state before
 this step's spike:
 
     A_t     = v_th + beta_a * b_t          adaptive threshold (Eq. 8)

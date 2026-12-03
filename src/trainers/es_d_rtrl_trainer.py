@@ -56,7 +56,7 @@ class ESDRTRLTrainer(BaseTrainer):
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         etrace_decay: float = 0.9,
         gamma: float = 0.3,
         lr_layer_norm: tuple[float, float, float] = (1.0, 1.0, 1.0),

@@ -1,7 +1,7 @@
 """Shared disk-cache location for the event datasets (DVSGesture, DVS-CIFAR10, NMNIST, SHD).
 
 The cache folder name is built from every preprocessing setting, so frames built with other settings
-are never read. Later tickets add their settings (counts, fixed delta, SHD bins) through ``**extra``.
+are never read. Loaders add their own settings (counts, fixed delta, SHD bins) through ``**extra``.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Synthetic spike dataset: the worked example of a custom dataloader (R2.4), and a dataset that needs no download.
+"""Synthetic spike dataset: the worked example of a custom dataloader, and a dataset that needs no download.
 
 Each class has its own fixed firing-rate pattern over ``n_features`` input channels; a sample is a Bernoulli spike
 train drawn from its class pattern at every one of ``T`` steps. A network can learn it in a few epochs on a CPU,

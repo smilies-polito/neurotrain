@@ -1,5 +1,5 @@
 """
-Final measurement pass (R2.6, R1.5, R1.4): one pass on the selected network at the end of every final run,
+Final measurement pass: one pass on the selected network at the end of every final run,
 written to ``metrics.json`` under ``metrics`` as ``{"training": {...}, "inference": {...}}``.
 
 It runs after the single test evaluation, on the best-validation weights, and never changes them or the

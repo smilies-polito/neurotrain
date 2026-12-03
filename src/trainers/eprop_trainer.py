@@ -156,7 +156,7 @@ class EpropTrainer(BaseTrainer):
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         gamma: float = None,
         quant: bool = False,
         use_optimizer: bool = True,
@@ -517,7 +517,7 @@ class EpropTrainer(BaseTrainer):
             w_out_grad_t = (err_t.t() @ trace_out)
 
             # STEP 9: Apply updates. `step`: now, every update timestep (the paper's online
-            # rule). `batch`: add to the running sum; one step follows the loop (FW8b).
+            # rule). `batch`: add to the running sum; one step follows the loop.
             grads_t = (w_in_grad_t, w_rec_grad_t, w_out_grad_t)
             if self.update_schedule == "step":
                 self._apply_grads(*grads_t, batch_size)

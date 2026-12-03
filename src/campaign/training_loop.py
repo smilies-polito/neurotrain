@@ -57,7 +57,7 @@ def measure_initial_firing_rate(
     train_loader: DataLoader,
     device: torch.device,
 ) -> list[float]:
-    """Firing rate of each hidden layer on one training batch, before any update (NET5).
+    """Firing rate of each hidden layer on one training batch, before any update.
 
     One forward pass over the first batch (all T steps); the rate of a layer is the fraction of
     (step, sample, neuron) entries that spiked. The output layer (the last spiking layer) is left

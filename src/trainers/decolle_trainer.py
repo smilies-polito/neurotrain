@@ -142,7 +142,7 @@ class DECOLLETrainer(BaseTrainer):
 
     [DIVERGENCE — Optimizer] The paper (Sec. 2.3.4) uses AdaMax with
     β₁=0, β₂=0.95 and lr=1e-9. This implementation writes the local gradient
-    estimates into ``p.grad`` and steps Adam (FW7, the same optimizer as every
+    estimates into ``p.grad`` and steps Adam (the same optimizer as every
     other trainer), not AdaMax.
 
     [DIVERGENCE — Dropout] The paper (Table 2, Sec. 3.3) applies dropout
@@ -165,7 +165,7 @@ class DECOLLETrainer(BaseTrainer):
         lr: float = 1e-4,
         batch_size: int = 64,
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         g_scale: float = 0.5,
         burn_in: int = 0,
         surrogate: str = "sigmoid",
@@ -215,7 +215,7 @@ class DECOLLETrainer(BaseTrainer):
         self.optimizer = self._make_optimizer()
 
     def _make_optimizer(self) -> torch.optim.Optimizer:
-        """Adam over the weights, biases and recurrent weights the local rule updates (FW7).
+        """Adam over the weights, biases and recurrent weights the local rule updates.
 
         One parameter group per layer, so ``lr_scale_per_layer`` can give layer k the rate lr * 10**k.
         """
@@ -474,7 +474,7 @@ class DECOLLETrainer(BaseTrainer):
     # ══════════════════════════════════════════════════════════════════════
 
     def _add_to(self, param: torch.Tensor, grad: torch.Tensor) -> None:
-        """Add the local gradient estimate to ``param.grad``; the optimizer applies it (FW7)."""
+        """Add the local gradient estimate to ``param.grad``; the optimizer applies it."""
         grad = grad.detach()
         param.grad = grad.clone() if param.grad is None else param.grad.add_(grad)
 
@@ -487,7 +487,7 @@ class DECOLLETrainer(BaseTrainer):
     def _update_linear(self, weight: torch.Tensor, mod: torch.Tensor,
                        p: torch.Tensor, bs: int) -> float:
         """
-        Accumulates dW into ``weight.grad`` (the optimizer applies it, FW7); returns its norm.
+        Accumulates dW into ``weight.grad`` (the optimizer applies it); returns its norm.
         The paper (Sec. 2.3.4) uses AdaMax (β₁=0, β₂=0.95, lr=1e-9); we use Adam.
         """
         dw = torch.einsum("bi,bj->ij", mod, p) / bs
@@ -551,7 +551,7 @@ class DECOLLETrainer(BaseTrainer):
 
         [PAPER Sec.2.3] Each layer has a fixed random readout Y^l = G^l S^l.
         [PAPER Table 2] Conv feature maps are read densely over the whole flattened (pooled)
-        spatial map, so G^l is [n_classes, C*H*W] (TR7); no spatial averaging.
+        spatial map, so G^l is [n_classes, C*H*W]; no spatial averaging.
         """
         return torch.matmul(spk_k.flatten(1), self.G[layer_idx].t())
 
@@ -828,7 +828,7 @@ class DECOLLETrainer(BaseTrainer):
         return dict(self._diag) if self._diag else {}
 
     def checkpoint_state(self) -> dict:
-        """The fixed random readouts G and H (D22)."""
+        """The fixed random readouts G and H."""
         return {"G": self.G.state_dict(), "H": self.H.state_dict()}
 
     def load_checkpoint_state(self, state: dict) -> None:

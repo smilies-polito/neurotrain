@@ -1,5 +1,5 @@
 name: DVSGesture
-batch_size: 32   # D19: used by every trainer; gradient accumulation only if a cell runs out of memory
+batch_size: 32   # used by every trainer; gradient accumulation only if a cell runs out of memory
 supported_net_types: [fc, rec, conv, vgg9]
 T:
   value: 20

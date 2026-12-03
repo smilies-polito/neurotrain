@@ -123,7 +123,7 @@ class RSNNSwap(BaseSNN):
                     output=True,
                 )
             if neuron != "ralif":
-                # snnTorch builds the recurrent Linear with a bias; drop it (NET3) so no neuron
+                # snnTorch builds the recurrent Linear with a bias; drop it so no neuron
                 # fires at initialisation without input, like the input and output Linears.
                 rlif.recurrent = nn.Linear(int(layer_features), int(layer_features), bias=False)
             self.recurrent_layers.append(rlif)

@@ -57,7 +57,7 @@ from campaign.metrics_pass import run_metrics_pass
 _CONFIG_METADATA_KEYS = {"supported_net_types", "net_type"}
 
 def batch_size_of(spec: ExperimentSpec) -> int:
-    """Batch size of the loaders and the trainer: the dataset YAML's `batch_size` (D19),
+    """Batch size of the loaders and the trainer: the dataset YAML's `batch_size`,
     or `runtime.batch_size` when a config sets it explicitly (it wins)."""
     size = spec.runtime.get("batch_size", spec.dataset.get("batch_size"))
     if size is None:
@@ -85,7 +85,7 @@ def _cleanup_trial() -> None:
 
 
 def _save_best(network, trainer, weights_path: Path) -> None:
-    """Best-epoch weights, plus the trainer's own state in a file beside them if it has any (D22)."""
+    """Best-epoch weights, plus the trainer's own state in a file beside them if it has any."""
     torch.save(network.state_dict(), weights_path)
     state = trainer.checkpoint_state()
     if state is not None:
@@ -115,7 +115,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
 
     When `trial` is provided (Optuna HPO mode) the *validation* accuracy is reported
     to Optuna after every epoch via trial.report() and trial.should_prune() is
-    checked; a trial never evaluates the test set (FW3, D14).  If the pruner fires, a
+    checked; a trial never evaluates the test set.  If the pruner fires, a
     TrialPruned exception is raised *after* GPU memory is freed so subsequent trials
     are not starved of memory.
     """
@@ -200,7 +200,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     initial_firing_rate = measure_initial_firing_rate(network, train_loader, device)
     log.info("Initial firing rate per hidden layer: %s", initial_firing_rate)
 
-    # ── LR schedule and epoch selection (FW9, D15, D16) ───────────────────
+    # ── LR schedule and epoch selection ───────────────────
     lr_schedule = spec.runtime.get("lr_schedule", "cosine")
     if lr_schedule not in ("cosine", "constant"):
         raise ValueError(f"runtime.lr_schedule must be 'cosine' or 'constant', got {lr_schedule!r}")
@@ -265,7 +265,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
     elif epoch_metrics and weights_path is not None and weights_path.is_file():
         network.load_state_dict(torch.load(weights_path, map_location=device))  # best-validation weights
 
-    # The one test evaluation of a final run, on the reported (best-validation) weights (D16).
+    # The one test evaluation of a final run, on the reported (best-validation) weights.
     final_test_acc = None
     if _pruned_exc is None and trial is None:
         test_metrics = evaluate(network, test_loader, device, progress=progress)
@@ -278,9 +278,9 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
         elapsed, best_epoch, best_val_acc, "n/a" if final_test_acc is None else f"{final_test_acc:.4f}",
     )
 
-    # ── Final measurement pass (R2.6) ─────────────────────────────────────
+    # ── Final measurement pass ─────────────────────────────────────
     # Training metrics and NeuroBench inference metrics of the selected network; skipped for HPO trials
-    # (D14) and pruned runs. It works on copies and after the test number, so it cannot change the result;
+    # and pruned runs. It works on copies and after the test number, so it cannot change the result;
     # a failure is recorded instead of losing the finished run.
     metrics_block = None
     if _pruned_exc is None and trial is None and spec.runtime.get("metrics", True):
@@ -291,7 +291,7 @@ def _run_training(spec: ExperimentSpec, out: Path, log: logging.Logger, trial=No
             log.warning("Measurement pass failed: %s", e)
             metrics_block = {"error": str(e)}
 
-    update_count = trainer.update_count        # the trainer counts its own optimizer steps (FW8)
+    update_count = trainer.update_count        # the trainer counts its own optimizer steps
     update_schedule = trainer.update_schedule
 
     # Drop the heavy objects; _train_and_evaluate's cleanup step runs right after we return.
@@ -383,7 +383,7 @@ def main(spec_path: str, output_dir: str) -> None:
 
 
 def _final_runs(spec: ExperimentSpec, out: Path, log: logging.Logger) -> None:
-    """Final run (FW10, D21): ``runtime.n_seeds`` seeds (0 .. N-1) of one config, each in ``out/seed_<s>/``
+    """Final run: ``runtime.n_seeds`` seeds (0 .. N-1) of one config, each in ``out/seed_<s>/``
     with its own config.yaml, metrics.json and weights, then ``out/summary.json`` with mean and std
     (sample std, as results_figure) of every numeric per-run number. The summary is where the test
     number lives for an HPO-selected config; it is not named metrics.json, so results_figure reads the

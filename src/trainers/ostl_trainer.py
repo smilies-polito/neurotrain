@@ -14,7 +14,7 @@ class OSTLTrainer(BaseTrainer):
     """
     Online Spatio-Temporal Learning (OSTL) — Bohnstingl et al. (2023).
 
-    Update schedule (FW8): ``update_schedule`` is ``batch`` by default (Algorithm 1, deferred
+    Update schedule: ``update_schedule`` is ``batch`` by default (Algorithm 1, deferred
     branch: gradients accumulated over the full sequence, one update at the end; equivalent to
     RTRL with deferred updates, gradient-equivalent to BPTT for single-layer SNNs) or ``step``
     (online branch: weights updated at every timestep). With several layers the update is exact
@@ -50,7 +50,7 @@ class OSTLTrainer(BaseTrainer):
         lr: float,
         batch_size: int,
         seed: int | None = None,  # runtime.seed; ignored if unused
-        update_schedule: str | None = None,  # 'batch' or 'step'; None = default (FW8)
+        update_schedule: str | None = None,  # 'batch' or 'step'; None = default
         grad_clip: float = 0.0,
         use_optimizer: bool = True,
         optimizer: Optional[torch.optim.Optimizer] = None,
@@ -60,7 +60,7 @@ class OSTLTrainer(BaseTrainer):
     ):
         super().__init__()
 
-        # NET1: with an integrator head the output error and the prediction read its membrane.
+        # with an integrator head the output error and the prediction read its membrane.
         self.integrator_head = bool(getattr(network, "out_integrator", False))
 
         self.network = network
@@ -384,7 +384,7 @@ class OSTLTrainer(BaseTrainer):
                 if self.integrator_head and l == self.num_layers - 1:
                     h_prime_t = torch.ones_like(mem_t)  # identity activation: the head never fires
                 else:
-                    # h' is taken at the membrane before this step's reset (B8); r_snn exposes it
+                    # h' is taken at the membrane before this step's reset; r_snn exposes it
                     pre_reset = getattr(self.network, "pre_reset_mem", None)
                     v_t = pre_reset[l] if pre_reset and pre_reset[l] is not None else mem_t
                     h_prime_t = 1.0 - torch.tanh(v_t - self.layer_threshold[l]).pow(2)

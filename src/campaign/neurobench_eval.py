@@ -1,7 +1,7 @@
 """
-Inference metrics of a trained network with NeuroBench (R2.6), on the test set.
+Inference metrics of a trained network with NeuroBench, on the test set.
 
-NeuroBench is used as shipped, with four adaptations to NeuroTrain's networks and loaders (issue EV3):
+NeuroBench is used as shipped, with four adaptations to NeuroTrain's networks and loaders:
   1. batch-first input: our loaders are time-major ``[T, B, ...]`` and NeuroBench reads
      ``data[0].size(0)`` as the batch size, so it gets a view that yields ``data.transpose(0, 1)``.
   2. predictions from the readout membrane: the integrator readout never spikes, so the model returns

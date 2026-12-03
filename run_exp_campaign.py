@@ -261,7 +261,7 @@ def main() -> None:
         # ── Print final report ──────────────────────────────────────────────────
         _print_summary(all_metrics, failed, campaign_dir)
 
-    if failed:  # the log already names them; Slurm and later stages need the status (D16)
+    if failed:  # the log already names them; Slurm and later stages need the status
         sys.exit(1)
 
 
@@ -300,7 +300,7 @@ def _print_summary(
         print(header)
         print("-" * 75)
 
-        def _fmt(v) -> str:  # HPO studies have no test number (FW3): print n/a instead of crashing
+        def _fmt(v) -> str:  # HPO studies have no test number: print n/a instead of crashing
             return f"{v:.4f}" if isinstance(v, (int, float)) else "n/a"
 
         for m in all_metrics:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Contract self-check (R1.5, R2.4): does a trainer, network or dataloader meet the NeuroTrain contract?
+Contract self-check: does a trainer, network or dataloader meet the NeuroTrain contract?
 
 Run it after registering a new component, before launching an experiment:
 
