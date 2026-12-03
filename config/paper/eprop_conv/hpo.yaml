@@ -1,6 +1,6 @@
 # E-prop extended to convolutional networks (paper Subsection "Extending a learning rule to a new architecture",
-# Table 7): hyperparameter search of the causal form (trainer eprop_conv, trace: online) on the two convolutional settings
-# of the focused benchmark, same protocol (40 trials of up to 30 epochs). The other rows of Table 7 are the conv cells of
+# Table 8): hyperparameter search of the causal form (trainer eprop_conv, trace: online) on the two convolutional settings
+# of the focused benchmark, same protocol (40 trials of up to 30 epochs). The other rows of Table 8 are the conv cells of
 # config/paper/detailed_table/.
 #   python3 run_exp_campaign.py --custom config/paper/eprop_conv/hpo.yaml --name eprop_conv_hpo
 

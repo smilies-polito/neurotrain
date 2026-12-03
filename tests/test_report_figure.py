@@ -1,4 +1,4 @@
-"""Report for EV1: Fig. 4 is rebuilt from run folders' metrics.json alone. CPU only, no training.
+"""Report for EV1: Fig. 5 is rebuilt from run folders' metrics.json alone. CPU only, no training.
 
 Run with ``make test-figure``.
 

@@ -1,4 +1,4 @@
-# E-prop on convolutional networks (Table 7): final runs, 5 seeds x up to 100 epochs; peak GPU memory is
+# E-prop on convolutional networks (Table 8): final runs, 5 seeds x up to 100 epochs; peak GPU memory is
 # metrics.training.peak_memory_mb of the final measurement pass.
 #   python3 run_exp_campaign.py --custom config/paper/eprop_conv/final.yaml --name eprop_conv_final
 

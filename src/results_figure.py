@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-results_figure.py: rebuild Fig. 4 (and the accuracy tables) from run records alone.
+results_figure.py: rebuild Fig. 5 (and the accuracy tables) from run records alone.
 
 Reads every run folder found under <runs_dir> (a folder that holds a ``metrics.json``) and uses
 nothing but that file: no README, no summary.csv. A cell is trainer x model x dataset; it shows
@@ -317,7 +317,7 @@ def render(cells: list[Cell], path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(description="Fig. 4 and tables from run folders' metrics.json.")
+    ap = argparse.ArgumentParser(description="Fig. 5 and tables from run folders' metrics.json.")
     ap.add_argument("runs_dir", type=Path, help="folder containing run folders")
     ap.add_argument("--output", type=Path, default=None, help="output folder (default: runs_dir)")
     ap.add_argument("--format", choices=["png", "svg"], default="png")

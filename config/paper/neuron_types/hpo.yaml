@@ -1,4 +1,4 @@
-# Alternative neuron models (paper Subsection "Benchmarking alternative neuron models", Table 4): hyperparameter search.
+# Alternative neuron models (paper Subsection "Benchmarking alternative neuron models", Table 5): hyperparameter search.
 # 15 cells: SHD recurrent network with RALIF / RSynaptic (BPTT, OTTT, E-prop) and DVS Gesture convolutional network with
 # ALIF / Synaptic / Alpha (BPTT, OTTT, DECOLLE), on the swap networks r_snn_swap and conv_snn_swap. Same protocol as the
 # focused benchmark: 40 trials of up to 30 epochs; neuron parameters are searched too.

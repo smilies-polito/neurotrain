@@ -1,5 +1,5 @@
-# Focused benchmark (Tables 5 and 6): final runs of the 24 winning configurations, 5 seeds x up to 100 epochs, test
-# accuracy at the best-validation epoch; the final measurement pass gives Table 6's training and inference metrics.
+# Focused benchmark (Tables 6 and 7): final runs of the 24 winning configurations, 5 seeds x up to 100 epochs, test
+# accuracy at the best-validation epoch; the final measurement pass gives Table 7's training and inference metrics.
 #   python3 run_exp_campaign.py --custom config/paper/detailed_table/final.yaml --name table_final
 # One cell takes 0.1-8 GPU hours (A40, five seeds); run cells separately on a cluster (see config/paper/README.md).
 

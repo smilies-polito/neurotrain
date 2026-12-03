@@ -90,7 +90,7 @@ Expected:
 - `PASS archived configs are not part of the sweep`
 
 ### test_report_figure.py  (`make test-figure`)
-EV1. `src/results_figure.py` builds Fig. 4 and the tables from hand-made run folders (`metrics.json` only, no training). A cell is trainer x model x dataset: mean ± std and seed count n; flagged when mean accuracy is within 5 points (`CHANCE_MARGIN`, stated in the legend) of 1/classes, class count from `datasets.NUM_CLASSES`. Two runs with the same seed in a cell raise `DuplicateSeedError`; two runs of a cell whose `config.yaml` records different conditions (trainer/model/dataset blocks without I/O keys, and epochs) raise `ConditionMismatchError` naming the differing keys (`test_runs_under_different_conditions_never_share_a_cell`: other seed, commit and data folder still share a cell; another `model.neuron` is refused).
+EV1. `src/results_figure.py` builds Fig. 5 and the tables from hand-made run folders (`metrics.json` only, no training). A cell is trainer x model x dataset: mean ± std and seed count n; flagged when mean accuracy is within 5 points (`CHANCE_MARGIN`, stated in the legend) of 1/classes, class count from `datasets.NUM_CLASSES`. Two runs with the same seed in a cell raise `DuplicateSeedError`; two runs of a cell whose `config.yaml` records different conditions (trainer/model/dataset blocks without I/O keys, and epochs) raise `ConditionMismatchError` naming the differing keys (`test_runs_under_different_conditions_never_share_a_cell`: other seed, commit and data folder still share a cell; another `model.neuron` is refused).
 Expected:
 - `PASS 3 cells, one at chance: heatmap built, the chance cell flagged`
 - `PASS cell with 3 seeds: mean ± std and n=3 shown`
@@ -282,13 +282,13 @@ Expected:
 - `PASS every heatmap experiment: resolved hidden sizes -> the table above, for every trainer`
 
 ### test_report_heatmap_config.py  (`make test-heatmap-config`)
-Fig. 4 heatmap rerun (Experiment E, 19 Nov 2026). `config/heatmap.yaml` (10 trainers x FC / RC / Conv x 8 datasets, 10 trials x 20 epochs) resolves to 171 experiments after the compatibility filter; every `conv_snn` cell has `preset: medium` and no `hidden_sizes` (the Conv default is now the medium preset; `tests/snapshots/benchmark_specs.json` regenerated for exactly that added key on the 35 Conv specs); E-prop RC and BPTT RC have the same width. Seam: `from_benchmarking("config/heatmap.yaml")`, no training.
+Fig. 5 heatmap rerun (Experiment E, 19 Nov 2026). `config/heatmap.yaml` (10 trainers x FC / RC / Conv x 8 datasets, 10 trials x 20 epochs) resolves to 171 experiments after the compatibility filter; every `conv_snn` cell has `preset: medium` and no `hidden_sizes` (the Conv default is now the medium preset; `tests/snapshots/benchmark_specs.json` regenerated for exactly that added key on the 35 Conv specs); E-prop RC and BPTT RC have the same width. Seam: `from_benchmarking("config/heatmap.yaml")`, no training.
 Expected:
 - `PASS config/heatmap.yaml -> 171 experiments`
 - `PASS every conv_snn cell -> preset medium, no hidden_sizes`
 
 ### test_report_heatmap_split.py  (`make test-heatmap-split`)
-Fig. 4 heatmap rerun, two-job launch. `config/heatmap_a.yaml` (ottt, osttp, tp: 62 experiments, about 157 h) and `config/heatmap_b.yaml` (the other seven trainers: 109 experiments, about 154 h) differ from `config/heatmap.yaml` only in the trainer list. Every cell is its own Optuna study seeded by `runtime.seed`, so splitting by trainer gives the same results as one command. Seam: `from_benchmarking` on the three configs, resolved specs compared as JSON, no training.
+Fig. 5 heatmap rerun, two-job launch. `config/heatmap_a.yaml` (ottt, osttp, tp: 62 experiments, about 157 h) and `config/heatmap_b.yaml` (the other seven trainers: 109 experiments, about 154 h) differ from `config/heatmap.yaml` only in the trainer list. Every cell is its own Optuna study seeded by `runtime.seed`, so splitting by trainer gives the same results as one command. Seam: `from_benchmarking` on the three configs, resolved specs compared as JSON, no training.
 Expected:
 - `PASS no experiment in both jobs`
 - `PASS a + b -> the 171 experiments of heatmap.yaml, identical specs`
@@ -599,10 +599,10 @@ Expected:
 - `PASS network whose readout is not [B, num_classes] -> named with both shapes`, `PASS loader without T -> ...`
 
 ### test_report_paper_configs.py  (`make test-paper-configs`)
-`config/paper/`: the configurations of the paper's experiments (general benchmark Fig. 5, focused benchmark Tables 5-6, neuron models Table 4, E-prop on Conv Table 7), each a search file and a final file with the published winners. Seam: `from_custom` / `from_benchmarking` on every file and on `config/heatmap_{a,b,tess}.yaml`. CPU, about 4 s. That each final cell equals the configuration its archived run recorded was checked once against the archived runs (29 Nov 2026, 227/227 cells, allowing only the I/O keys and the new `augment` / `denoise` keys where they reproduce the old behaviour); this test keeps the files from drifting.
+`config/paper/`: the configurations of the paper's experiments (general benchmark Fig. 5, focused benchmark Tables 6-7, neuron models Table 5, E-prop on Conv Table 8), each a search file and a final file with the published winners. Seam: `from_custom` / `from_benchmarking` on every file and on `config/heatmap_{a,b,tess}.yaml`. CPU, about 4 s. That each final cell equals the configuration its archived run recorded was checked once against the archived runs (29 Nov 2026, 227/227 cells, allowing only the I/O keys and the new `augment` / `denoise` keys where they reproduce the old behaviour); this test keeps the files from drifting.
 Expected:
 - `PASS <experiment>: <n> final cells, the same <n> cells searched` (24, 15, 2), `PASS <experiment>: finals are 5 seeds x 100 epochs, best-validation epoch, no search`, `PASS <experiment>: searches are 40 trials x 30 epochs, journal under logs/paper/<experiment>/`, `PASS <experiment>: the final measurement pass is on`
 - `PASS eprop_conv: the causal form of the paper (trace: online) on conv_snn`
 - `PASS heatmap: 186 final cells, exactly the cells of heatmap_a + heatmap_b + heatmap_tess`, `PASS heatmap: finals are 3 seeds x 20 epochs, searches 10 trials x 20 epochs`
 
-GPU smoke of the pass (not a pytest): `python3 run_exp_campaign.py --custom config/smoke/metrics_pass.yaml --name metrics_smoke` runs seven published paper cells for 1 epoch. On 29 Nov 2026 (daredevil, RTX A4000, NeuroBench 2.1.0) the learning state equalled paper Table 6 in all six cells it has (SHD RC: BPTT 172,636, OTTT 2,788, E-prop 622,820, TP 5,428; DVS Gesture Conv: BPTT 9,998,347, DECOLLE 370,721 floats per sample), peak GPU memory was within 1-7 MB of the table (measured on an A40), and NeuroBench's accuracy equalled the test accuracy.
+GPU smoke of the pass (not a pytest): `python3 run_exp_campaign.py --custom config/smoke/metrics_pass.yaml --name metrics_smoke` runs seven published paper cells for 1 epoch. On 29 Nov 2026 (daredevil, RTX A4000, NeuroBench 2.1.0) the learning state equalled paper Table 7 in all six cells it has (SHD RC: BPTT 172,636, OTTT 2,788, E-prop 622,820, TP 5,428; DVS Gesture Conv: BPTT 9,998,347, DECOLLE 370,721 floats per sample), peak GPU memory was within 1-7 MB of the table (measured on an A40), and NeuroBench's accuracy equalled the test accuracy.

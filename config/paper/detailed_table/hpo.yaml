@@ -1,4 +1,4 @@
-# Focused benchmark (paper Subsection "Interpreting controlled benchmark results", Tables 5 and 6): hyperparameter search.
+# Focused benchmark (paper Subsection "Interpreting controlled benchmark results", Tables 6 and 7): hyperparameter search.
 # 24 cells, 5 trainers x 6 dataset-architecture settings. Per cell: 40 Optuna trials (TPE, 10 start-up trials, trial 0 =
 # defaults) of up to 30 epochs, percentile pruner, selection on validation accuracy. The search ranges are the ones that
 # produced the published winners (eight cells were searched again, two with a wider range and the six TP cells after the TP fix;

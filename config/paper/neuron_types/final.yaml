@@ -1,4 +1,4 @@
-# Alternative neuron models (Table 4): final runs of the 15 winning configurations, 5 seeds x up to 100 epochs. Test
+# Alternative neuron models (Table 5): final runs of the 15 winning configurations, 5 seeds x up to 100 epochs. Test
 # accuracy and the hidden spike rate (metrics.inference.spike_rate) are the two numbers of the table.
 #   python3 run_exp_campaign.py --custom config/paper/neuron_types/final.yaml --name neuron_final
 

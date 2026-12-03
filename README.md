@@ -54,7 +54,7 @@ Every way to launch or test, one line each, from the repository root. Add `--dry
 make test                                                                               # every test, CPU, about 3 min
 make test-<name>                                                                        # one test, tests/test_report_<name>.py (index: tests/TESTS.md)
 python3 src/campaign/contract_check.py [--trainer N] [--model N] [--dataset N] [--load] # check components against the contract (all if none named)
-python3 run_exp_campaign.py --custom config/smoke/metrics_pass.yaml --name metrics_smoke  # GPU smoke: 7 paper cells, 1 epoch; learning state must equal paper Table 6
+python3 run_exp_campaign.py --custom config/smoke/metrics_pass.yaml --name metrics_smoke  # GPU smoke: 7 paper cells, 1 epoch; learning state must equal paper Table 7
 
 # Examples of extending NeuroTrain (examples/README.md); the first two need no download and run on CPU in under a minute
 python3 run_exp_campaign.py --custom examples/custom_dataloader.yaml --name example_dataloader
@@ -70,12 +70,12 @@ python3 src/results_figure.py experiments/<campaign>/                           
 # Paper experiments: searches and final runs with the published winners (config/paper/README.md)
 python3 run_exp_campaign.py --benchmarking config/heatmap_a.yaml --name heatmap_a             # Fig. 5 search, part a (b: heatmap_b.yaml; TESS row: heatmap_tess.yaml; a + b = heatmap.yaml)
 python3 run_exp_campaign.py --custom config/paper/heatmap/final_0.yaml --name heatmap_final_0 # Fig. 5 final runs, 8 files: final_0 ... final_6, final_tess
-python3 run_exp_campaign.py --custom config/paper/detailed_table/hpo.yaml --name table_hpo    # Tables 5-6 search
-python3 run_exp_campaign.py --custom config/paper/detailed_table/final.yaml --name table_final # Tables 5-6 final runs (with the measurement pass)
-python3 run_exp_campaign.py --custom config/paper/neuron_types/hpo.yaml --name neuron_hpo     # Table 4 search
-python3 run_exp_campaign.py --custom config/paper/neuron_types/final.yaml --name neuron_final # Table 4 final runs
-python3 run_exp_campaign.py --custom config/paper/eprop_conv/hpo.yaml --name eprop_conv_hpo   # Table 7 search
-python3 run_exp_campaign.py --custom config/paper/eprop_conv/final.yaml --name eprop_conv_final # Table 7 final runs
+python3 run_exp_campaign.py --custom config/paper/detailed_table/hpo.yaml --name table_hpo    # Tables 6-7 search
+python3 run_exp_campaign.py --custom config/paper/detailed_table/final.yaml --name table_final # Tables 6-7 final runs (with the measurement pass)
+python3 run_exp_campaign.py --custom config/paper/neuron_types/hpo.yaml --name neuron_hpo     # Table 5 search
+python3 run_exp_campaign.py --custom config/paper/neuron_types/final.yaml --name neuron_final # Table 5 final runs
+python3 run_exp_campaign.py --custom config/paper/eprop_conv/hpo.yaml --name eprop_conv_hpo   # Table 8 search
+python3 run_exp_campaign.py --custom config/paper/eprop_conv/final.yaml --name eprop_conv_final # Table 8 final runs
 
 # Single trainers: correctness checks (CPU, seconds) and a smoke run
 make test-tess                                                                          # TESS: fixed-batch learning checks on FC, Conv and VGG9
@@ -473,9 +473,9 @@ Every compatible trainer x network x dataset. Each configuration was tuned with 
 
 *mean ± std over seeds, n = seeds in the cell; hatched red cell = mean accuracy within 5 points of chance (1/classes)*
 
-## Focused benchmark (paper Table 5)
+## Focused benchmark (paper Table 6)
 
-Five trainers that assign credit in different ways, six dataset-architecture settings, a larger budget: 40 trials of up to 30 epochs, then five seeds of up to 100 epochs; test accuracy (%) at the best-validation epoch, mean ± std. Training cost and inference activity of these runs (paper Table 6) are in each run's `metrics.json`.
+Five trainers that assign credit in different ways, six dataset-architecture settings, a larger budget: 40 trials of up to 30 epochs, then five seeds of up to 100 epochs; test accuracy (%) at the best-validation epoch, mean ± std. Training cost and inference activity of these runs (paper Table 7) are in each run's `metrics.json`.
 
 | Trainer | F-MNIST FC | F-MNIST RC | CIFAR-10 Conv | DVS Gesture Conv | DVS Gesture RC | SHD RC |
 |---|---|---|---|---|---|---|
@@ -483,7 +483,7 @@ Five trainers that assign credit in different ways, six dataset-architecture set
 | OTTT | 88.81 ± 0.32 | 88.42 ± 0.24 | 83.53 ± 0.63 | 81.14 ± 1.55 | 67.58 ± 0.99 | 79.97 ± 1.82 |
 | DECOLLE | 89.43 ± 0.22 | N/S | 74.07 ± 0.78 | 84.02 ± 0.73 | N/S | N/S |
 | E-prop | N/S | 89.13 ± 0.19 | N/S | N/S | 72.95 ± 3.60 | 77.84 ± 0.69 |
-| E-prop Conv (extension, Table 7) | N/S | N/S | 72.77 ± 0.75 | 80.45 ± 2.58 | N/S | N/S |
+| E-prop Conv (extension, Table 8) | N/S | N/S | 72.77 ± 0.75 | 80.45 ± 2.58 | N/S | N/S |
 | TP | 89.03 ± 0.20 | 88.87 ± 0.14 | 71.81 ± 0.41 | 82.80 ± 2.27 | 70.61 ± 2.43 | 73.84 ± 1.72 |
 
 ---

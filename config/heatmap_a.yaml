@@ -1,4 +1,4 @@
-# Fig. 4 heatmap rerun, job a of 2: the cells of config/heatmap.yaml for these trainers, about 157 h (3 trainers: ottt, osttp, tp).
+# Fig. 5 heatmap rerun, job a of 2: the cells of config/heatmap.yaml for these trainers, about 157 h (3 trainers: ottt, osttp, tp).
 # Same settings as heatmap.yaml, trainers split so that a + b = heatmap.yaml (tests/test_report_heatmap_split.py).
 #   python run_exp_campaign.py --benchmarking config/heatmap_a.yaml --name heatmap_a
 trainers: [ottt, osttp, tp]

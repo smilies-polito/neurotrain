@@ -5,11 +5,11 @@ The configurations behind every result of the paper (*NeuroTrain: Surveying Loca
 | Experiment | Paper | Cells | Search | Final run |
 |---|---|---|---|---|
 | General benchmark (heatmap) | Fig. 5 | 186 | [`../heatmap_a.yaml`](../heatmap_a.yaml), [`../heatmap_b.yaml`](../heatmap_b.yaml), [`../heatmap_tess.yaml`](../heatmap_tess.yaml): 10 trials x 20 epochs | [`heatmap/final_*.yaml`](heatmap/): 20 epochs x 3 seeds |
-| Focused benchmark | Tables 5, 6 | 24 | [`detailed_table/hpo.yaml`](detailed_table/hpo.yaml): 40 trials x up to 30 epochs | [`detailed_table/final.yaml`](detailed_table/final.yaml): up to 100 epochs x 5 seeds |
-| Alternative neuron models | Table 4 | 15 (+ 6 LIF baselines from the focused benchmark) | [`neuron_types/hpo.yaml`](neuron_types/hpo.yaml): as above | [`neuron_types/final.yaml`](neuron_types/final.yaml): as above |
-| E-prop on convolutional networks | Table 7 | 2 (+ the conv cells of the focused benchmark) | [`eprop_conv/hpo.yaml`](eprop_conv/hpo.yaml): as above | [`eprop_conv/final.yaml`](eprop_conv/final.yaml): as above |
+| Focused benchmark | Tables 6, 7 | 24 | [`detailed_table/hpo.yaml`](detailed_table/hpo.yaml): 40 trials x up to 30 epochs | [`detailed_table/final.yaml`](detailed_table/final.yaml): up to 100 epochs x 5 seeds |
+| Alternative neuron models | Table 5 | 15 (+ 6 LIF baselines from the focused benchmark) | [`neuron_types/hpo.yaml`](neuron_types/hpo.yaml): as above | [`neuron_types/final.yaml`](neuron_types/final.yaml): as above |
+| E-prop on convolutional networks | Table 8 | 2 (+ the conv cells of the focused benchmark) | [`eprop_conv/hpo.yaml`](eprop_conv/hpo.yaml): as above | [`eprop_conv/final.yaml`](eprop_conv/final.yaml): as above |
 
-Hyperparameters and checkpoints are selected on validation accuracy (a fixed split of the training set, see `src/datasets/validation_split.py`); the test set is evaluated once per final run, at the best-validation epoch. Every final run ends with the measurement pass that gives Table 6's training metrics (epochs to 95%, time per epoch, peak GPU memory, learning state) and NeuroBench inference metrics (spike rate, effective accumulates), under `metrics` in each seed's `metrics.json`.
+Hyperparameters and checkpoints are selected on validation accuracy (a fixed split of the training set, see `src/datasets/validation_split.py`); the test set is evaluated once per final run, at the best-validation epoch. Every final run ends with the measurement pass that gives Table 7's training metrics (epochs to 95%, time per epoch, peak GPU memory, learning state) and NeuroBench inference metrics (spike rate, effective accumulates), under `metrics` in each seed's `metrics.json`.
 
 ## Run
 
