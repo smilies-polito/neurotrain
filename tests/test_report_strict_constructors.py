@@ -98,7 +98,7 @@ def test_trainers_accept_the_seed_argument():
 def test_osttp_feedback_matrices_follow_the_contract_seed():
     """seed=42 (and seed=None) reproduce the B_l the old feedback_seed=42 gave; another seed differs.
 
-    Reference values were computed from the trainer at 7d09b9b with feedback_seed=42.
+    Reference values were computed from the trainer at 2a530ae with feedback_seed=42.
     """
     import torch
 

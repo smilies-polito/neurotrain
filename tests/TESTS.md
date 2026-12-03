@@ -49,7 +49,7 @@ Expected:
 ### test_report_strict_constructors.py  (`make test-strict-constructors`)
 FW2a. Every registered trainer, network (incl. `vgg9`) and loader refuses an argument it doesn't have
 (`TypeError` naming it) instead of dropping it, and no signature takes `**kwargs`. Every trainer builds
-from the shared contract alone: `network`, `lr`, `batch_size`, and also accepts `seed`. OSTTP's feedback matrices B_l follow `seed` (42 when None, equal to the former `feedback_seed: 42`; checked against values computed at 7d09b9b).
+from the shared contract alone: `network`, `lr`, `batch_size`, and also accepts `seed`. OSTTP's feedback matrices B_l follow `seed` (42 when None, equal to the former `feedback_seed: 42`; checked against values computed at 2a530ae).
 Expected:
 - `PASS each trainer, built with an extra key 'not_a_key': TypeError naming the key`
 - `PASS each network (incl. vgg9), built with an extra key: TypeError naming the key`

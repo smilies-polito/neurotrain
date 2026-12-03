@@ -268,7 +268,7 @@ eprop_rc_shd:
   dataset: {name: SHD}
   runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
-# Searched after the TP fix (framework 55f6505: the target path runs the network's own neurons, as the reference
+# Searched after the TP fix (framework 05c2155: the target path runs the network's own neurons, as the reference
 # code): train_target_propagator and the surrogate are searched as part of TP's recipe.
 
 tp_conv_cifar10:
@@ -285,7 +285,7 @@ tp_conv_cifar10:
   dataset: {name: CIFAR10}
   runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
-# Searched after the TP fix (framework 55f6505: the target path runs the network's own neurons, as the reference
+# Searched after the TP fix (framework 05c2155: the target path runs the network's own neurons, as the reference
 # code): train_target_propagator and the surrogate are searched as part of TP's recipe.
 
 tp_conv_dvsgesture:
@@ -302,7 +302,7 @@ tp_conv_dvsgesture:
   dataset: {name: DVSGesture}
   runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
-# Searched after the TP fix (framework 55f6505: the target path runs the network's own neurons, as the reference
+# Searched after the TP fix (framework 05c2155: the target path runs the network's own neurons, as the reference
 # code): train_target_propagator and the surrogate are searched as part of TP's recipe.
 tp_fc_fmnist:
   opt: true
@@ -318,7 +318,7 @@ tp_fc_fmnist:
   dataset: {name: FashionMNIST}
   runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
-# Searched after the TP fix (framework 55f6505: the target path runs the network's own neurons, as the reference
+# Searched after the TP fix (framework 05c2155: the target path runs the network's own neurons, as the reference
 # code): train_target_propagator and the surrogate are searched as part of TP's recipe.
 
 tp_rc_dvsgesture:
@@ -335,7 +335,7 @@ tp_rc_dvsgesture:
   dataset: {name: DVSGesture}
   runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
-# Searched after the TP fix (framework 55f6505: the target path runs the network's own neurons, as the reference
+# Searched after the TP fix (framework 05c2155: the target path runs the network's own neurons, as the reference
 # code): train_target_propagator and the surrogate are searched as part of TP's recipe.
 
 tp_rc_fmnist:
@@ -352,7 +352,7 @@ tp_rc_fmnist:
   dataset: {name: FashionMNIST}
   runtime: {epochs: 30, device: cuda, seed: 42, lr_schedule: cosine, select_best_epoch: true}
 
-# Searched after the TP fix (framework 55f6505: the target path runs the network's own neurons, as the reference
+# Searched after the TP fix (framework 05c2155: the target path runs the network's own neurons, as the reference
 # code): train_target_propagator and the surrogate are searched as part of TP's recipe.
 
 tp_rc_shd:
