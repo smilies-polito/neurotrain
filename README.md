@@ -86,7 +86,7 @@ make test-eprop-conv                                                            
 
 ## Installation
 
-**Requirements:** Python ≥ 3.10, PyTorch ≥ 2.0. CUDA is optional — CPU and MPS are supported via `device: auto`.
+**Requirements:** Python ≥ 3.11, PyTorch ≥ 2.0. CUDA is optional — CPU and MPS are supported via `device: auto`.
 
 ```bash
 pip install -r requirements.txt
